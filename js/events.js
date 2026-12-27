@@ -1,11 +1,11 @@
 // 길에서 벌어지는 일: 뒤를 받힌 운전자의 항의, 히치하이킹, 섬 도착, 백록담 셀카
 import * as T from 'three';
-import { clamp, lerp, sm } from './map.js?v=244';
-import { vc, ring } from './props.js?v=244';
+import { clamp, lerp, sm } from './map.js?v=247';
+import { vc, ring } from './props.js?v=247';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { inGapa, inUdo, inBiya } from './places.js?v=244';
-import { DECK, CR } from './halla.js?v=244';
-import { SPOTS } from './album.js?v=244';
+import { inGapa, inUdo, inBiya } from './places.js?v=247';
+import { DECK, CR } from './halla.js?v=247';
+import { SPOTS } from './album.js?v=247';
 
 const KMH = 3.6, FAR = 3000, pickOne = L => L[Math.random() * L.length | 0], ro = s => { const k = (s.charCodeAt(s.length - 1) - 44032) % 28; return k && k != 8 ? '으로' : '로'; };
 const OUCH = ['아이쿠, 이게 뭐야?', '어이쿠! 뒤에서 쿵 했잖아요!', '아야야, 내 차!', '앗, 어제 산 차인데!', '아이고, 앞을 잘 보셔야죠!'], OUCHB = ['아이쿠, 이게 뭐야?', '어이쿠! 손님들이 다 놀랐잖아요!'];
@@ -20,15 +20,15 @@ export const tip = (w, hits, dozer) => Math.round(w * (dozer ? 1 : hits ? Math.m
 
 // ---------- 손을 흔드는 사람 ----------
 const FOLK = [{ top: '#e8b23a', leg: '#33475f', hair: '#2a211c', bag: '#b8442f' }, { top: '#4f8fc0', leg: '#c9b48e', hair: '#3a2a20', hat: '#e6d3a1' }, { top: '#d9707f', leg: '#3f4650', hair: '#1f1a18', long: 1, bag: '#5a7f5b' }, { top: '#6f9a63', leg: '#5a4a3c', hair: '#d9d6d0', hat: '#cdb277' }, { top: '#efeae0', leg: '#4c6a92', hair: '#54361f', long: 1, hat: '#efe2bd' }]; let SM;
-function person(o) {
+export function person(o) {
   const m = SM ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), skin = '#e3b08d', cap = (r, h, x, y, z) => new T.CapsuleGeometry(r, h, 6, 14).translate(x, y, z), sph = (r, x, y, z, a = 1, b = 1, c = 1) => new T.SphereGeometry(r, 18, 14).scale(a, b, c).translate(x, y, z), mesh = L => { const e = new T.Mesh(mergeGeometries(L), m); e.castShadow = true; return e; }, g = new T.Group();
   const L = [vc(cap(.2, .34, 0, 1.14, 0).scale(1, 1, .72), o.top), vc(sph(.19, 0, .86, 0, 1, .7, .75), o.leg), vc(cap(.055, .06, 0, 1.45, 0), skin), vc(sph(.125, 0, 1.6, 0, .94, 1.12, 1), skin), vc(sph(.135, 0, 1.635, -.022, .98, 1.02, 1), o.hair), vc(sph(.018, 0, 1.585, .128), skin)];
   for (const s of [-1, 1]) L.push(vc(sph(.0155, s * .045, 1.612, .112), '#1b1512')); L.push(vc(new T.TorusGeometry(.036, .008, 6, 12, Math.PI).rotateZ(Math.PI).translate(0, 1.56, .116), '#a4483f'));
-  if (o.long) L.push(vc(cap(.1, .16, 0, 1.5, -.085), o.hair)); if (o.hat) L.push(vc(new T.CylinderGeometry(.27, .29, .022, 26).translate(0, 1.69, 0), o.hat), vc(new T.CylinderGeometry(.115, .14, .12, 22).translate(0, 1.755, 0), o.hat)); if (o.bag) L.push(vc(cap(.13, .2, 0, 1.16, -.2), o.bag));
+  if (o.long) L.push(vc(cap(.1, .16, 0, 1.5, -.085), o.hair)); if (o.hat) L.push(vc(new T.CylinderGeometry(.27, .29, .022, 26).translate(0, 1.69, 0), o.hat), vc(new T.CylinderGeometry(.115, .14, .12, 22).translate(0, 1.755, 0), o.hat)); if (o.cap) L.push(vc(new T.CylinderGeometry(.165, .135, .085, 26).translate(0, 1.745, -.005), o.cap), vc(new T.CylinderGeometry(.137, .137, .045, 26).translate(0, 1.69, -.005), '#101a30'), vc(new T.CylinderGeometry(.12, .12, .016, 22).scale(1, 1, .75).translate(0, 1.672, .1), '#0c1222'), vc(sph(.024, 0, 1.735, .148, 1, 1, .5), '#ffd23f'), vc(sph(.03, .1, 1.27, .148, 1, 1, .4), '#ffd23f'), vc(new T.CylinderGeometry(.192, .192, .05, 22).scale(1, 1, .76).translate(0, .95, 0), '#101a30')); if (o.bag) L.push(vc(cap(.13, .2, 0, 1.16, -.2), o.bag));
   g.add(mesh(L)); const limb = (x, y, P) => { const q = mesh(P); q.position.set(x, y, 0); g.add(q); return q; }, leg = s => limb(s * .095, .86, [vc(cap(.075, .62, 0, -.42, 0), o.leg), vc(sph(.085, 0, -.81, .045, .85, .55, 1.5), '#3a332e')]), arm = s => limb(s * .235, 1.36, [vc(cap(.056, .2, 0, -.14, 0), o.top), vc(cap(.043, .22, 0, -.4, 0), skin), vc(sph(.052, 0, -.58, 0, .9, 1.2, .6), skin)]);
   g.userData = { leg: [leg(-1), leg(1)], arm: [arm(-1), arm(1)], up: 1, w: 0 }; return g;
 }
-function pose(g, t, walk) { // up: 손을 든 정도
+export function pose(g, t, walk) { // up: 손을 든 정도
   const u = g.userData, a = walk * 5; u.w = walk; u.leg[0].rotation.x = Math.sin(a) * (walk ? .55 : 0); u.leg[1].rotation.x = -Math.sin(a) * (walk ? .55 : 0); u.arm[1].rotation.x = walk ? -Math.sin(a) * .45 : 0; u.arm[1].rotation.z = .1; u.arm[0].rotation.x = 0; u.arm[0].rotation.z = -lerp(.1, 2.72 + Math.sin(t * 7) * .26, u.up);
 }
 

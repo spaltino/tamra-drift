@@ -1,8 +1,8 @@
 // 오일장 차 꾸미기 가게: 번 돈으로 스티커와 지붕 장식을 산다. 한 번 사면 어느 차에나 달 수 있다
 import * as T from 'three';
-import { clamp } from './map.js?v=244';
-import { ring } from './props.js?v=244';
-import { icon, decal, bigOrange, bouquet, pinwheel } from './market.js?v=244';
+import { clamp } from './map.js?v=247';
+import { ring } from './props.js?v=247';
+import { icon, decal, bigOrange, bouquet, pinwheel } from './market.js?v=247';
 
 const KIND = { s: '스티커', r: '지붕 장식' }, OFF = .8;
 export const GOODS = [['s', 'camellia', '동백꽃', 5000], ['s', 'orange', '웃는 감귤', 5000], ['s', 'heart', '하트', 7000], ['s', 'dolphin', '돌고래', 9000], ['r', 'bigorange', '왕감귤', 12000], ['r', 'bouquet', '동백 꽃다발', 15000], ['r', 'pinwheel', '바람개비', 20000]].map(([k, id, n, won]) => ({ k, id, n, won }));
