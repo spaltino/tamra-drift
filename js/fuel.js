@@ -1,9 +1,11 @@
 // 주유소와 기름(배터리) 게이지
 import * as T from 'three';
-import { VIP } from './vip.js?v=222';
-import { clamp, lerp, sm } from './map.js?v=222';
-import { vc, ring } from './props.js?v=222';
-import * as X from './tex.js?v=222';
+import { VIP } from './vip.js?v=233';
+import { clamp, lerp, sm } from './map.js?v=233';
+import { vc, ring } from './props.js?v=233';
+import * as X from './tex.js?v=233';
+import { MARKETS, stall } from './market.js?v=233';
+import { office } from './police.js?v=233';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 실제 제주 주유소 자리 (OpenStreetMap). [위도-33, 경도-126] x 10000
@@ -20,13 +22,15 @@ export function lots(C, to, gap) {
   const ok = (r, s, k) => {
     if (s < 26 || s > r.len - 26) return null; const q = C.at(r, s), a = C.at(r, s - 20), b = C.at(r, s + 20), dx = q.dx * k, dz = q.dz * k, lx = -dz, lz = dx, w = r.w / 2, y = C.road(q.x, q.z); if (a.dx * b.dx + a.dz * b.dz < .97 || Math.abs(C.road(a.x, a.z) - C.road(b.x, b.z)) > 1.9) return null;
     for (let u = -20; u <= 20; u += 5) for (let v = 2; v <= 22; v += 4) { const x = q.x + dx * u + lx * (w + v), z = q.z + dz * u + lz * (w + v); if (!C.inside(x, z, 30)) return null; const h = C.bil(C.raw, x, z); if (h < 2 || Math.abs(h - y) > 5) return null; const n = C.near(x, z, 12); if (n && (n.r != r && n.e < 2.5 || n.r == r && n.e < v - 3)) return null; }
-    const ax = q.x + lx * (w + 9), az = q.z + lz * (w + 9); for (const p of L) if (Math.hypot(p.ax - ax, p.az - az) < gap) return null; for (const p of C.pads || []) if (Math.hypot(p.ax - ax, p.az - az) < 95) return null; if (C.dt && Math.hypot(C.dt.lot[0] - ax, C.dt.lot[1] - az) < 70) return null;
+    const ax = q.x + lx * (w + 9), az = q.z + lz * (w + 9); for (const p of L) if (Math.hypot(p.ax - ax, p.az - az) < (p.m ? 75 : gap)) return null; for (const p of C.pads || []) if (Math.hypot(p.ax - ax, p.az - az) < 95) return null; if (C.dt && Math.hypot(C.dt.lot[0] - ax, C.dt.lot[1] - az) < 70) return null;
     for (const [, p] of air) for (let i = 0; i < p.length; i += 2) if (Math.hypot(p[i] - ax, p[i + 1] - az) < 60) return null; return { id: L.length, r, s, x: q.x, z: q.z, dx, dz, lx, lz, ax, az, y: y - .14 };
   };
+  const keep = p => { L.push(p); for (let a = Math.floor((p.ax - 47) / HC); a <= Math.floor((p.ax + 47) / HC); a++) for (let b = Math.floor((p.az - 47) / HC); b <= Math.floor((p.az + 47) / HC); b++) { const q = key(a, b); (H.get(q) || H.set(q, []).get(q)).push(p); } };
+  // 오일장을 먼저 놓는다: 실제 시장에서 가장 가까운 큰길 옆
+  for (const [nm, la, lo, kd] of MARKETS) { const [x, z] = to(la, lo); if (!C.inside(x, z, 40)) continue; let B = null, D = 1e9; for (const r of C.roads) { if (!big(r)) continue; for (let s = 27; s < r.len - 26; s += 9) { const q = C.at(r, s), d = Math.hypot(q.x - x, q.z - z); if (d > 330 || d >= D) continue; const k = (x - q.x) * -q.dz + (z - q.z) * q.dx < 0 ? -1 : 1, p = ok(r, s, k) || ok(r, s, -k); if (p) { D = d; B = p; } } } if (B) { B.m = kd || 1; B.n = nm; B.id = L.length; keep(B); } }
   for (let i = 0; i < REAL.length; i += 2) {
     const [x, z] = to(33 + REAL[i] / 1e4, 126 + REAL[i + 1] / 1e4); if (!C.inside(x, z, 40)) continue; const n = C.near(x, z, 90, big); if (!n) continue; const k = (x - n.px) * -n.dz + (z - n.pz) * n.dx < 0 ? -1 : 1; let p = null;
-    for (const d of [0, 10, -10, 22, -22, 36, -36, 52, -52]) if (p = ok(n.r, n.s + d, k) || ok(n.r, n.s + d, -k)) break; if (!p) continue; L.push(p);
-    for (let a = Math.floor((p.ax - 47) / HC); a <= Math.floor((p.ax + 47) / HC); a++) for (let b = Math.floor((p.az - 47) / HC); b <= Math.floor((p.az + 47) / HC); b++) { const q = key(a, b); (H.get(q) || H.set(q, []).get(q)).push(p); }
+    for (const d of [0, 10, -10, 22, -22, 36, -36, 52, -52]) if (p = ok(n.r, n.s + d, k) || ok(n.r, n.s + d, -k)) break; if (!p) continue; keep(p);
   }
   return L;
 }
@@ -61,15 +65,15 @@ function kit() {
 }
 // 모서리를 도는 방향: 모형의 x = 길 방향, z = 길에서 멀어지는 쪽
 export function station(W, p) {
-  const C = W.C, K = kit(), y = C.land(p.ax, p.az), ry = Math.atan2(-p.dz, p.dx), at = (u, v) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v], put = (g, m, cast, x = p.ax, z = p.az, Y = y) => { const e = W.add(g, m, { cast }); e.position.set(x, Y, z); e.rotation.y = ry; return e; };
+  const C = W.C, K = p.m == 2 ? office() : p.m ? stall() : kit(), y = C.land(p.ax, p.az), ry = Math.atan2(-p.dz, p.dx), at = (u, v) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v], put = (g, m, cast, x = p.ax, z = p.az, Y = y) => { const e = W.add(g, m, { cast }); e.position.set(x, Y, z); e.rotation.y = ry; return e; };
   if (W.keep) for (const g of [K.body, K.lamp, K.sign, K.pole, K.board]) W.keep.add(g);
   { // 콘크리트 마당: 땅 모양을 그대로 따라간다
-    const nu = 17, nv = 11, P = [], Q = [], I = [], a = new T.Color('#8f8e87'), b = new T.Color('#7b7a74'), c = new T.Color(); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = lerp(-U0, U0, i / nu), v = lerp(V0, V1, j / nv), [x, z] = at(u, v); P.push(x, C.ground(x, z) + .035, z); c.copy(a).lerp(b, .5 + .5 * Math.sin(u * 1.7 + v * 2.3) * Math.sin(v * 1.1 - u * .6)); if (Math.abs(v + 3.2) < 1.2 && Math.abs(u) < 7) c.multiplyScalar(.86); Q.push(c.r, c.g, c.b); if (i < nu && j < nv) { const k = j * (nu + 1) + i, w = nu + 1; I.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); } }
+    const nu = 17, nv = 11, P = [], Q = [], I = [], a = new T.Color('#8f8e87'), b = new T.Color('#7b7a74'), c = new T.Color(); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = lerp(-U0, U0, i / nu), v = lerp(V0, V1, j / nv), [x, z] = at(u, v); P.push(x, C.ground(x, z) + .035, z); c.copy(a).lerp(b, .5 + .5 * Math.sin(u * 1.7 + v * 2.3) * Math.sin(v * 1.1 - u * .6)); if (!p.m && Math.abs(v + 3.2) < 1.2 && Math.abs(u) < 7) c.multiplyScalar(.86); Q.push(c.r, c.g, c.b); if (i < nu && j < nv) { const k = j * (nu + 1) + i, w = nu + 1; I.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.computeVertexNormals(); W.add(g, K.slab, { order: .05 });
   }
   const hide = [put(K.body, K.m, 1), put(K.lamp, K.l, 0), put(K.sign, K.s, 0)], box = (u0, v0, u1, v1) => { const q = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]; return q.map((a, i) => [...a, ...q[(i + 1) % 4]]); };
-  const S = [...box(-6, 7.6, 4, 10.8), ...box(-5.2, -.62, 5.2, .62), ...box(5, 7.8, 7, 9.1)], [px, pz] = at(14.4, -6.6), post = [px, pz, .3]; const poly = [at(-7.5, -4.7), at(7.5, -4.7), at(7.5, 10.8), at(-7.5, 10.8)], B = { p: poly, y, h: 6.2, ar: 170, key: 'f' + Math.round(p.ax) + ',' + Math.round(p.az), tint: ['#f1efe8', '#1f8f92', '#cfd2cf', '#8d9290', '#ef8a24'], hide };
-  for (const [u, v] of [[-6, 0], [6, 0]]) { const [x, z] = at(u, v), q = [x, z, .3]; q.b = B; W.points.push(q); } for (const s of S) { s.b = B; W.solids.push(s); } post.o = [put(K.pole, K.m, 1, px, pz, C.land(px, pz)), put(K.board, K.s, 0, px, pz, C.land(px, pz))]; post.keep = 1; W.points.push(post); p.B = B;
+  const S = p.m ? K.block.flatMap(b => box(...b)) : [...box(-6, 7.6, 4, 10.8), ...box(-5.2, -.62, 5.2, .62), ...box(5, 7.8, 7, 9.1)], [px, pz] = at(14.4, -6.6), post = [px, pz, .3]; const poly = p.m ? K.area.map(a => at(...a)) : [at(-7.5, -4.7), at(7.5, -4.7), at(7.5, 10.8), at(-7.5, 10.8)], B = { p: poly, y, h: K.h || 6.2, ar: 170, key: 'f' + Math.round(p.ax) + ',' + Math.round(p.az), tint: ['#f1efe8', '#1f8f92', '#cfd2cf', '#8d9290', '#ef8a24'], hide };
+  for (const [u, v] of p.m ? K.post : [[-6, 0], [6, 0]]) { const [x, z] = at(u, v), q = [x, z, .3]; q.b = B; W.points.push(q); } for (const s of S) { s.b = B; W.solids.push(s); } post.o = [put(K.pole, K.m, 1, px, pz, C.land(px, pz)), put(K.board, K.s, 0, px, pz, C.land(px, pz))]; post.keep = 1; W.points.push(post); p.B = B;
 }
 
 // ---------- 게이지와 넣기 ----------
@@ -86,7 +90,7 @@ export class Fuel {
   // 차에 전해지는 힘: 다 떨어지면 천천히만 간다
   limit(i) { const { me } = this.o; if (!this.dry || !me) return i; const top = (me.alt ? 60 : 28) / KMH; return { ...i, gas: me.v > top ? 0 : i.gas * .55 }; }
   spot(p, w = this.ev) { const u = w ? 2.9 : -2.9; let v = -3.1; return [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v]; }
-  nearest() { const { me, C } = this.o; let B = null, D = 1e9; for (const p of C.fuels || []) { if (p.B?.off) continue; const d = Math.hypot(p.ax - me.x, p.az - me.z); if (d < D) { D = d; B = p; } } return B && { p: B, d: D }; }
+  nearest() { const { me, C } = this.o; let B = null, D = 1e9; for (const p of C.fuels || []) { if (p.m || p.B?.off) continue; const d = Math.hypot(p.ax - me.x, p.az - me.z); if (d < D) { D = d; B = p; } } return B && { p: B, d: D }; }
   far(d) { return d > 950 ? (d / 1000).toFixed(1) + 'km' : Math.max(10, Math.round(d / 10) * 10) + 'm'; }
   step(dt) {
     const { G, C, me, toast } = this.o; if (me && this.me != me) this.start(me); this.u.value = G.t; if (!me || G.mode != 'drive') { if (this.on) { this.on = 0; this.save(); } if (this.H) this.cable(null); this.show(0); this.R.visible = false; return; } if (this.C != C) { this.C = C; this.n = null; this.nt = 0; }
@@ -118,5 +122,5 @@ export class Fuel {
   show(s) { if (s != this.sh) { this.sh = s; this.e.classList.toggle('on', !!s); } }
   gauge(all) { const g = this.$('fuel'), p = Math.ceil(this.f * 100), c = (this.ev ? 'ev' : '') + (this.free ? ' free' : this.on ? ' in' : this.f < .1 ? ' low out' : this.f < LOW ? ' low' : ''); if (all || p != this.gp) { this.gp = p; this.$('fuelB').style.width = p + '%'; g.setAttribute('aria-label', this.free ? '기름 걱정 없음' : `${this.ev ? '배터리' : '기름'} ${p}%`); } if (all || c != this.gc) { this.gc = c; g.className = c.trim(); } }
   // 작은 지도의 주유소
-  map(g, f, w, h, r = 6.5, L = this.o.C.fuels) { for (const p of L || []) { if (p.B?.off) continue; const [x, y] = f(p.ax, p.az); if (x < 3 || y < 3 || x > w - 3 || y > h - 3) continue; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r + 1.6, 0, 7); g.fill(); g.fillStyle = '#1f8f92'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (r < 5) continue; g.fillStyle = '#fff'; g.fillRect(x - 3, y - 3.6, 4.4, 7.2); g.fillRect(x + 1.4, y - 1.8, 2, 1.2); g.fillRect(x + 2.6, y - 1.8, 1, 4.4); } }
+  map(g, f, w, h, r = 6.5, L = this.o.C.fuels) { for (const p of L || []) { if (p.m || p.B?.off) continue; const [x, y] = f(p.ax, p.az); if (x < 3 || y < 3 || x > w - 3 || y > h - 3) continue; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r + 1.6, 0, 7); g.fill(); g.fillStyle = '#1f8f92'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (r < 5) continue; g.fillStyle = '#fff'; g.fillRect(x - 3, y - 3.6, 4.4, 7.2); g.fillRect(x + 1.4, y - 1.8, 2, 1.2); g.fillRect(x + 2.6, y - 1.8, 1, 4.4); } }
 }

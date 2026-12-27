@@ -1,11 +1,11 @@
 // 길에서 벌어지는 일: 뒤를 받힌 운전자의 항의, 히치하이킹, 섬 도착, 백록담 셀카
 import * as T from 'three';
-import { clamp, lerp, sm } from './map.js?v=222';
-import { vc, ring } from './props.js?v=222';
+import { clamp, lerp, sm } from './map.js?v=233';
+import { vc, ring } from './props.js?v=233';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { inGapa, inUdo, inBiya } from './places.js?v=222';
-import { DECK, CR } from './halla.js?v=222';
-import { SPOTS } from './album.js?v=222';
+import { inGapa, inUdo, inBiya } from './places.js?v=233';
+import { DECK, CR } from './halla.js?v=233';
+import { SPOTS } from './album.js?v=233';
 
 const KMH = 3.6, FAR = 3000, pickOne = L => L[Math.random() * L.length | 0], ro = s => { const k = (s.charCodeAt(s.length - 1) - 44032) % 28; return k && k != 8 ? '으로' : '로'; };
 const OUCH = ['아이쿠, 이게 뭐야?', '어이쿠! 뒤에서 쿵 했잖아요!', '아야야, 내 차!', '앗, 어제 산 차인데!', '아이고, 앞을 잘 보셔야죠!'], OUCHB = ['아이쿠, 이게 뭐야?', '어이쿠! 손님들이 다 놀랐잖아요!'];
@@ -82,7 +82,9 @@ export class Events {
   carry(dt) { const p = this.ride; if (!p || p.st != 'ride') return; const { me, G } = this.o, d = Math.hypot(me.x - p.to.x, me.z - p.to.z); if ((this.ht = (this.ht || 0) - dt) < 0) { this.ht = .3; this.hud(); } if (p.to.end || p.C != this.o.C) return; if (d < 60 && !p.near) { p.near = 1; this.o.toast(`${p.to.n}에 다 왔어요! 노란 원에 세워 주세요`, 3.4); } if (d > 110) p.near = 0; if (d < 15 && Math.abs(me.v) * KMH < 3 && !me.alt && !me.wet && G.mode == 'drive') this.pay(); }
   // 손님을 태운 채 점수를 잃었을 때. 사례금이 줄어든 만큼 돌려준다
   jolt() { const p = this.ride; if (!p || this.o.me.c.dozer) return 0; const a = this.due(p); p.hits = (p.hits || 0) + 1; this.hud(); return a - this.due(p); }
-  due(p) { return tip(p.won, p.hits || 0, this.o.me.c.dozer); }
+  // 부딪히면 그 자리에서 돈을 내므로 사례금은 깎지 않는다. 안전 운전 팁만 없어진다
+  thud() { const p = this.ride; if (p && !this.o.me.c.dozer) { p.bang = 1; this.hud(); } }
+  due(p) { return p.bang && !p.hits ? p.won : tip(p.won, p.hits || 0, this.o.me.c.dozer); }
   pay(done) {
     const p = this.ride; if (!p) return; const got = this.due(p), good = got > p.won; if (good) this.tips++; const { me, sound, store, toast, C, G } = this.o, s = Math.cos(me.yaw), c = -Math.sin(me.yaw); this.ride = null; G.fare = null; this.won += got; this.trips++; store.set('wallet', (store.get('wallet') || 0) + got); const k = W2(this.o, me, s, c), x = me.x + s * k * (me.c.hw + .7), z = me.z + c * k * (me.c.hw + .7); p.st = 'bye'; p.C = C; p.g.visible = true; p.g.position.set(x, C.ground(x, z), z); p.g.rotation.y = Math.atan2(me.x - x, me.z - z); p.g.userData.up = 0; p.t = 0; p.w = 0; p.k = [s * k, c * k]; this.drop(this.out); this.out = p; this.talk(p.hits ? pickOne(THX.slice(0, 2)) : THX[2], () => [p.g.position.x, p.g.position.y + 2.2, p.g.position.z], 3, p); for (const [f, w] of [[1319, 0], [1568, .08], [2093, .16]]) sound.note(f, .3, w, 'triangle', .16); if (!done) { toast(good ? `${p.to.n} 도착! 안전 운전 팁까지 ${got.toLocaleString()}원을 받았어요` : `${p.to.n} 도착! 사례금 ${got.toLocaleString()}원을 받았어요`, 3.6); this.o.replan(); } this.cool = 25; this.hud();
   }
