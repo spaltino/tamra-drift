@@ -1,11 +1,11 @@
 // 길에서 벌어지는 일: 뒤를 받힌 운전자의 항의, 히치하이킹, 섬 도착, 백록담 셀카
 import * as T from 'three';
-import { clamp, lerp, sm } from './map.js?v=267';
-import { vc, ring } from './props.js?v=267';
+import { clamp, lerp, sm } from './map.js?v=272';
+import { vc, ring } from './props.js?v=272';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { inGapa, inUdo, inBiya } from './places.js?v=267';
-import { DECK, CR } from './halla.js?v=267';
-import { SPOTS } from './album.js?v=267';
+import { inGapa, inUdo, inBiya } from './places.js?v=272';
+import { DECK, CR } from './halla.js?v=272';
+import { SPOTS } from './album.js?v=272';
 
 const KMH = 3.6, FAR = 3000, pickOne = L => L[Math.random() * L.length | 0], ro = s => { const k = (s.charCodeAt(s.length - 1) - 44032) % 28; return k && k != 8 ? '으로' : '로'; };
 const OUCH = ['아이쿠, 이게 뭐야?', '어이쿠! 뒤에서 쿵 했잖아요!', '아야야, 내 차!', '앗, 어제 산 차인데!', '아이고, 앞을 잘 보셔야죠!'], OUCHB = ['아이쿠, 이게 뭐야?', '어이쿠! 손님들이 다 놀랐잖아요!'];

@@ -1,40 +1,40 @@
 import * as T from 'three';
-import { TRAILS } from './trail.js?v=267';
-import { Post } from './post.js?v=267';
-import { Crisp } from './crisp.js?v=267';
+import { TRAILS } from './trail.js?v=272';
+import { Post } from './post.js?v=272';
+import { Crisp } from './crisp.js?v=272';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { Course, clamp, lerp, sm, rng, rest, paced, whole as drain } from './map.js?v=267';
-import { World, sky, SUN, HAZE, ZEN, SKY, DAY } from './world.js?v=267';
-import { PHOTO } from './sky.js?v=267';
-import { SHOPS, FAMOUS, load as shopLoad } from './names.js?v=267';
-import { CARS, buildCar, buildBus } from './cars.js?v=267';
-import { loadModels } from './model.js?v=267';
-import { Rubble, Wreck, Wake, wave } from './smash.js?v=267';
-import { loadCrew, POSE } from './crew.js?v=267';
-import { sound } from './audio.js?v=267';
-import { GS } from './airport.js?v=267';
-import { exitRoads, exitLinks, MG, BR } from './exit.js?v=267';
-import { WAYS } from './ways.js?v=267';
-import { COURSES } from './courses.js?v=267';
-import { SPOTS } from './spots.js?v=267';
-import { VIP, BRIEF, locked, unlock } from './vip.js?v=267'; const NC = COURSES.length, LIFT = { jeoji: 108, wimi: -28, jusang: 92, darang: -35, udo: -66, saebyeol: -84 }; // 이름표가 겹치지 않게 위아래로 비키는 정도
-import { Events, SIGHTS } from './events.js?v=267';
-import { Boost } from './boost.js?v=267';
-import { Giant } from './giant.js?v=267';
-import { Pals } from './pals.js?v=267';
-import { Power } from './power.js?v=267';
-import { Fuel, airLots } from './fuel.js?v=267';
-import { Shop } from './shop.js?v=267';
-import { Ghost } from './ghost.js?v=267';
-import { Cop } from './police.js?v=267';
-import { Vista } from './vista.js?v=267';
-import { TEXT as SHOPTX } from './market.js?v=267';
-import { Wild } from './wild.js?v=267';
-import { Album, SPOTS as ALBUM } from './album.js?v=267';
-import { Dive } from './dive.js?v=267';
-import { slide as swing, Tyre } from './drift.js?v=267';
-import { Missions, MISSIONS } from './mission.js?v=267';
-import { MENU, PURSE, won, icon, meal, bag } from './burger.js?v=267';
+import { Course, clamp, lerp, sm, rng, rest, paced, whole as drain } from './map.js?v=272';
+import { World, sky, SUN, HAZE, ZEN, SKY, DAY } from './world.js?v=272';
+import { PHOTO } from './sky.js?v=272';
+import { SHOPS, FAMOUS, load as shopLoad } from './names.js?v=272';
+import { CARS, buildCar, buildBus } from './cars.js?v=272';
+import { loadModels } from './model.js?v=272';
+import { Rubble, Wreck, Wake, wave } from './smash.js?v=272';
+import { loadCrew, POSE } from './crew.js?v=272';
+import { sound } from './audio.js?v=272';
+import { GS } from './airport.js?v=272';
+import { exitRoads, exitLinks, MG, BR } from './exit.js?v=272';
+import { WAYS } from './ways.js?v=272';
+import { COURSES } from './courses.js?v=272';
+import { SPOTS } from './spots.js?v=272';
+import { VIP, BRIEF, locked, unlock } from './vip.js?v=272'; const NC = COURSES.length, LIFT = { jeoji: 108, wimi: -28, jusang: 92, darang: -35, udo: -66, saebyeol: -84 }; // 이름표가 겹치지 않게 위아래로 비키는 정도
+import { Events, SIGHTS } from './events.js?v=272';
+import { Boost } from './boost.js?v=272';
+import { Giant } from './giant.js?v=272';
+import { Pals } from './pals.js?v=272';
+import { Power } from './power.js?v=272';
+import { Fuel, airLots } from './fuel.js?v=272';
+import { Shop } from './shop.js?v=272';
+import { Ghost } from './ghost.js?v=272';
+import { Cop } from './police.js?v=272';
+import { Vista } from './vista.js?v=272';
+import { TEXT as SHOPTX } from './market.js?v=272';
+import { Wild } from './wild.js?v=272';
+import { Album, SPOTS as ALBUM } from './album.js?v=272';
+import { Dive } from './dive.js?v=272';
+import { slide as swing, Tyre } from './drift.js?v=272';
+import { Missions, MISSIONS } from './mission.js?v=272';
+import { MENU, PURSE, won, icon, meal, bag } from './burger.js?v=272';
 
 // ===== 난이도와 느낌은 여기서 조절 =====
 const CFG = { limit: 60, traffic: 13, trafficLow: 8, goalR: 11, power: .68 };
@@ -60,8 +60,8 @@ function view() { G.vo = shift(); slide(1); }
 function slide(k) { const t = G.vt ||= shift(); if (k == 1) G.vo = [...(G.vt = shift())]; else for (let i = 0; i < 2; i++) G.vo[i] = lerp(G.vo[i], t[i], k); if (Math.abs(G.vo[0]) + Math.abs(G.vo[1]) > .5) cam.setViewOffset(V.w, V.h, G.vo[0], G.vo[1], V.w, V.h); else if (cam.view?.enabled) cam.clearViewOffset(); cam.updateProjectionMatrix(); }
 
 // ===== 상태 =====
-document.getElementById('ver').textContent = 'v.3.5'; // 사람이 보는 버전. 공개할 때마다 올린다 (?v= 번호는 캐시용으로 따로 센다)
-const G = window.DRIVE = { mode: 'load', car: 0, course: 'iho', dest: store.get('go') || 'iho', col: CARS.map(() => 0), sea: store.get('sea') ?? true, t: 0, time: 0, got: 0, safe: 100, camN: 0, auto: Q.has('auto') };
+document.getElementById('ver').textContent = 'v.3.6'; // 사람이 보는 버전. 공개할 때마다 올린다 (?v= 번호는 캐시용으로 따로 센다)
+const G = window.DRIVE = { mode: 'load', car: 0, course: 'iho', dest: store.get('go') || 'iho', col: CARS.map(c => c.def), sea: store.get('sea') ?? true, t: 0, time: 0, got: 0, safe: 100, camN: 0, auto: Q.has('auto') };
 const inp = { gas: 0, brake: 0, steer: 0, hand: 0 }, keys = {}; let C, W, me, K, fleet = [], traffic = [], fruit, chev, dust, toastT = 0, rub, wreck, wake, tyre, dive, mis, ev, fuel, wild, album, boost, giant, pals, pow, shop, ghost, cop;
 // 목적지마다 다른 말과 숫자. 출발은 언제나 제주공항 1층 도착장. 좌표는 실제 위도와 경도
 const DEST = COURSES;
@@ -75,9 +75,9 @@ function use(n, k = 'coast') { swap(n); PHOTO.on.value = W.isReal && PHOTO.map.v
 function mist(k) { const w = C.isl && me ? sm(.3, 1, W.woody(me.x, me.z)) * (1 - sm(8, 45, G.dive?.alt ?? me.alt)) : 0; G.wd = lerp(G.wd || 0, w, k); { const f = lerp(.00042, .0030, G.wd) * (C.isl && G.mode != 'title' && cs().fog || 1), u = me && G.mode != 'title' && G.mode != 'pick' ? sm(6, 70, G.dive?.alt ?? me.alt) : 0; post.U.fog.value = lerp(f, .000075, u); /* 하늘에서는 멀리까지 맑게 */ vista?.step(!!C.isl, u ? G.dive?.alt ?? me.alt : 0, cam.position.x, cam.position.z); } post.U.ray.value = lerp(1, 2.1, G.wd); post.U.re.value = W.isReal || 0; const g = W.isReal && C.isl && DAY.n == 'coast' ? G.wd : 0; hemi.intensity = DAY.s * (1 + 1.9 * g); hemi.color.copy(DAY.sky).lerp(LEAFY, .45 * g); }
 const LEAFY = new T.Color('#d9e8c0'); // 자유 주행으로 숲에 들어서면 잎 사이로 드는 빛만큼 그늘을 밝힌다
 // 제주 전체 지도는 차를 고르는 동안 뒤에서 준비한다
-let vista, islP; const island = () => islP ||= (async () => { const [{ Island, IslandMap, toIsl, toIho, isl }, L, B] = await Promise.all([import('./island.js?v=267'), fetch('data/isl-land.json?v=2').then(r => r.json()), fetch('data/isl-road.json?v=6').then(r => r.json())]), c = new IslandMap(L, B, DEST), w = new Island(S, c, lo); w.G.visible = false; await w.build(t => { $('hwhat').textContent = t; }); const st = { C: c, W: w }; tour(st); IM = { C: c, W: w, toIsl, toIho, isl }; whole(); vista = G.vista = new Vista(IM, stages, lo); vista.build().catch(e => console.warn('먼 풍경', e)); IM.outs = outs(); stages.isl = st; if (G.mode == 'pick' || G.mode == 'title') route(G.sea); return st; })().catch(e => { islP = null; throw e; });
+let vista, islP; const island = () => islP ||= (async () => { const [{ Island, IslandMap, toIsl, toIho, isl }, L, B] = await Promise.all([import('./island.js?v=272'), fetch('data/isl-land.json?v=2').then(r => r.json()), fetch('data/isl-road.json?v=6').then(r => r.json())]), c = new IslandMap(L, B, DEST), w = new Island(S, c, lo); w.G.visible = false; await w.build(t => { $('hwhat').textContent = t; }); const st = { C: c, W: w }; tour(st); IM = { C: c, W: w, toIsl, toIho, isl }; whole(); vista = G.vista = new Vista(IM, stages, lo); vista.build().catch(e => console.warn('먼 풍경', e)); IM.outs = outs(); stages.isl = st; if (G.mode == 'pick' || G.mode == 'title') route(G.sea); return st; })().catch(e => { islP = null; throw e; });
 // 실사 코스를 고를 때만 사진 소재를 내려받는다. 못 받으면 원래 모습으로 달린다
-const real = async () => { try { const M = await import('./real.js?v=267'); $('hwhat').textContent = '실사 숲과 바다를 불러오는 중'; const a = await M.assets(lo); for (const w of [IM.W, stages.iho.W]) if (!w.groundReal) Object.assign(w, M.REAL, { gl: R }); return a; } catch (e) { console.warn('실사 소재를 받지 못했어요', e); return null; } };
+const real = async () => { try { const M = await import('./real.js?v=272'); $('hwhat').textContent = '실사 숲과 바다를 불러오는 중'; const a = await M.assets(lo); for (const w of [IM.W, stages.iho.W]) if (!w.groundReal) Object.assign(w, M.REAL, { gl: R }); return a; } catch (e) { console.warn('실사 소재를 받지 못했어요', e); return null; } };
 // 공항 지도 가장자리에서 섬 지도로 이어지는 길
 function outs() { const A = stages.iho.C, o = []; for (const r of A.roads) if (r.t != 'lane' && !r.nl && !r.dt) for (const e of [0, 1]) { const q = A.at(r, e ? r.len : 0); if (A.inside(q.x, q.z, 12)) continue; const [x, z] = IM.toIsl(q.x, q.z), n = IM.C.near(x, z, 16, t => t.t != 'lane'); if (n && n.d < 8 && Math.abs(n.dx * q.dx + n.dz * q.dz) > .85) o.push({ k: r.o + (e ? r.n - 1 : 0), n, h: e ? [q.dx, q.dz] : [-q.dx, -q.dz] }); } return o; }
 function aim(x, z, name) { G.goal = { x, z, y: C.road(x, z), name }; W.goalRing.position.set(x, G.goal.y + 1.2, z); }
@@ -132,10 +132,10 @@ const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 // ===== 준비 =====
 async function boot() {
   const bar = (k, t) => { $('bar').style.transform = `scaleX(${k})`; if (t) $('what').textContent = t; }; bar(.05, '제주 지도를 받는 중');
-  await Promise.race([Promise.all(['700 40px "IBM Plex Sans KR"', '600 40px "IBM Plex Sans KR"', '40px "Black Han Sans"'].map(f => document.fonts.load(f, '제주 렌터카' + SHOPTX + [...SHOPS, ...FAMOUS].map(q => q[0]).join('')))), new Promise(r => setTimeout(r, 3500))]).catch(() => { });
+  await Promise.race([Promise.all(['700 40px "IBM Plex Sans KR"', '600 40px "IBM Plex Sans KR"', '40px "Black Han Sans"'].map(f => document.fonts.load(f, '수달 렌터카' + SHOPTX + [...SHOPS, ...FAMOUS].map(q => q[0]).join('')))), new Promise(r => setTimeout(r, 3500))]).catch(() => { });
   const names = shopLoad(), cars3d = loadModels(), crew = loadCrew('', lo).catch(e => (console.warn('캐릭터를 불러오지 못함', e), null)), d = await (await fetch('data/course.json?v=3')).json(); C = G.C = new Course(d); exitRoads(C); exitLinks(C); airLots(C); W = G.W = new World(S, C, lo); C.gate.seg = [[0, '공항 1층 도착장'], [GS.west - 8, '공항 순환로'], [MG - 60, '공항 나가는 길'], [GS.link, '공항로']];
   await names; let n = 0; await W.build(t => bar(.15 + .07 * n++, t)); bar(.94, '렌터카를 세차하는 중'); await cars3d; await new Promise(r => setTimeout(r));
-  for (const [i, c] of CARS.entries()) { const g = buildCar(c, 0), h = W.lot.car(i); g.position.set(h[0], h[1], h[2]); g.rotation.y = h[3]; g.userData.home = h; S.add(g); fleet.push(g); await rest(); }
+  for (const [i, c] of CARS.entries()) { const g = buildCar(c, G.col[i]), h = W.lot.car(i); g.userData.setColor(G.col[i]); g.position.set(h[0], h[1], h[2]); g.rotation.y = h[3]; g.userData.home = h; S.add(g); fleet.push(g); await rest(); }
   bar(.97, '수달과 해달이 짐을 챙기는 중'); K = G.K = await crew; extras(); await rest(); mis = G.mis = new Missions({ G, S, R, cam, sound, toast, say, serve, touch, wake, seen, isl: (a, b) => IM.isl(a, b), get C() { return C; }, get W() { return W; }, get me() { return me; }, get traffic() { return traffic; } }); ev = G.ev = new Events({ G, S, cam, V, mis, sound, toast, say, touch, store, replan, cs, stops, get mm() { return mm; }, get IM() { return IM; }, isl: (a, b) => IM.isl(a, b), get C() { return C; }, get W() { return W; }, get me() { return me; } }); wild = G.wild = new Wild({ G, S, mis, sound, toast, say, lose, rub, get traffic() { return traffic; }, get C() { return C; }, get W() { return W; }, get me() { return me; } }); pow = G.pow = new Power({ G, toast, sound, get me() { return me; } }); boost = G.boost = new Boost({ G, toast, sound, get me() { return me; } }); giant = G.giant = new Giant({ G, toast, sound, roofed, get me() { return me; } }); pals = G.pals = new Pals({ G, S, toast, sound, roofed, wake, get C() { return C; }, get me() { return me; } }); fuel = G.fuel = new Fuel({ G, S, cam, V, sound, toast, touch, store, get C() { return C; }, get W() { return W; }, get me() { return me; } }); album = G.album = new Album({ G, S, sound, toast, say, store, get end() { return roam() ? '' : cs().id; }, get IM() { return IM; }, get C() { return C; }, get me() { return me; } }); shop = G.shop = new Shop({ G, S, D, store, sound, toast, view, fleet, get C() { return C; }, get me() { return me; }, bank: () => G.mode == 'shop' ? cash() : store.get('cash') ?? PURSE, pay: w => { if (G.mode == 'shop') { G.spent = (G.spent || 0) + w; money(); } else store.set('cash', (store.get('cash') ?? PURSE) - w); }, enter: inShop, shut: outShop }); ghost = G.ghost = new Ghost({ G, S, sound, toast, say, store, ev, traffic, isl: (a, b) => IM.isl(a, b), get IC() { return IM?.C; }, get C() { return C; }, get me() { return me; } }); cop = G.cop = new Cop({ G, S, sound, toast, say, Drive, deco: shop.deco, jail, get traffic() { return traffic; }, get C() { return C; }, get me() { return me; } }); stages.iho = await paced(things({ C, W })); await rest(); minimap(stages.iho); await rest(); use('iho'); G.stop = store.get('via') ?? true; $('trips').innerHTML = [...COURSES, { id: 'free', n: '자유 주행' }].map((c, i) => { const e = c.id == 'free' ? [1080, 800] : WAYS[c.id].split(/[ML]/).pop().split(' '); return `<button type="button" data-id="${c.id}" class="${['seongsan', 'udo', 'hamdeok', 'darang'].includes(c.id) ? 'lf' : ''}" style="left:${e[0] / 16}%;top:${e[1] / 9}%;--dy:${LIFT[c.id] || 0}%"><i>${i < NC ? i + 1 : '∞'}</i><b>${c.n}</b></button>`; }).join('');
   $('ways').innerHTML = COURSES.map(c => { const [x, y] = WAYS[c.id].slice(1).split('L')[0].split(' '); return `<g data-id="${c.id}"><path class="u" d="${WAYS[c.id]}"/><path class="w" d="${WAYS[c.id]}"/><circle cx="${x}" cy="${y}" r="11"/></g>`; }).join(''); D.dataset.step = 'car'; pickDest(G.dest); setVia(G.stop); G.mode = 'title'; D.dataset.mode = 'title'; G.car = 0; cam.fov = wide(38, 54); pickPrep(); addEventListener('resize', () => crisp.limit(most(), least())); crisp.limit(most(), least()); update(.001); await warm(k => bar(.97 + .03 * k, '첫 풍경을 그리는 중')).catch(e => console.warn('첫 화면 준비', e)); bar(1); last = performance.now(); requestAnimationFrame(frame); setTimeout(() => { $('load').classList.add('ready'); filmLoad(); G.ready = 1; }, 250);
 }
@@ -198,11 +198,12 @@ function extras() { // 길 안내 화살표와 먼지, 주문 화면 차림표
 }
 // ===== 차 고르기 =====
 // 그림은 빨간 차로 그려 두었다. 다른 색을 고르면 빨간 도장만 골라 그 색으로 바꾼다 (반사된 빛과 그늘은 그대로)
-const SH = { box: [[.14, .30, .72, .89], [.08, .30, .67, .87], [.14, .30, .74, .90], [.15, .32, .79, .86], [.05, .36, .65, .87], [.15, .28, .68, .78], [.14, .17, .60, .68]], line: [[97, 185, 180, 120, 240, 102, 370, 110, 415, 165, 420, 225, 380, 258, 310, 280, 250, 290, 105, 272], [48, 195, 60, 170, 110, 152, 165, 112, 230, 102, 345, 115, 392, 165, 390, 215, 345, 250, 280, 276, 70, 270, 52, 225], [90, 175, 158, 143, 200, 96, 418, 96, 428, 170, 426, 235, 310, 288, 250, 288, 90, 252], [96, 190, 104, 168, 130, 152, 235, 134, 285, 110, 390, 118, 440, 150, 465, 200, 440, 245, 330, 280, 120, 266, 98, 220], [37, 215, 61, 188, 116, 172, 166, 134, 241, 126, 273, 126, 277, 121, 293, 121, 295, 132, 351, 155, 364, 124, 379, 124, 381, 222, 351, 250, 241, 288, 126, 290, 37, 262], [96, 212, 96, 190, 116, 162, 178, 153, 200, 110, 222, 102, 254, 99, 308, 99, 338, 105, 351, 116, 360, 141, 373, 141, 391, 159, 398, 208, 390, 222, 346, 244, 338, 240, 281, 241, 254, 216, 230, 254, 97, 238], [92, 208, 93, 196, 104, 184, 104, 168, 120, 153, 128, 81, 130, 68, 162, 61, 204, 61, 208, 64, 243, 64, 268, 71, 269, 82, 273, 149, 303, 157, 325, 181, 327, 187, 352, 208, 325, 214, 249, 217, 200, 222, 95, 210]], src: {}, img: {}, n: 0 }, shotImg = i => SH.img[i] ||= new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => { delete SH.img[i]; no(new Error('car picture')); }; m.src = `assets/cars/${CARS[i].id}.webp?v=2`; });
+const SH = { box: [[.14, .30, .72, .89], [.08, .30, .67, .87], [.14, .30, .74, .90], [.15, .32, .87, .86], [.05, .36, .65, .87], [.15, .28, .68, .78], [.14, .17, .60, .68]], line: [[97, 185, 180, 120, 240, 102, 370, 110, 415, 165, 420, 225, 380, 258, 310, 280, 250, 290, 105, 272], [48, 195, 60, 170, 110, 152, 165, 112, 230, 102, 345, 115, 392, 165, 390, 215, 345, 250, 280, 276, 70, 270, 49, 256, 48, 225], [90, 175, 158, 143, 200, 96, 418, 96, 428, 170, 426, 235, 310, 288, 250, 288, 90, 252], [99.5, 201, 106, 187, 119, 172.5, 150, 161.5, 200, 156.5, 257.5, 152.5, 272.5, 152, 310, 154, 350, 159.5, 380, 161, 382, 125, 389.5, 125, 389.5, 161, 400, 163.5, 435, 158.5, 447.5, 154.5, 457.5, 149.5, 475, 149.5, 493.5, 156, 506.5, 171.5, 509.5, 190, 501, 206.5, 492.5, 207, 484, 190, 476, 183, 469, 186, 461.5, 198, 456.5, 216, 448, 229, 400, 240, 345, 253, 339, 231, 330.5, 216.5, 317, 207.5, 300, 206.5, 289, 215, 277, 231, 270, 251, 267, 264, 220, 263, 175, 259.5, 172.5, 245, 120, 242, 100, 222], [37, 215, 61, 188, 116, 172, 166, 134, 241, 126, 273, 126, 277, 121, 293, 121, 295, 132, 351, 155, 364, 124, 379, 124, 381, 222, 351, 250, 241, 288, 126, 290, 37, 262], [96, 212, 96, 190, 116, 162, 178, 153, 200, 110, 222, 102, 254, 99, 308, 99, 338, 105, 351, 116, 360, 141, 373, 141, 391, 159, 398, 208, 390, 222, 346, 245, 286, 246, 280, 226, 262, 219, 246, 227, 232, 254, 170, 254, 98, 246], [92, 208, 93, 196, 104, 184, 104, 168, 120, 153, 128, 81, 130, 68, 162, 61, 204, 61, 208, 64, 243, 64, 268, 71, 269, 82, 273, 149, 303, 157, 325, 181, 327, 187, 352, 208, 325, 216, 252, 222, 248, 228, 200, 228, 95, 212]], body: { 1: [49, 207.5, 54, 196, 62.5, 182.5, 85, 168.5, 127.5, 162, 260, 164.5, 285, 162.5, 330, 159, 362.5, 141, 352.5, 128.5, 335, 121.5, 305, 119, 287, 121.5, 292.5, 113.5, 320, 113.5, 345, 119, 360, 127, 371, 142, 383, 157, 391, 185, 389.5, 198, 375, 182.5, 365, 200, 360, 225, 282.5, 247.5, 275, 250, 272.5, 220, 260, 207.5, 242.5, 210, 231, 230, 227, 265, 175, 266, 157.5, 252.5, 60, 251, 51, 253.5, 48, 230], 2: [98, 174, 107.5, 164, 120, 158.5, 175, 151.5, 250, 152.5, 317.5, 156, 320, 190, 305, 184, 275, 185, 257.5, 218, 245, 218, 245, 176, 202.5, 176], 3: [99.5, 201, 106, 187, 119, 172.5, 150, 161.5, 200, 156.5, 257.5, 152.5, 272.5, 152, 310, 154, 350, 159.5, 380, 161, 382, 125, 389.5, 125, 389.5, 161, 400, 163.5, 435, 158.5, 447.5, 154.5, 457.5, 149.5, 475, 149.5, 493.5, 156, 506.5, 171.5, 509.5, 190, 501, 206.5, 492.5, 207, 484, 190, 476, 183, 469, 186, 461.5, 198, 456.5, 216, 448, 229, 400, 240, 345, 253, 339, 231, 330.5, 216.5, 317, 207.5, 300, 206.5, 289, 215, 277, 231, 270, 251, 267, 264, 220, 263, 175, 259.5, 172.5, 245, 120, 242, 100, 222], 4: [49, 203.5, 65, 190, 85, 181, 122.5, 177.5, 130, 184, 185, 186, 250, 186, 295, 175, 325, 167.5, 330, 150, 352.5, 162.5, 360, 145, 367.5, 125, 376, 125, 373.5, 165, 379.5, 187.5, 379.5, 201, 375, 202.5, 360, 200, 350, 205, 342.5, 220, 336, 240, 300, 247.5, 245, 267.5, 244, 250, 240, 237.5, 227.5, 229, 210, 230, 200, 242.5, 192.5, 281, 185, 285, 145, 283.5, 120, 276, 60, 261, 41.5, 257, 38, 235, 43, 212.5], 5: [99, 200, 113, 172.5, 150, 158, 182.5, 153, 275, 156, 287.5, 148, 290, 162.5, 356, 153, 391.5, 158, 393, 200, 386, 213.5, 378.5, 201, 367.5, 201, 352.5, 210, 345, 227.5, 287.5, 243.5, 284, 230, 272.5, 220, 260, 220, 245, 227.5, 231, 251.5, 172.5, 251.5, 150, 246, 120, 245, 101.5, 237], 6: [104, 170, 120, 153, 150, 153, 192.5, 156, 240, 151, 280, 154, 305, 164, 320, 184, 324, 200, 320, 212, 250, 221, 205, 225, 195, 204, 150, 202.5, 95, 212, 93, 202, 104, 198] }, sky: { 1: [63, 191, 71.5, 176, 90, 168, 127.5, 163.5, 255, 166, 245, 176, 210, 192.5, 160, 203, 70, 199], 2: [100, 173, 120, 160, 175, 153, 275, 154, 240, 174], 4: [54, 201, 67.5, 190.5, 85, 182, 122.5, 178.5, 130, 185, 185, 187, 210, 188, 197.5, 200, 182.5, 217, 125, 224, 55, 210], 5: [106, 196, 116, 173, 150, 159, 182.5, 154, 250, 156, 215, 172.5, 186, 173, 184, 198] }, hole: { 3: [[270, 207, 9]], 5: [[198, 216, 8], [102, 206, 7]] }, src: {}, img: {}, n: 0 }, shotImg = i => SH.img[i] ||= new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => { delete SH.img[i]; no(new Error('car picture')); }; m.src = `assets/cars/${CARS[i].id}.webp?v=2`; });
 async function shot(i, k) {
   const m = await shotImg(i); if (!k) return m.src; const id = i + '-' + k; if (SH.src[id]) return SH.src[id];
   const c = document.createElement('canvas'), w = c.width = m.naturalWidth, h = c.height = m.naturalHeight, g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(m, 0, 0); const D = g.getImageData(0, 0, w, h), p = D.data, t = parseInt(CARS[i].colors[k][1].slice(1), 16), T3 = [t >> 16, t >> 8 & 255, t & 255];
-  const [x0, y0, x1, y1] = SH.box[i]; for (let y = y0 * h | 0; y < y1 * h; y++) for (let x = x0 * w | 0; x < x1 * w; x++) { const q = (y * w + x) * 4, R = p[q], G = p[q + 1], B = p[q + 2], lo = Math.min(G, B), a = R - lo; if (a < 5 || R <= G || R <= B && i != 5) continue; const z = a / R, e = sm(lerp(.42, .26, sm(.3, .6, z)), lerp(.62, .42, sm(.3, .6, z)), (G - B) / a), f = (1 - e) * (i == 5 ? sm(.02, .1, z) : sm(.07, .17, z)); if (f <= 0) continue; const u = a / 172; for (let j = 0; j < 3; j++) p[q + j] += (Math.min(255, lo * .92 + T3[j] * u) - p[q + j]) * f; }
+  let M = null, N = null; const Ta = (T3[0] + T3[1] + T3[2]) / 3; if (SH.body[i]) { const k = document.createElement('canvas'), q = k.getContext('2d', { willReadFrequently: true }), n = SH.body[i]; k.width = w; k.height = h; q.fillStyle = '#fff'; q.beginPath(); for (let j = 0; j < n.length; j += 2) q.lineTo(n[j] / 595 * w, n[j + 1] / 334.7 * h); q.fill(); q.fillStyle = '#000'; for (const [x, y, r] of SH.hole[i] || []) { q.beginPath(); q.arc(x / 595 * w, y / 334.7 * h, r / 595 * w, 0, 7); q.fill(); } M = q.getImageData(0, 0, w, h).data; if (SH.sky[i]) { q.clearRect(0, 0, w, h); q.fillStyle = '#fff'; q.filter = `blur(${w / 240}px)`; q.beginPath(); for (let n = SH.sky[i], j = 0; j < n.length; j += 2) q.lineTo(n[j] / 595 * w, n[j + 1] / 334.7 * h); q.fill(); N = q.getImageData(0, 0, w, h).data; } } // 차체 안쪽: 햇빛이 비쳐 주황이나 분홍으로 보이는 도장까지 바꾼다
+  const [x0, y0, x1, y1] = SH.box[i]; for (let y = y0 * h | 0; y < y1 * h; y++) for (let x = x0 * w | 0; x < x1 * w; x++) { const q = (y * w + x) * 4, R = p[q], G = p[q + 1], B = p[q + 2], lo = Math.min(G, B), a = R - lo; if (N && N[q + 3] && B > G) { const f = N[q + 3] / 255 * sm(0, .12, (B - G) / B), l = R * .3 + G * .59 + B * .11; if (f > .01 && (B - R) / B > -.05) { for (let j = 0; j < 3; j++) p[q + j] += (Math.min(255, l * (.45 + .55 * T3[j] / Ta)) - p[q + j]) * f; continue; } } if (a < 5 || R <= G || R <= B && i != 5) continue; const z = a / R, e = sm(lerp(.42, .26, sm(.3, .6, z)), lerp(.62, .42, sm(.3, .6, z)), (G - B) / a), b = M ? M[q] / 255 : 0, f = (1 - e * (1 - b * sm(.24, .36, z))) * (b || i == 5 ? sm(.02, .08, z) : sm(.07, .17, z)); if (f <= 0) continue; const u = a / 172; for (let j = 0; j < 3; j++) p[q + j] += (Math.min(255, lo * .92 + T3[j] * u) - p[q + j]) * f; }
   g.putImageData(D, 0, 0); const o = document.createElement('canvas'), e = o.getContext('2d'), n = SH.line[i]; o.width = w; o.height = h; e.drawImage(m, 0, 0); e.beginPath(); for (let j = 0; j < n.length; j += 2) e.lineTo(n[j] / 595 * w, n[j + 1] / 334.7 * h); e.clip(); e.drawImage(c, 0, 0); const b = await new Promise(r => o.toBlob(r, 'image/jpeg', .92)); return SH.src[id] = URL.createObjectURL(b);
 }
 async function showCar() {
