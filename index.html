@@ -34,7 +34,7 @@ VIEW.check = () => { if (matchMedia('(pointer:coarse)').matches && innerHeight >
 if (window.visualViewport) visualViewport.addEventListener('resize', VIEW.check); setInterval(VIEW.check, 1000);
 </script>
 <!-- 고쳐서 올릴 때마다 v 숫자를 올린다. 안 올리면 예전 파일이 섞여 보인다 -->
-<link rel="stylesheet" href="style.css?v=272">
+<link rel="stylesheet" href="style.css?v=275">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -46,7 +46,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', VIEW.check)
 
 <section id="pick">
   <div id="show" aria-hidden="true"><img alt=""><img alt=""></div>
-  <header><p class="brand">수달 렌터카</p><h2>함께 달릴 차를<br>골라 주세요</h2><button type="button" class="albO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5h7l1.4 2.4H21V20H3V7.4h4.1zM12 17.4a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4z"/></svg>사진첩 <b class="albC">0/50</b></button><button type="button" class="albO" id="shopO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l1 6a3 3 0 0 1-3 3v7H5v-7a3 3 0 0 1-3-3zM8 13v4h8v-4z"/></svg>차 꾸미기</button></header>
+  <header><p class="brand">수달 렌터카</p><h2>함께 달릴 차를<br>골라 주세요</h2><button type="button" class="albO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5h7l1.4 2.4H21V20H3V7.4h4.1zM12 17.4a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4z"/></svg>사진첩 <b class="albC">0/50</b></button></header>
   <aside id="panel">
     <div class="who"><small id="kind"></small><strong id="name"></strong><p id="note"></p></div>
     <div id="stats"></div>
@@ -110,6 +110,6 @@ if (window.visualViewport) visualViewport.addEventListener('resize', VIEW.check)
 <section id="album" role="dialog" aria-modal="true" aria-labelledby="albH" hidden><div class="book"><header><h2 id="albH">제주 사진첩</h2><b class="albC">0/50</b><div class="track"><i id="albB"></i></div><button type="button" id="albX" aria-label="사진첩 닫기"><svg viewBox="0 0 24 24"><path d="M6 4.5 12 10.5 18 4.5 19.5 6 13.5 12 19.5 18 18 19.5 12 13.5 6 19.5 4.5 18 10.5 12 4.5 6z"/></svg></button></header><div id="albG"></div><div id="albV" hidden><button type="button" id="albP" aria-label="이전 사진"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><figure><img id="albI" alt=""><figcaption><b id="albT"></b><span id="albW"></span></figcaption></figure><button type="button" id="albN" aria-label="다음 사진"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section><div id="fade"></div>
 <p id="credit">도로·건물 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · 지형 Terrain Tiles (SRTM, USGS) · 실사 소재 Poly Haven (CC0) · 실제 지도를 줄여 만든 게임이라 거리와 모양이 다릅니다</p>
 <p id="ver" aria-label="게임 버전"></p>
-<script type="module" src="js/game.js?v=272"></script>
+<script type="module" src="js/game.js?v=275"></script>
 </body>
 </html>

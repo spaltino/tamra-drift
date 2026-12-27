@@ -1,10 +1,10 @@
 // 렌터카 모형. 앞쪽이 +z, 위가 +y. 수치만 고치면 모양과 성능이 바뀐다
-import { MODELS, dress } from './model.js?v=272';
+import { MODELS, dress } from './model.js?v=275';
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, sm } from './map.js?v=272';
-import { bus as busGrime } from './grime.js?v=272';
-import { buildDozer } from './dozer.js?v=272';
+import { clamp, sm } from './map.js?v=275';
+import { bus as busGrime } from './grime.js?v=275';
+import { buildDozer } from './dozer.js?v=275';
 
 // top: 차체 윗선 [앞뒤 위치, 높이] · roof: 지붕선 · wz: 바퀴 위치 · wr: 바퀴 반지름
 export const CARS = [
@@ -14,7 +14,7 @@ export const CARS = [
     L: 4.35, hw: .92, g: .2, wr: .365, wz: [1.4, -1.38], top: [[-2.17, .82], [-2.0, .98], [-1.5, 1.0], [.7, .95], [1.4, .87], [1.95, .74], [2.17, .56]], roof: [[-2.02, .98], [-1.6, 1.28], [-1, 1.47], [-.3, 1.54], [.35, 1.45], [1.28, .92]], rz: [-1.15, .34], bz: -.3, cw: .81, tap: .17, sh: .12, re: .17, lamp: 'bar', seat: { x: .37, z: -.14, y: .24, s: .93 } },
   { id: 'oreum', name: '리본이', kind: 'SUV', note: '든든한 사륜 SUV. 길을 벗어나도 잘 달려요.', vmax: 80, acc: 7.2, grip: 9, off: .12, def: 1, colors: [['빨강', '#c4161c', '#1c1e1f'], ['오름', '#5d7146', '#24281f'], ['억새', '#c9b27c', '#2b2a26'], ['새벽바다', '#5f7f93', '#22282c']],
     L: 4.5, hw: .95, g: .32, wr: .42, wz: [1.42, -1.36], top: [[-2.25, .98], [-2.12, 1.08], [-1.5, 1.12], [.75, 1.12], [1.35, 1.1], [2.02, 1.02], [2.25, .8]], roof: [[-2.16, 1.1], [-2.02, 1.55], [-1.72, 1.78], [-.6, 1.84], [.3, 1.77], [1.02, 1.12]], rz: [-1.78, .3], bz: -.28, cw: .86, tap: .11, sh: .13, re: .2, lamp: 'box', clad: 1, rack: 2, seat: { x: .4, z: -.1, y: .42, s: 1.05 } },
-  { id: 'noeul', name: '레드라인', kind: '오픈카', note: '바람을 맞으며 달리는 오픈카. 가장 빠르지만 길을 벗어나면 느려요.', vmax: 200, boost: 300, acc: 8.4, grip: 11, off: .8, def: 1, colors: [['빨강', '#c4161c', '#c08a55'], ['밤바다', '#1e3656', '#d9c4a0'], ['은빛', '#b3bac0', '#7a3b25'], ['라임', '#a9c22f', '#2a2622']],
+  { id: 'noeul', name: '레드라인', kind: '오픈카', note: '바람을 맞으며 달리는 오픈카. 가장 빠르지만 길을 벗어나면 느려요.', vmax: 200, boost: 300, acc: 8.4, grip: 11, off: .8, def: 0, colors: [['빨강', '#c4161c', '#c08a55'], ['밤바다', '#1e3656', '#d9c4a0'], ['은빛', '#b3bac0', '#7a3b25'], ['라임', '#a9c22f', '#2a2622']],
     L: 4.15, hw: .88, g: .18, wr: .35, wz: [1.34, -1.24], top: [[-2.07, .7], [-1.9, .87], [-1.3, .92], [.3, .88], [1.1, .82], [1.75, .7], [2.07, .5]], sh: .19, re: .32, cw: .76, lamp: 'round', open: 1, seat: { x: .35, z: -.3, y: .47, s: 1 } },
   // 하늘을 나는 차. sky: 떠 있을 때의 최고 속도 · fly: 떠오르는 높이(m)
   { id: 'haneul', name: '플라밍호퍼', kind: '하늘을 나는 차', note: 'F를 누르면 하늘 100m로 날아오르고, 한 번 더 누르면 땅으로 내려와요.', vmax: 140, sky: 300, fly: 100, acc: 8.8, grip: 9.8, off: .35, ev: 1, def: 1, colors: [['빨강', '#c4161c', '#c4161c'], ['하늘', '#4fa3d8', '#4fa3d8'], ['보랏빛', '#6a4db3', '#6a4db3'], ['오로라', '#35b987', '#35b987']],
