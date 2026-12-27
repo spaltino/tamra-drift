@@ -1,9 +1,9 @@
 // 주유소와 기름(배터리) 게이지
 import * as T from 'three';
-import { VIP } from './vip.js?v=191';
-import { clamp, lerp, sm } from './map.js?v=191';
-import { vc, ring } from './props.js?v=191';
-import * as X from './tex.js?v=191';
+import { VIP } from './vip.js?v=205';
+import { clamp, lerp, sm } from './map.js?v=205';
+import { vc, ring } from './props.js?v=205';
+import * as X from './tex.js?v=205';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 실제 제주 주유소 자리 (OpenStreetMap). [위도-33, 경도-126] x 10000
@@ -69,7 +69,7 @@ export function station(W, p) {
   }
   const hide = [put(K.body, K.m, 1), put(K.lamp, K.l, 0), put(K.sign, K.s, 0)], box = (u0, v0, u1, v1) => { const q = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]; return q.map((a, i) => [...a, ...q[(i + 1) % 4]]); };
   const S = [...box(-6, 7.6, 4, 10.8), ...box(-5.2, -.62, 5.2, .62), ...box(5, 7.8, 7, 9.1)], [px, pz] = at(14.4, -6.6), post = [px, pz, .3]; const poly = [at(-7.5, -4.7), at(7.5, -4.7), at(7.5, 10.8), at(-7.5, 10.8)], B = { p: poly, y, h: 6.2, ar: 170, key: 'f' + Math.round(p.ax) + ',' + Math.round(p.az), tint: ['#f1efe8', '#1f8f92', '#cfd2cf', '#8d9290', '#ef8a24'], hide };
-  for (const [u, v] of [[-6, 0], [6, 0]]) { const [x, z] = at(u, v), q = [x, z, .3]; q.b = B; W.points.push(q); } for (const s of S) { s.b = B; W.solids.push(s); } post.o = [put(K.pole, K.m, 1, px, pz, C.land(px, pz)), put(K.board, K.s, 0, px, pz, C.land(px, pz))]; W.points.push(post); p.B = B;
+  for (const [u, v] of [[-6, 0], [6, 0]]) { const [x, z] = at(u, v), q = [x, z, .3]; q.b = B; W.points.push(q); } for (const s of S) { s.b = B; W.solids.push(s); } post.o = [put(K.pole, K.m, 1, px, pz, C.land(px, pz)), put(K.board, K.s, 0, px, pz, C.land(px, pz))]; post.keep = 1; W.points.push(post); p.B = B;
 }
 
 // ---------- 게이지와 넣기 ----------

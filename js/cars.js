@@ -1,9 +1,9 @@
 // 렌터카 모형. 앞쪽이 +z, 위가 +y. 수치만 고치면 모양과 성능이 바뀐다
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, sm } from './map.js?v=191';
-import { bus as busGrime } from './grime.js?v=191';
-import { buildDozer } from './dozer.js?v=191';
+import { clamp, sm } from './map.js?v=205';
+import { bus as busGrime } from './grime.js?v=205';
+import { buildDozer } from './dozer.js?v=205';
 
 // top: 차체 윗선 [앞뒤 위치, 높이] · roof: 지붕선 · wz: 바퀴 위치 · wr: 바퀴 반지름
 export const CARS = [
@@ -19,10 +19,10 @@ export const CARS = [
   { id: 'haneul', name: '플라밍호퍼', kind: '하늘을 나는 차', note: 'F를 누르면 하늘 100m로 날아오르고, 한 번 더 누르면 땅으로 내려와요.', vmax: 140, sky: 300, fly: 100, acc: 8.8, grip: 9.8, off: .35, ev: 1, colors: [['빨강', '#c4161c', '#c4161c'], ['하늘', '#4fa3d8', '#4fa3d8'], ['구름', '#eef1f0', '#eef1f0'], ['밤하늘', '#27365f', '#27365f']],
     L: 4.2, hw: .9, g: .22, wr: .36, wz: [1.34, -1.32], top: [[-2.1, .8], [-1.9, .94], [-1.4, .97], [.6, .93], [1.3, .84], [1.85, .7], [2.1, .52]], roof: [[-1.75, .95], [-1.35, 1.27], [-.8, 1.5], [-.2, 1.56], [.4, 1.46], [1.24, .9]], rz: [-1.1, .3], bz: -.36, cw: .78, tap: .2, sh: .15, re: .24, lamp: 'bar', seat: { x: .35, z: -.16, y: .235, s: .92 } },
   // 바다도 달리는 차. boat: 물 위의 최고 속도(km/h)
-  { id: 'pado', name: '포세이돈', kind: '수륙양용차', note: '바다에 들어가면 배처럼 시속 104km로 달려요. 땅과 바다를 자유롭게 오가요.', vmax: 120, boat: 104, acc: 7.4, grip: 9.4, off: .3, colors: [['빨강', '#c4161c', '#fff1d8'], ['바다', '#1c86a8', '#fff1d8'], ['유채', '#e8b01e', '#fff6e2'], ['남색', '#22385c', '#f1ede2']],
+  { id: 'pado', name: '포세이돈', kind: '수륙양용차', note: '바다에 들어가면 배처럼 시속 104km로 달려요. F를 누르면 돌고래 친구들과 시속 180km로 달리다가 큰 파도를 타고 뛰어올라요.', vmax: 120, boat: 104, acc: 7.4, grip: 9.4, off: .3, colors: [['빨강', '#c4161c', '#fff1d8'], ['바다', '#1c86a8', '#fff1d8'], ['유채', '#e8b01e', '#fff6e2'], ['남색', '#22385c', '#f1ede2']],
     L: 4.3, hw: .9, g: .32, wr: .38, wz: [1.3, -1.28], top: [[-2.15, .86], [-1.95, 1.0], [-1.4, 1.04], [.55, 1.04], [1.2, 1.02], [1.8, .96], [2.15, .86]], roof: [[-1.72, 1.02], [-1.45, 1.38], [-1.1, 1.62], [-.45, 1.7], [.2, 1.62], [.86, 1.04]], rz: [-1.16, .24], bz: -.34, cw: .78, tap: .13, sh: .16, re: .34, lamp: 'round', seat: { x: .35, z: -.16, y: .36, s: .95 } },
   // 무엇이든 부수고 지나가는 차
-  { id: 'dozer', name: '벽뚫고퓨처', kind: '불도저', note: '건물도 돌담도 와르르! 다른 차와 고가도로만 빼고 다 부수고 지나가요.', vmax: 100, acc: 7.6, grip: 9.2, off: 0, dozer: 1, colors: [['빨강', '#c4161c', '#c4161c'], ['노랑', '#eeb111', '#2a2c2d'], ['감귤', '#e87716', '#2a2c2d'], ['숲', '#3f6a48', '#e9e2cf']],
+  { id: 'dozer', name: '벽뚫고퓨처', kind: '불도저', note: '건물도 돌담도 자동차도 와르르! 건물 한 채에 500원을 벌어요. F를 누르면 15초 동안 무지개색으로 빛나며 3배로 커져요.', vmax: 100, acc: 7.6, grip: 9.2, off: 0, dozer: 1, colors: [['빨강', '#c4161c', '#c4161c'], ['노랑', '#eeb111', '#2a2c2d'], ['감귤', '#e87716', '#2a2c2d'], ['숲', '#3f6a48', '#e9e2cf']],
     L: 4.3, hw: 1.2, g: .35, wr: .42, wz: [1.18, -1.3], seat: { x: .34, z: -.62, y: .44, s: .92 } },
 ];
 const herm = (K, z) => { // 부드러운 윤곽선

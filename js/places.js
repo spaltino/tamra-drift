@@ -1,8 +1,8 @@
 // 새 코스 10곳에만 있는 풍경: 청보리밭, 녹차밭, 메밀밭, 동백나무, 분홍 억새, 등대, 초가집, 주상절리, 조각 공원
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng } from './map.js?v=191';
-import * as X from './tex.js?v=191';
+import { clamp, lerp, sm, rng, kind } from './map.js?v=205';
+import * as X from './tex.js?v=205';
 const KX = Math.cos(33.38 * Math.PI / 180) * 111320 * .4, KZ = 110950 * .4, at = (la, lo) => [(lo - 126.55) * KX, -(la - 33.38) * KZ];
 const std = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .8, envMapIntensity: .5, ...o }), box = (w, h, d, x, y, z) => new T.BoxGeometry(w, h, d).translate(x, y, z);
 const [GX, GZ] = at(33.1693, 126.2720), [BX, BZ] = at(33.4085, 126.2285), [UX, UZ] = at(33.505, 126.955);
@@ -45,9 +45,9 @@ export const PLACES = {
       if (K.muhly && (n == '산록서로' || n == '새별오름 들판길' || n == '평화로' && m.z > 600 && m.z < 1000)) yield* each(.95, (s, k) => { for (let i = 0; i < (lo ? 1 : 3); i++) { const [x, z] = Q(r, s + R(), k, 1.5 + i * 2.7 + R() * 2.7); if (R() < .82 && this.free(x, z, 1.2)) put('muhly', x, z, .85 + R() * .5, R() * 6.28, 1 + R() * .4, -.06); } });
       if (['이어도로', '주상절리 가는 길', '민속해안로'].includes(n)) yield* each(17, (s, k) => { const [x, z] = Q(r, s, k, 2.7); if (C.bil(C.raw, x, z) < 1.8 || !this.free(x, z, 2)) return; put('palm', x, z, .85 + R() * .35, R() * 6.28, 1, -.1); this.points.push([x, z, .3]); });
       if (n == '다랑쉬로' || n == '다랑쉬오름길') yield* each(1.1, (s, k) => { const [x, z] = Q(r, s, k, 1.6 + R() * 3); if (R() < .7 && this.free(x, z, 1)) put('reed', x, z, .6 + R() * .4, R() * 6.28, 1, -.06); });
-      if (n == '조함해안로' || n == '민속해안로') yield* each(2.6, (s, k) => { const [x, z, q] = Q(r, s, k, 1.05); if (!sea(r, s, k) || !this.free(x, z, .7)) return; put('block', x, z, 1, Math.atan2(-q.dz, q.dx)); this.points.push([x, z, .45]); });
-      if (bi || ud) yield* each(bi ? 1.8 : 2.3, (s, k) => { const [x, z] = Q(r, s, k, 1.05); if (!sea(r, s, k) || !this.free(x, z, .6)) return; put('guard', x, z, .5 + R() * .18, R() * 6.28, .85, .08); this.points.push([x, z, .4]); });
-      if (ga) yield* each(3.75, (s, k) => { const [x, z, q] = Q(r, s, k, 2.6); if (sea(r, s, k) || C.cov(x, z) == 4 || !this.free(x, z, 2.3)) return; put(R() < .5 ? 'wall0' : 'wall1', x, z, 1, Math.atan2(-q.dz, q.dx), .8 + R() * .15, -.06); this.points.push([x, z, .7]); });
+      if (n == '조함해안로' || n == '민속해안로') yield* each(2.6, (s, k) => { const [x, z, q] = Q(r, s, k, 1.05); if (!sea(r, s, k) || !this.free(x, z, .7)) return; put('block', x, z, 1, Math.atan2(-q.dz, q.dx)); this.points.push(kind([x, z, .45], 'w')); });
+      if (bi || ud) yield* each(bi ? 1.8 : 2.3, (s, k) => { const [x, z] = Q(r, s, k, 1.05); if (!sea(r, s, k) || !this.free(x, z, .6)) return; put('guard', x, z, .5 + R() * .18, R() * 6.28, .85, .08); this.points.push(kind([x, z, .4], 'w')); });
+      if (ga) yield* each(3.75, (s, k) => { const [x, z, q] = Q(r, s, k, 2.6); if (sea(r, s, k) || C.cov(x, z) == 4 || !this.free(x, z, 2.3)) return; put(R() < .5 ? 'wall0' : 'wall1', x, z, 1, Math.atan2(-q.dz, q.dx), .8 + R() * .15, -.06); this.points.push(kind([x, z, .7], 'w')); });
       if (n == '용금로' && m.x < -10700 && m.x > -11250) yield* each(34, (s, k) => { const i = Math.abs(Math.round(s / 34) + (k > 0 ? 3 : 0)) % 6, [x, z] = Q(r, s, k, 6.5); if (!this.free(x, z, 4)) return; this.art(i, x, z, R() * 6, 1); });
       yield; }
   },

@@ -1,18 +1,18 @@
 // 제주 풍경: 하늘, 바다, 땅, 도로, 나무, 돌담, 건물, 공항, 목마등대
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, rest, paced, whole } from './map.js?v=191';
-import * as X from './tex.js?v=191';
-import { Bricks, mats, photo, stones } from './build.js?v=191';
-import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=191';
-import { NATURE } from './nature.js?v=191';
-import { AIRPORT, AP, GS } from './airport.js?v=191';
-import { EXIT } from './exit.js?v=191';
-import { BURGER } from './burger.js?v=191';
-import { mark, claim, settle } from './smash.js?v=191';
-import { picker, boards, byBoard, stone } from './names.js?v=191';
-import { concrete } from './grime.js?v=191';
-import { station, inLot, onLot, toA } from './fuel.js?v=191';
+import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=205';
+import * as X from './tex.js?v=205';
+import { Bricks, mats, photo, stones } from './build.js?v=205';
+import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=205';
+import { NATURE } from './nature.js?v=205';
+import { AIRPORT, AP, GS } from './airport.js?v=205';
+import { EXIT } from './exit.js?v=205';
+import { BURGER } from './burger.js?v=205';
+import { mark, claim, settle } from './smash.js?v=205';
+import { picker, boards, byBoard, stone } from './names.js?v=205';
+import { concrete } from './grime.js?v=205';
+import { station, inLot, onLot, toA } from './fuel.js?v=205';
 export { SUN, HAZE, ZEN, SKY, DAY, sky };
 
 const wholeGen = function* (g) { if (g?.next) yield* g; }, lotPoly = p => [[-18, -9], [18, -9], [18, 12.2], [-18, 12.2]].flatMap(([u, v]) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v]);
@@ -113,17 +113,17 @@ al=max(mix(.30,1.,smoothstep(.0,1.3,dp)),clamp(F+f2,0.,1.));}c=mix(c,haze,1.-exp
   // ---------- 마을 ----------
   hit(p) { const n = p.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; this.solids.push([p[i * 2], p[i * 2 + 1], p[j * 2], p[j * 2 + 1]]); } }
   *town() {
-    yield* stones(this.lo); const at0 = this, BL = [], C = this.C, R = this.R, Q = new Bricks(R, this.lo), B = mats(this.lo), pr = p => Array.from({ length: p.length / 2 }, (_, i) => [p[i * 2], p[i * 2 + 1]]), face = (P, x, z) => { let F = null; for (const e of Q.edges(P)) { const q = Math.hypot(e.mx - x, e.mz - z); if (!F || q < F.q) F = { ...e, q }; } return F; }; Q.pick = picker(C, toA); boards(C, toA, (x, z) => !!inLot(C, x, z, 4) || !this.clear(x, z, 0) || this.apt(x, z) || C.bld.some(([, , p]) => Math.hypot(p[0] - x, p[1] - z) < 9), 170);
+    yield* stones(this.lo); const at0 = this, BL = [], C = this.C, R = this.R, Q = new Bricks(R, this.lo), B = mats(this.lo), pr = p => Array.from({ length: p.length / 2 }, (_, i) => [p[i * 2], p[i * 2 + 1]]), face = (P, x, z) => { let F = null; for (const e of Q.edges(P)) { const q = Math.hypot(e.mx - x, e.mz - z); if (!F || q < F.q) F = { ...e, q }; } return F; }; Q.pick = picker(C, toA); C.nameAt = toA; boards(C, toA, (x, z) => !!inLot(C, x, z, 4) || !this.clear(x, z, 0) || this.apt(x, z) || C.bld.some(([, , p]) => Math.hypot(p[0] - x, p[1] - z) < 9), 170);
     for (const [lv, , p] of C.bld) { yield; let mx = 0, mz = 0; const n = p.length / 2; for (let i = 0; i < n; i++) { mx += p[i * 2] / n; mz += p[i * 2 + 1] / n; } let ar = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; ar += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; } ar = Math.abs(ar) / 2; if (ar < 12) continue; let bad = false; for (let i = 0; i < n && !bad; i++) { const j = (i + 1) % n, X = p[j * 2] - p[i * 2], Z = p[j * 2 + 1] - p[i * 2 + 1], m = Math.max(1, Math.ceil(Math.hypot(X, Z) / 3)); for (let e = 0; e < m; e++) { const q = C.near(p[i * 2] + X * e / m, p[i * 2 + 1] + Z * e / m, 10); if (q && q.e < .6) { bad = true; break; } } } if (bad || onLot(C, pr(p)) || C.brd.some(b => pr(p).some(q => Math.hypot(q[0] - b.x, q[1] - b.z) < 5))) continue; const y = Math.min(...Array.from({ length: n }, (_, i) => C.land(p[i * 2], p[i * 2 + 1]))), f = lv || (ar > 500 ? 3 : ar > 160 ? 2 + (R() * 3 | 0) : 1 + (R() * 2 | 0)), P = pr(p), q = C.near(mx, mz, 40), m0 = mark(Q), s0 = this.solids.length; if (n == 4 && f < 2 && ar < 130) Q.house(P, y); else Q.block(P, y, f, q && face(P, q.px, q.pz), q && q.e < 22 && f < 7 && ar > 60 && R() < .5); this.hit(p); claim(Q, m0, P, y, this.solids.slice(s0), BL); }
     // 지도에 건물 기록이 없는 길가에는 가게와 제주 민가를 채워 넣는다
     const place = (r, s, k, kind) => { const w = kind == 'shop' ? 9 + R() * 5 : 8 + R() * 3, d = kind == 'shop' ? 8 + R() * 3 : 6 + R() * 1.5, q = C.at(r, s), off = r.w / 2 + (kind == 'shop' ? 5 : 8 + R() * 5) + d / 2, rx = -q.dz * k, rz = q.dx * k, x = q.x + rx * off, z = q.z + rz * off, P = []; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.push(x + q.dx * a * w / 2 + rx * b * d / 2, z + q.dz * a * w / 2 + rz * b * d / 2); for (let i = 0; i < 8; i += 2) { const h = C.land(P[i], P[i + 1]); if (h < 2 || this.apt(P[i], P[i + 1]) || !this.clear(P[i], P[i + 1], 1.5)) return; } if (this.used.some(u => Math.hypot(u[0] - x, u[1] - z) < u[2] + w * .62)) return; this.used.push([x, z, w * .62]); const m0 = mark(Q), s0 = this.solids.length; this.hit(P);
       const y = Math.min(C.land(P[0], P[1]), C.land(P[2], P[3]), C.land(P[4], P[5]), C.land(P[6], P[7])) + .1, V = pr(P); if (kind == 'shop') Q.block(V, y, 1 + (this.city ? 1 + (R() * R() * 6 | 0) : R() * 3 | 0), face(V, q.x, q.z), true); else Q.house(V, y); claim(Q, m0, V, y, this.solids.slice(s0), BL); };
     this.used = []; const row = function* (r, a, b, st, p) { for (let s = a; s < b; s += st * (.8 + R() * .5)) { yield; for (const k of [-1, 1]) if (R() < p) place(r, s, k, R() < (at0.city ? .9 : r == C.main ? .62 : .4) ? 'shop' : 'home'); } };
     if (!C.wood) { yield* row(C.main, C.fork - 190, C.fork + 420, 17, .72); yield* row(C.main, C.fork + 420, C.main.len - 170, 22, .5); yield* row(C.sea, 30, 420, 24, .4); yield* row(C.sea, 420, C.sea.len - 150, 26, .38); yield* row(C.mid, 30, C.mid.len - 30, 26, .4); for (const r of C.roads) if (r.id > 2 && r.len > 30) { const q = C.at(r, r.len / 2), u = q.x > 180 && q.z > 60 && !r.nl && !r.dt && r.t != 'gate'; this.city = u; yield* row(r, u ? 6 : 14, r.len - 8, u ? 15 : 34, u ? .9 : .3); this.city = 0; } }
-    for (const b of C.brd) { const m0 = mark(Q), s0 = this.solids.length, p = stone(Q, b); this.hit(p.flat()); claim(Q, m0, p, b.y, this.solids.slice(s0), BL); }
+    for (const b of C.brd) { const m0 = mark(Q), s0 = this.solids.length, p = stone(Q, b); this.hit(p.flat()); claim(Q, m0, p, b.y, this.solids.slice(s0), BL).keep = 1; }
     yield; { const ms = {}; for (const [g, k] of Q.out()) ms[k] = this.add(g, B[k], { cast: k != 'sign', recv: k != 'sign' }); settle(BL, ms); } yield;
     // 가로등
-    const LP = []; for (const [r, a, b, d] of C.wood ? [] : [[C.main, 30, C.main.len - 30, 42], [C.sea, 20, C.sea.len - 20, 46]]) for (let s = a, k = 1; s < b; s += d, k = -k) { const q = C.at(r, s), o = r.w / 2 + 1.3, x = q.x - q.dz * k * o, z = q.z + q.dx * k * o; if (this.clear(x, z, .8)) { LP.push([x, C.land(x, z), z, 1, Math.atan2(q.dz * k, -q.dx * k)]); this.points.push([x, z, .2]); } }
+    const LP = []; for (const [r, a, b, d] of C.wood ? [] : [[C.main, 30, C.main.len - 30, 42], [C.sea, 20, C.sea.len - 20, 46]]) for (let s = a, k = 1; s < b; s += d, k = -k) { const q = C.at(r, s), o = r.w / 2 + 1.3, x = q.x - q.dz * k * o, z = q.z + q.dx * k * o; if (this.clear(x, z, .8)) { LP.push([x, C.land(x, z), z, 1, Math.atan2(q.dz * k, -q.dx * k)]); this.points.push(kind([x, z, .2], 'p')); } }
     const arm = new T.TubeGeometry(new T.CatmullRomCurve3([[0, 0, 0], [0, 5.5, 0], [0, 7, -.3], [0, 7.4, -1.7]].map(p => new T.Vector3(...p))), 14, .075, 6), hd = new T.BoxGeometry(.3, .12, .8).translate(0, 7.38, -1.9); this.scatter([[mergeGeometries([arm, hd]), new T.MeshStandardMaterial({ color: 0x8d9696, roughness: .5, metalness: .4 })]], LP);
   }
   // ---------- 비행기 (공항 건물은 airport.js) ----------
@@ -157,7 +157,7 @@ al=max(mix(.30,1.,smoothstep(.0,1.3,dp)),clamp(F+f2,0.,1.));}c=mix(c,haze,1.-exp
   }
   // 부딪힘 계산용 표
   solve() { const H = this.H = new Map(), k = (i, j) => (i + 2000) * 4096 + j + 2000, put = (x, z, v) => { const q = k(Math.floor(x / 10), Math.floor(z / 10)), l = H.get(q) || H.set(q, []).get(q); if (!l.includes(v)) l.push(v); }; for (const s of this.solids) { const L = Math.hypot(s[2] - s[0], s[3] - s[1]), n = Math.ceil(L / 4) || 1; for (let i = 0; i <= n; i++) put(lerp(s[0], s[2], i / n), lerp(s[1], s[3], i / n), s); } for (const p of this.points) put(p[0], p[1], p); this.hk = k; }
-  collide(x, z, r) { let bx = 0, bz = 0, hit = 0; const a = Math.floor(x / 10), b = Math.floor(z / 10); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const l = this.H.get(this.hk(i, j)); if (l) for (const s of l) { let px, pz, q = r; if (s.length == 3) { px = s[0]; pz = s[1]; q += s[2]; } else { const dx = s[2] - s[0], dz = s[3] - s[1], t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1)); px = s[0] + dx * t; pz = s[1] + dz * t; } const d = Math.hypot(x - px, z - pz); if (d < q && d > 1e-4) { const e = (q - d) / d; if (q - d > hit) { hit = q - d; bx = (x - px) * e; bz = (z - pz) * e; } } } } return hit ? [bx, bz, hit] : null; }
+  collide(x, z, r) { let bx = 0, bz = 0, hit = 0, S = null; const a = Math.floor(x / 10), b = Math.floor(z / 10); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const l = this.H.get(this.hk(i, j)); if (l) for (const s of l) { let px, pz, q = r; if (s.length == 3) { px = s[0]; pz = s[1]; q += s[2]; } else { const dx = s[2] - s[0], dz = s[3] - s[1], t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1)); px = s[0] + dx * t; pz = s[1] + dz * t; } const d = Math.hypot(x - px, z - pz); if (d < q && d > 1e-4) { const e = (q - d) / d; if (q - d > hit) { hit = q - d; S = s; bx = (x - px) * e; bz = (z - pz) * e; } } } } return hit ? [bx, bz, hit, S] : null; }
   update(t, cam, focus) { this.uT.value = t; if (this.twin && this.isReal) this.twin.uT.value = t; this.uCam.value.copy(focus); { const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; for (const p of this.pat) p.uC.value.set(cam.position.x - e[8] / l * p.L * p.fw, 0, cam.position.z - e[10] / l * p.L * p.fw); } for (const l of this.lod) { const d = Math.hypot(l[1] - cam.position.x, l[2] - cam.position.z), v = d < l[3]; if (l[4]) { l[0].visible = d < l[5]; l[4].visible = v && !l[0].visible; } else l[0].visible = v; } for (const f of this.tick) f(t); for (const c of this.cams) if (c.flash > 0) { c.flash -= .016; c.lamp.material.color.set(c.flash > 0 ? 0xffffff : 0x661010); } }
 }
 Object.assign(World.prototype, NATURE, AIRPORT, BURGER, EXIT);

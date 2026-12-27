@@ -1,10 +1,10 @@
 // 비자림로 숲길: 교래사거리의 들판 → 삼나무 숲 → 사려니숲길 입구
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, rest, paced, whole } from './map.js?v=191';
-import { World, SUN, DAY } from './world.js?v=191';
-import { NOISE } from './sky.js?v=191';
-import * as X from './tex.js?v=191';
+import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=205';
+import { World, SUN, DAY } from './world.js?v=205';
+import { NOISE } from './sky.js?v=205';
+import * as X from './tex.js?v=205';
 
 const V = a => new T.Vector3(...a);
 // 삼나무 잎가지: 아래로 처지는 가는 잎
@@ -72,7 +72,7 @@ export class Forest extends World {
       if (R() < (lo ? .3 : .8)) { const o = 1 + R() * R() * 5, [x, z] = pt(o), w = this.wood(x, z); if (ok(x, z, .8) && !pad(x, z)) HB[w > .5 || R() < .5 ? 0 : 1 + (R() * 2 | 0)].push([x, y(x, z) - .03, z, .5 + R() * .55, R() * 6.28, .8 + R() * .5]); }
       if (R() < (lo ? .05 : .13)) { const [x, z] = pt(2.4 + R() * 14); if (this.wood(x, z) > .4 && ok(x, z, 2) && !pad(x, z)) BU.push([x, y(x, z) - .1, z, .7 + R() * .8, R() * 6.28, .8 + R() * .3]); }
       if (R() < (lo ? .12 : .34)) { const [x, z] = pt(.5 + R() * R() * 12); if (ok(x, z, .35)) ST.push([x, y(x, z) + .01, z, .07 + R() * R() * .4, R() * 6.28, .7]); }
-      if (R() < .035) { const [x, z] = pt(2.6 + R() * 9), b = .5 + R() * .8; if (this.wood(x, z) > .5 && ok(x, z, 2) && !pad(x, z)) { BG.push([x, y(x, z) + .05, z, b, R() * 6.28, .72]); this.points.push([x, z, b * .9]); } }
+      if (R() < .035) { const [x, z] = pt(2.6 + R() * 9), b = .5 + R() * .8; if (this.wood(x, z) > .5 && ok(x, z, 2) && !pad(x, z)) { BG.push([x, y(x, z) + .05, z, b, R() * 6.28, .72]); this.points.push(kind([x, z, b * .9], 'e')); } }
       if (R() < .014) { const [x, z] = pt(5.5 + R() * 10); if (this.wood(x, z) > .7 && ok(x, z, 4.6) && !pad(x, z)) LG.push([x, y(x, z) + .22, z, .8 + R() * .5, R() * 6.28, 1]); }
       if (R() < (lo ? .12 : .3)) { const [x, z] = pt(1.7 + R() * R() * 8); if (this.wood(x, z) < .4 && ok(x, z, 1.3) && nz(s, k, .04) > .42) EU.push([x, y(x, z) - .06, z, .8 + R() * .6, R() * 6.28, 1.05 + R() * .5]); } }
     const fg = (n, L, sg) => { const P = [], N = [], U = [], K = [], I = [], r = rng(9); for (let i = 0; i < n; i++) { const a = i * 2.399 + r() * .4, w = .17 + r() * .05, l = L * (.8 + r() * .35), ca = Math.cos(a), sa = Math.sin(a); let x = .03, y = 0, el = 1.32 - r() * .35; const b = P.length / 3; for (let k = 0; k <= sg; k++) { const t = k / sg; for (const s of [-1, 1]) { P.push(x * ca - s * w * sa, y - .02 * Math.abs(s), x * sa + s * w * ca); N.push(-Math.sin(el) * ca * .4, .9, -Math.sin(el) * sa * .4); U.push(s * .5 + .5, t); const v = .42 + .68 * t; K.push(v, v, v); } if (k < sg) { const q = b + k * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } x += Math.cos(el) * l / sg; y += Math.sin(el) * l / sg; el -= (1.75 + r() * .3) / sg; } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(I); return g; };

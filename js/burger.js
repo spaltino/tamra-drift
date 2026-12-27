@@ -1,16 +1,16 @@
 // 도령로 159(실제 드라이브스루 매장 자리)의 '해달버거': 가게, 주문판, 음식 모형, 주문하고 받는 순서
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm } from './map.js?v=191';
-import * as X from './tex.js?v=191';
-import { mark, claim, settle } from './smash.js?v=191';
-import { Bricks, mats, STUCCO, STONE, DINER } from './build.js?v=191';
+import { clamp, lerp, sm } from './map.js?v=205';
+import * as X from './tex.js?v=205';
+import { mark, claim, settle } from './smash.js?v=205';
+import { Bricks, mats, STUCCO, STONE, DINER } from './build.js?v=205';
 
 export const MENU = [ // id, 이름, 값, 설명
   { id: 'pork', name: '흑돼지버거', won: 7900, note: '두툼한 흑돼지 패티' }, { id: 'shrimp', name: '딱새우버거', won: 8500, note: '바삭한 딱새우 튀김' },
   { id: 'chick', name: '한라봉치킨버거', won: 7500, note: '새콤달콤 한라봉 소스' }, { id: 'fries', name: '감자튀김', won: 2500, note: '갓 튀긴 제주 감자' },
   { id: 'ade', name: '한라봉에이드', won: 3500, note: '톡 쏘는 탄산' }, { id: 'ice', name: '땅콩 아이스크림', won: 3000, note: '고소한 우도 땅콩' }];
-export const PURSE = 20000, won = v => v.toLocaleString('ko-KR') + '원';
+export const PURSE = 30000, won = v => v.toLocaleString('ko-KR') + '원';
 const S0 = { board: 24, win: 42 }; // 드라이브스루 길 시작에서 주문판, 받는 창구까지 (build에서 실제 자리로 다시 잰다)
 
 // ---------- 음식 그림 (메뉴판과 주문 화면이 같이 쓴다) ----------

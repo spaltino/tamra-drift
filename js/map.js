@@ -91,3 +91,5 @@ export class Course {
     return { path: o, ids, left: left + Math.hypot(o[1]?.[0] - n.px || 0, o[1]?.[1] - n.pz || 0) };
   }
 }
+// 부서지는 물체의 종류: w 벽, p 전봇대·가로등, c 세워 둔 차, e 기타. 없으면 나무
+export const kind = (a, k) => { a.k = k; return a; };
