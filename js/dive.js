@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { FullScreenQuad } from '../vendor/postprocessing/Pass.js';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, turn = a => Math.atan2(Math.sin(a), Math.cos(a));
-const A = .45, B = 1.55, H = 2.15, E = 3.95, T0 = 1.3; // 선 그림, 빛줄기 끝, 급강하 시작, 끝
+const A = 1.45, B = 3.55, H = 4.15, E = 5.95, T0 = 3, Q = 1.7; // 선 그림 끝, 빛줄기 끝, 급강하 시작, 끝. T0 - Q = 1.3 은 항공사진을 찍은 자세라 바꾸면 사진이 어긋난다
 export class Dive {
   constructor(o) { this.o = o; this.a = new T.Vector3(); this.b = new T.Vector3(); this.c = new T.Vector3(); this.$ = i => document.getElementById(i); this.$('dive').addEventListener('pointerdown', e => { e.preventDefault(); this.skip(); }); }
   // 화면 전체 효과. 이 연출 때만 한 겹 더 그린다
@@ -35,8 +35,8 @@ gl_FragColor=vec4(o,1.);}` }));
   step(dt) {
     const { G, cam, C, sound, camera } = this.o, me = this.o.me; this.t += dt; const t = this.t; if (t >= E) { this.end(); camera(dt || .016); return; }
     camera(dt || .016); const P = this.a.copy(cam.position), F = this.b; cam.getWorldDirection(F); const dx = P.x - me.x, dy = P.y - me.y, dz = P.z - me.z, r1 = Math.hypot(dx, dy, dz), z1 = Math.atan2(dx, dz), e1 = Math.asin(dy / r1); F.multiplyScalar(r1).add(P);
-    const x = clamp((t - H) / (E - H)), s = x < .5 ? 8 * x ** 4 : 1 - (2 - 2 * x) ** 4 / 2, sp = x < .5 ? 32 * x ** 3 : 8 * (2 - 2 * x) ** 3 / 2, k = clamp(sp / 4), d = t * 5;
-    const r0 = 290 - d, z0 = this.dir + Math.PI + .34 - t * .035, e0 = .50, r = Math.exp(lerp(Math.log(r0), Math.log(r1), s)), z = z0 + turn(z1 - z0) * sm(.05, 1, s), e = lerp(e0, e1, s ** 1.6);
+    const x = clamp((t - H) / (E - H)), s = x < .5 ? 8 * x ** 4 : 1 - (2 - 2 * x) ** 4 / 2, sp = x < .5 ? 32 * x ** 3 : 8 * (2 - 2 * x) ** 3 / 2, k = clamp(sp / 4), d = (t - Q) * 5;
+    const r0 = 290 - d, z0 = this.dir + Math.PI + .34 - (t - Q) * .035 + .42 * (1 - sm(-.42, A + .6, t)), e0 = .50, r = Math.exp(lerp(Math.log(r0), Math.log(r1), s)), z = z0 + turn(z1 - z0) * sm(.05, 1, s), e = lerp(e0, e1, s ** 1.6);
     let X = me.x + Math.sin(z) * Math.cos(e) * r, Z = me.z + Math.cos(z) * Math.cos(e) * r, Y = me.y + Math.sin(e) * r; if (s < .98) Y = Math.max(Y, C.ground(X, Z) + lerp(30, 1.2, sm(0, .8, s)));
     const l = sm(0, .8, s), q = this.goal, h0 = Math.sin(e0) * r0, a = r0 * 1.18, w0 = Math.cos(e0) * r0 + a, pc = -e0 * .93, pg = q ? Math.atan2(this.gy - me.y - h0, this.far + w0 - a) : -1, up = Math.tan(clamp(pg + .15, pc + .22, pc + .325)) * w0 + h0; cam.position.set(X, Y, Z); this.c.set(lerp(me.x + Math.sin(this.dir) * a, F.x, l), lerp(me.y + up, F.y, l), lerp(me.z + Math.cos(this.dir) * a, F.z, l)); cam.lookAt(this.c); cam.rotateZ(Math.sin(x * Math.PI) * .10); cam.fov = lerp(46, 48, s) + k * 20; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     this.alt = Math.max(0, Y - me.y - 9); const v = this.c.set(me.x, me.y + 1, me.z).project(cam); this.U.c.value.set(v.x * .5 + .5, v.y * .5 + .5);
