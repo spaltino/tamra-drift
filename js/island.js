@@ -1,20 +1,20 @@
 // 제주 섬 전체: 길 찾기는 섬 전체를 한 번에, 풍경은 차 둘레만 조각(168m)으로 만들고 멀어지면 지운다
-import { fields, kinds } from './vista.js?v=249';
-import { summit, calm, Halla } from './halla.js?v=249';
-import { trail, trailD, trailPaint } from './trail.js?v=249';
-import { picker, boards, byBoard, stone } from './names.js?v=249';
-import { concrete } from './grime.js?v=249';
+import { fields, kinds } from './vista.js?v=261';
+import { summit, calm, Halla } from './halla.js?v=261';
+import { trail, trailD, trailPaint } from './trail.js?v=261';
+import { picker, boards, byBoard, stone } from './names.js?v=261';
+import { concrete } from './grime.js?v=261';
 import * as T from 'three';
-import { MILLS } from './courses.js?v=249';
+import { MILLS } from './courses.js?v=261';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { Course, clamp, lerp, sm, rng, whole, kind } from './map.js?v=249';
-import { World, SUN, HAZE } from './world.js?v=249';
-import { Forest } from './forest.js?v=249';
-import * as X from './tex.js?v=249';
-import { Bricks, mats, photo } from './build.js?v=249';
-import { mark, claim, settle } from './smash.js?v=249';
-import { lots, level, station, inLot, onLot } from './fuel.js?v=249';
-import { PLACES, BEACHES, lift, inGapa, inBiya, inUdo, inBay } from './places.js?v=249';
+import { Course, clamp, lerp, sm, rng, whole, kind } from './map.js?v=261';
+import { World, SUN, HAZE } from './world.js?v=261';
+import { Forest } from './forest.js?v=261';
+import * as X from './tex.js?v=261';
+import { Bricks, mats, photo } from './build.js?v=261';
+import { mark, claim, settle } from './smash.js?v=261';
+import { lots, level, station, inLot, onLot } from './fuel.js?v=261';
+import { PLACES, BEACHES, lift, inGapa, inBiya, inUdo, inBay } from './places.js?v=261';
 
 const CH = 168, NC = 32, HC = 12, SL = 8, AT = CH * SL, PX = 1024, hk = (i, j) => (i + 2000) * 4096 + j + 2000, ck = (i, j) => (i + 500) * 1000 + j + 500, mod = (a, n) => ((a % n) + n) % n;
 const FIELD = 1, WOOD = 2, GRASS = 3, TOWN = 4, ORANGE = 5, SCRUB = 6, BEACH = 7;

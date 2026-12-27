@@ -17,7 +17,7 @@ export const sound = {
   },
   drive(v, gas, slip, off, shore, fan = 0) {
     if (!A || !eng) return; const t = A.currentTime, s = Math.abs(v), set = (p, x, k = .08) => p.setTargetAtTime(x, t, k), gear = eng.ev ? 0 : Math.min(4, s / 8.5 | 0), sky = 1 - .78 * Math.min(1, fan), r = eng.ev ? (s / 40) * (1 - fan * .6) : /* 하늘을 날 때는 엔진음과 바람을 크게 줄이고(sky) 음도 낮춘다 */ Math.min(2, .28 + (s - gear * 8.5) / 8.5 * .5 + gear * .05);
-    for (const o of eng.o) set(o.frequency, (34 + r * 74 + fan * 46) * o.m); set(eng.f.frequency, 220 + r * 700 + gas * 500); set(eng.g.gain, eng.ev ? (.015 + s * .0011 + fan * .035) * sky : .05 + gas * .055 + r * .03); set(wind.g.gain, (Math.min(.5, s * s * .00042) * (1 - fan * .4) + fan * .12 + off * Math.min(.35, s * .03)) * sky); set(wind.b.frequency, 260 + s * 26 + off * 300); set(skid.g.gain, slip > .25 && s > 4 ? Math.min(.5, slip * .4) : 0, .04); set(sea.g.gain, shore * (.32 + .16 * Math.sin(t * .8)), .3);
+    for (const o of eng.o) set(o.frequency, (34 + r * 74 + fan * 46) * o.m); set(eng.f.frequency, 220 + r * 700 + gas * 500); set(eng.g.gain, eng.ev ? (.015 + s * .0011 + fan * .035) * sky : .05 + gas * .055 + r * .03); set(wind.g.gain, (Math.min(.5, s * s * .00042) * (1 - fan * .4) + fan * .12 + off * Math.min(.35, s * .03)) * sky); set(wind.b.frequency, 260 + s * 26 + off * 300); set(skid.g.gain, slip > .25 && s > 4 ? Math.min(.85, slip * .42) : 0, .04); set(sea.g.gain, shore * (.32 + .16 * Math.sin(t * .8)), .3);
   },
   jet(p) { if (!A || !p && !this.jt) return; this.jt ||= [band('lowpass', 900, .6), band('bandpass', 2600, .8)]; const t = A.currentTime; this.jt[0].g.gain.setTargetAtTime(p * .75, t, .06); this.jt[1].g.gain.setTargetAtTime(p * .16, t, .06); }, // 부스터의 분사음
   ignite() { this.crash(.25); this.hop(3); },
