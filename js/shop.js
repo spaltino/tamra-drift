@@ -1,20 +1,13 @@
-// 오일장 차 꾸미기 가게: 번 돈으로 스티커, 지붕 장식, 경적을 산다. 한 번 사면 어느 차에나 달 수 있다
+// 오일장 차 꾸미기 가게: 번 돈으로 스티커와 지붕 장식을 산다. 한 번 사면 어느 차에나 달 수 있다
 import * as T from 'three';
-import { clamp } from './map.js?v=242';
-import { ring } from './props.js?v=242';
-import { icon, decal, bigOrange, bouquet, pinwheel } from './market.js?v=242';
+import { clamp } from './map.js?v=244';
+import { ring } from './props.js?v=244';
+import { icon, decal, bigOrange, bouquet, pinwheel } from './market.js?v=244';
 
-const KIND = { s: '스티커', r: '지붕 장식', h: '경적' }, OFF = .8;
-export const GOODS = [['s', 'camellia', '동백꽃', 5000], ['s', 'orange', '웃는 감귤', 5000], ['s', 'heart', '하트', 7000], ['s', 'dolphin', '돌고래', 9000], ['r', 'bigorange', '왕감귤', 12000], ['r', 'bouquet', '동백 꽃다발', 15000], ['r', 'pinwheel', '바람개비', 20000], ['h', 'beep', '빵빵', 0], ['h', 'pop', '뿅뿅', 4000], ['h', 'dolphinH', '돌고래', 8000], ['h', 'conch', '뿔소라', 8000], ['h', 'tune', '딩동댕', 12000]].map(([k, id, n, won]) => ({ k, id, n, won }));
+const KIND = { s: '스티커', r: '지붕 장식' }, OFF = .8;
+export const GOODS = [['s', 'camellia', '동백꽃', 5000], ['s', 'orange', '웃는 감귤', 5000], ['s', 'heart', '하트', 7000], ['s', 'dolphin', '돌고래', 9000], ['r', 'bigorange', '왕감귤', 12000], ['r', 'bouquet', '동백 꽃다발', 15000], ['r', 'pinwheel', '바람개비', 20000]].map(([k, id, n, won]) => ({ k, id, n, won }));
+const GONE = { harubang: 18000, pop: 4000, dolphinH: 8000, conch: 8000, tune: 12000 }; // 없앤 물건: 산 사람에게 값을 돌려준다
 const by = id => GOODS.find(g => g.id == id), won = v => v.toLocaleString('ko-KR') + '원';
-// 경적 소리
-export function honk(s, id) {
-  if (id == 'pop') for (const [f, w] of [[620, 0], [1240, .07], [740, .2], [1480, .27]]) s.note(f, .12, w, 'triangle', .3);
-  else if (id == 'dolphinH') for (let i = 0; i < 9; i++) s.note(1500 + 900 * Math.abs(Math.sin(i * .9)), .09, i * .055, 'sine', .2);
-  else if (id == 'conch') for (const [f, v] of [[147, .17], [148.5, .15], [294, .07], [441, .04]]) s.note(f, 1.5, 0, 'sawtooth', v);
-  else if (id == 'tune') [[659, 0], [784, .14], [1047, .28], [880, .46], [1047, .6]].forEach(([f, w]) => { s.note(f, .3, w, 'triangle', .24); s.note(f / 2, .3, w, 'sine', .14); });
-  else for (const w of [0, .24]) for (const f of [415, 523]) s.note(f, .2, w, 'square', .1);
-}
 
 // ---------- 차에 달기 ----------
 // 스티커 [z, y, 크기], 지붕 장식 [z, 크기]. 높이는 차 모양을 재서 맞춘다
@@ -41,7 +34,7 @@ export class Deco {
 // ---------- 가게 ----------
 export class Shop {
   constructor(o) {
-    this.o = o; const $ = this.$ = i => document.getElementById(i), S = o.store.get('deco') || {}; this.own = new Set(['beep', ...(S.own || [])].filter(by)); this.on = { s: this.own.has(S.s) ? S.s : null, r: this.own.has(S.r) ? S.r : null, h: this.own.has(S.h) ? S.h : 'beep' }; if (S.own?.includes('harubang')) { o.store.set('cash', (o.store.get('cash') ?? 0) + 18000); this.save(); } /* 없앤 돌하르방 장식은 값을 돌려준다 */ this.deco = new Deco(o.fleet); this.u = { value: 0 }; this.R = ring(this.u, 3.2); this.R.visible = false; o.S.add(this.R); this.tab = 's'; this.hold = 0;
+    this.o = o; const $ = this.$ = i => document.getElementById(i), S = o.store.get('deco') || {}; this.own = new Set((S.own || []).filter(by)); this.on = { s: this.own.has(S.s) ? S.s : null, r: this.own.has(S.r) ? S.r : null }; const back = (S.own || []).reduce((a, i) => a + (GONE[i] || 0), 0); if (back) o.store.set('cash', (o.store.get('cash') ?? 0) + back); if (back || S.h) this.save(); this.deco = new Deco(o.fleet); this.u = { value: 0 }; this.R = ring(this.u, 3.2); this.R.visible = false; o.S.add(this.R); this.tab = 's'; this.hold = 0;
     $('shopT').onclick = e => { const b = e.target.closest('button'); if (b) { this.tab = b.dataset.k; this.sel = null; this.wear(); this.ui(); } }; $('shopG').onclick = e => { const b = e.target.closest('button'); if (b) this.pick(b.dataset.id); }; $('shopB').onclick = () => this.act(); $('shopX').onclick = () => this.close();
   }
   save() { this.o.store.set('deco', { ...this.on, own: [...this.own] }); }
@@ -50,18 +43,17 @@ export class Shop {
   // at: 장터에 직접 왔는가 (20% 싸다)
   open(at) { const { G, D, sound } = this.o; if (this.is) return; this.is = 1; this.at = at; this.tab = 's'; this.sel = null; D.dataset.shop = '1'; this.wear(); this.$('shopI').textContent = at ? `${at.n}에 직접 와서 모두 20% 싸요!` : '오일장에 직접 가면 모두 20% 싸요'; this.$('shop').hidden = false; this.ui(); sound.hop(1); this.$('toast').className = ''; this.o.view(); if (!matchMedia('(pointer:coarse)').matches) this.$('shopT').firstElementChild.focus(); }
   close() { if (!this.is) return; this.is = 0; this.sel = null; this.wear(); this.$('shop').hidden = true; delete this.o.D.dataset.shop; this.o.shut(this.at); this.o.view(); }
-  pick(id) { const g = by(id); if (this.sel == id) { if (g.k == 'h') honk(this.o.sound, id); return; } this.sel = id; if (g.k == 'h') honk(this.o.sound, id); else { this.wear({ [g.k]: id }); this.o.sound.pick(1); } this.ui(); }
+  pick(id) { const g = by(id); if (this.sel == id) return; this.sel = id; this.wear({ [g.k]: id }); this.o.sound.pick(1); this.ui(); }
   act() {
-    const g = by(this.sel), { sound, toast } = this.o; if (!g) return; if (!this.own.has(g.id)) { const w = this.price(g); if (w > this.o.bank()) return; this.o.pay(w); this.own.add(g.id); this.on[g.k] = g.id; sound.win(); toast(g.k == 'h' ? `${g.n} 경적으로 바꿨어요!` : g.k == 's' ? `${g.n} 스티커를 붙였어요!` : `${g.n} 장식을 달았어요!`, 2.4); }
-    else if (this.on[g.k] == g.id) { if (g.k == 'h') return honk(sound, g.id); this.on[g.k] = null; this.sel = null; sound.hop(0); } else { this.on[g.k] = g.id; sound.pick(3); } this.save(); this.wear(this.sel && g.k != 'h' ? { [g.k]: this.on[g.k] } : {}); this.ui();
+    const g = by(this.sel), { sound, toast } = this.o; if (!g) return; if (!this.own.has(g.id)) { const w = this.price(g); if (w > this.o.bank()) return; this.o.pay(w); this.own.add(g.id); this.on[g.k] = g.id; sound.win(); toast(g.k == 's' ? `${g.n} 스티커를 붙였어요!` : `${g.n} 장식을 달았어요!`, 2.4); }
+    else if (this.on[g.k] == g.id) { this.on[g.k] = null; this.sel = null; sound.hop(0); } else { this.on[g.k] = g.id; sound.pick(3); } this.save(); this.wear(this.sel ? { [g.k]: this.on[g.k] } : {}); this.ui();
   }
   ui() {
     const $ = this.$, m = this.o.bank(), L = GOODS.filter(g => g.k == this.tab), s = by(this.sel); $('shopT').innerHTML = Object.entries(KIND).map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k == this.tab}">${n}</button>`).join(''); $('shopM').textContent = `가진 돈 ${won(m)}`;
-    $('shopG').className = 'n' + L.length; $('shopG').innerHTML = L.map(g => { const own = this.own.has(g.id), on = this.on[g.k] == g.id; return `<button type="button" data-id="${g.id}" aria-pressed="${g.id == this.sel}" class="${on ? 'on' : own ? 'own' : ''}"><img alt="" src="${icon(g.id)}"><b>${g.n}</b><small>${on ? (g.k == 'h' ? '쓰는 중' : g.k == 's' ? '붙였어요' : '달았어요') : own ? '내 것' : won(this.price(g))}</small></button>`; }).join('');
-    const b = $('shopB'), own = s && this.own.has(s.id), w = s ? this.price(s) : 0; b.disabled = !s || !own && w > m; b.textContent = !s ? (this.tab == 'h' ? '눌러서 소리를 들어 보세요' : this.tab == 's' ? '눌러서 차에 붙여 보세요' : '눌러서 차에 달아 보세요') : !own ? (w > m ? `돈이 ${won(w - m)} 모자라요` : `${won(w)} 내고 사기`) : this.on[s.k] == s.id ? (s.k == 'h' ? '한 번 더 듣기' : '떼기') : s.k == 'h' ? '이 경적 쓰기' : s.k == 's' ? '차에 붙이기' : '차에 달기';
+    $('shopG').className = 'n' + L.length; $('shopG').innerHTML = L.map(g => { const own = this.own.has(g.id), on = this.on[g.k] == g.id; return `<button type="button" data-id="${g.id}" aria-pressed="${g.id == this.sel}" class="${on ? 'on' : own ? 'own' : ''}"><img alt="" src="${icon(g.id)}"><b>${g.n}</b><small>${on ? (g.k == 's' ? '붙였어요' : '달았어요') : own ? '내 것' : won(this.price(g))}</small></button>`; }).join('');
+    const b = $('shopB'), own = s && this.own.has(s.id), w = s ? this.price(s) : 0; b.disabled = !s || !own && w > m; b.textContent = !s ? (this.tab == 's' ? '눌러서 차에 붙여 보세요' : '눌러서 차에 달아 보세요') : !own ? (w > m ? `돈이 ${won(w - m)} 모자라요` : `${won(w)} 내고 사기`) : this.on[s.k] == s.id ? '떼기' : s.k == 's' ? '차에 붙이기' : '차에 달기';
   }
   key(e) { if (!this.is) return false; if (e.code == 'Escape') { e.preventDefault(); this.close(); } return true; }
-  honk() { if (this.o.G.t - (this.hk ?? -9) < .35) return; this.hk = this.o.G.t; honk(this.o.sound, this.on.h); }
   // 장터 마당에 차를 세우면 가게가 열린다
   step(dt) {
     const { G, C, me, toast } = this.o; this.u.value = G.t; if (me) this.deco.spin(G.car, dt * (Math.min(22, Math.abs(me.v) * 1.1) + (this.is ? 3 : .4))); else if (this.is) this.deco.spin(G.car, dt * 3); const r = this.R; if (!me || G.mode != 'drive') { if (G.mode != 'shop') r.visible = false; return; }

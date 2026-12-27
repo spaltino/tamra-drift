@@ -1,7 +1,7 @@
 // 오일장: 차 꾸미기 가게의 자리와 모형, 스티커와 지붕 장식 그림
 import * as T from 'three';
-import { vc } from './props.js?v=242';
-import * as X from './tex.js?v=242';
+import { vc } from './props.js?v=244';
+import * as X from './tex.js?v=244';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 실제 오일시장 자리 (OpenStreetMap). 이름은 게임식으로
@@ -36,8 +36,6 @@ const DRAW = {
   bouquet: g => { g.fillStyle = '#2f6b35'; g.beginPath(); g.ellipse(128, 176, 104, 44, 0, 0, 7); g.fill(); petals(g, 70, 144, 52, '#e0486a'); petals(g, 188, 144, 52, '#e0486a'); petals(g, 128, 106, 68, '#c21d36'); },
   pinwheel: g => { g.strokeStyle = '#b9a58a'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(128, 104); g.lineTo(128, 238); g.stroke(); ['#e5483a', '#f3bb2b', '#2f8fd0', '#54a845'].forEach((c, i) => { g.save(); g.translate(128, 104); g.rotate(i * Math.PI / 2); g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.lineTo(86, 0); g.lineTo(76, 54); g.closePath(); g.fill(); g.fillStyle = '#0002'; g.beginPath(); g.moveTo(0, 0); g.lineTo(76, 54); g.lineTo(26, 36); g.fill(); g.restore(); }); g.fillStyle = '#fff7e8'; g.beginPath(); g.arc(128, 104, 12, 0, 7); g.fill(); }
 };
-const horn = (g, c, f) => { g.fillStyle = c; g.beginPath(); g.moveTo(34, 104); g.lineTo(78, 104); g.lineTo(140, 58); g.lineTo(140, 198); g.lineTo(78, 152); g.lineTo(34, 152); g.closePath(); g.fill(); f(g); }, waves = (g, c, n) => { g.strokeStyle = c; g.lineWidth = 13; g.lineCap = 'round'; for (let i = 0; i < n; i++) { g.beginPath(); g.arc(140, 128, 36 + i * 28, -.7, .7); g.stroke(); } };
-Object.assign(DRAW, { beep: g => horn(g, '#5a6864', g => waves(g, '#5a6864', 2)), pop: g => horn(g, '#ee7d1b', g => { for (const [x, y, r] of [[176, 84, 15], [208, 128, 20], [174, 170, 12]]) { g.fillStyle = '#f7b04a'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }), dolphinH: g => { g.save(); g.translate(26, 26); g.scale(.8, .8); DRAW.dolphin(g); g.restore(); g.strokeStyle = '#2f8fd0'; g.lineWidth = 10; g.lineCap = 'round'; for (const r of [22, 42]) { g.beginPath(); g.arc(208, 76, r, -1.5, .1); g.stroke(); } }, conch: g => { g.fillStyle = '#c98a5a'; g.beginPath(); g.moveTo(46, 60); g.bezierCurveTo(140, 20, 236, 90, 214, 176); g.bezierCurveTo(196, 232, 120, 220, 112, 168); g.bezierCurveTo(92, 150, 70, 110, 46, 60); g.fill(); g.strokeStyle = '#8a5632'; g.lineWidth = 8; for (const [a, b, c, d] of [[82, 116, 112, 48], [112, 164, 168, 60]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2 + 20, (b + d) / 2 + 10, c, d); g.stroke(); } g.fillStyle = '#ffd9c2'; g.beginPath(); g.ellipse(168, 168, 30, 40, .5, 0, 7); g.fill(); }, tune: g => horn(g, '#d9527b', g => { g.fillStyle = '#d9527b'; g.strokeStyle = '#d9527b'; g.lineWidth = 9; for (const [x, y] of [[168, 156], [212, 140]]) { g.beginPath(); g.ellipse(x, y, 14, 11, -.3, 0, 7); g.fill(); g.beginPath(); g.moveTo(x + 11, y); g.lineTo(x + 11, y - 66); g.stroke(); } g.beginPath(); g.moveTo(179, 92); g.lineTo(223, 76); g.stroke(); }) });
 const pics = {}, urls = {}; const pic = id => pics[id] ||= X.cv(256, 256, g => DRAW[id](g)); export const icon = id => urls[id] ||= pic(id).toDataURL(); // 차에 붙이는 스티커는 흰 테두리를 둘러 어떤 색 차에서도 잘 보이게 한다
 export const decal = id => X.tx(X.cv(288, 288, g => { const c = pic(id), w = X.cv(288, 288, q => { q.drawImage(c, 16, 16); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, 288, 288); }); for (let i = 0; i < 24; i++) g.drawImage(w, Math.cos(i * .2618) * 11, Math.sin(i * .2618) * 11); g.drawImage(c, 16, 16); }));
 

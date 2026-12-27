@@ -1,7 +1,7 @@
 // 하늘에서 보는 먼 제주: 섬 전체의 길, 건물, 밭을 아주 가벼운 모양으로 깐다. 차 둘레의 자세한 풍경 바깥에만 보인다
 import * as T from 'three';
-import { clamp, sm, rng } from './map.js?v=242';
-import { SUN, HAZE } from './world.js?v=242';
+import { clamp, sm, rng } from './map.js?v=244';
+import { SUN, HAZE } from './world.js?v=244';
 
 const CELL = 1500, FIELD = 1, WOOD = 2, TOWN = 4, NF = 1024;
 const WALL = ['#d9d4c8', '#c8c6bf', '#b98a72', '#e2ddcf', '#a9a7a1', '#cdbfa6'].map(h => new T.Color(h)), ROOF = ['#6f8f78', '#8d8f8c', '#7f9a86', '#a35a48', '#5f7590', '#9a9890'].map(h => new T.Color(h));
