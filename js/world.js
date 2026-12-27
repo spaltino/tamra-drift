@@ -1,18 +1,18 @@
 // 제주 풍경: 하늘, 바다, 땅, 도로, 나무, 돌담, 건물, 공항, 목마등대
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=233';
-import * as X from './tex.js?v=233';
-import { Bricks, mats, photo, stones } from './build.js?v=233';
-import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=233';
-import { NATURE } from './nature.js?v=233';
-import { AIRPORT, AP, GS } from './airport.js?v=233';
-import { EXIT } from './exit.js?v=233';
-import { BURGER } from './burger.js?v=233';
-import { mark, claim, settle } from './smash.js?v=233';
-import { picker, boards, byBoard, stone } from './names.js?v=233';
-import { concrete } from './grime.js?v=233';
-import { station, inLot, onLot, toA } from './fuel.js?v=233';
+import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=237';
+import * as X from './tex.js?v=237';
+import { Bricks, mats, photo, stones } from './build.js?v=237';
+import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=237';
+import { NATURE } from './nature.js?v=237';
+import { AIRPORT, AP, GS } from './airport.js?v=237';
+import { EXIT } from './exit.js?v=237';
+import { BURGER } from './burger.js?v=237';
+import { mark, claim, settle } from './smash.js?v=237';
+import { picker, boards, byBoard, stone } from './names.js?v=237';
+import { concrete } from './grime.js?v=237';
+import { station, inLot, onLot, toA } from './fuel.js?v=237';
 export { SUN, HAZE, ZEN, SKY, DAY, sky };
 
 const wholeGen = function* (g) { if (g?.next) yield* g; }, lotPoly = p => [[-18, -9], [18, -9], [18, 12.2], [-18, 12.2]].flatMap(([u, v]) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v]);
@@ -102,7 +102,7 @@ al=max(mix(.30,1.,smoothstep(.0,1.3,dp)),clamp(F+f2,0.,1.));}c=mix(c,haze,1.-exp
   far() {
     const C = this.C, f = C.far, n = f.n, P = [], K = [], I = [], hv = (i, j) => f.h[clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)], c = new T.Color(), v = new T.Vector3();
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = f.x0 + i * f.s, z = f.z0 + j * f.s, h = hv(i, j), y = h < 1 ? -30 : C.inside(x, z, 70) ? h - 60 : C.inside(x, z, -90) ? h - 5 : h; P.push(x, y, z); v.set(hv(i - 1, j) - hv(i + 1, j), f.s * 1.1, hv(i, j - 1) - hv(i, j + 1)).normalize(); const l = .42 + .75 * Math.max(0, v.dot(SUN)), q = (Math.sin(i * 12.9 + j * 78.2) * 43758) % 1 * .06, s = h / C.kv; c.set(s < 200 ? '#71853f' : s < 620 ? '#5c7a3c' : s < 1400 ? '#35542f' : '#74704f').multiplyScalar(l + q).lerp(HAZE, .12); K.push(c.r, c.g, c.b); if (i < n - 1 && j < n - 1) { const k = j * n + i; I.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); } }
-    const g = this.geo(P, I); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); this.add(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false }), { recv: false });
+    const g = this.geo(P, I); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); this.farM = this.add(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false }), { recv: false });
   }
   // ---------- 여러 개 흩뿌리기 ----------
   scatter(parts, list, o = {}) { // list: [x,y,z,크기,회전,(세로배율)]
