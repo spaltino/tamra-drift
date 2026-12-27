@@ -1,7 +1,7 @@
 // 포세이돈의 돌고래 친구들: F를 누르면 20초 동안 돌고래 떼와 함께 시속 180km로 달리고, 마지막에 큰 파도를 타고 뛰어오른다. 다 쓰면 30초 쉰다
 import * as T from 'three';
-import { clamp, lerp, sm } from './map.js?v=261';
-import { dolphin } from './props.js?v=261';
+import { clamp, lerp, sm } from './map.js?v=265';
+import { dolphin } from './props.js?v=265';
 const ON = 20, REST = 30, TOP = 180, END = 3.6, UP = 1.3, H = 5.5, NR = 40;
 // 자리: 옆으로, 앞뒤로, 박자
 const SEAT = [[-3.5, 2.2, 0], [3.5, 1.2, .5], [-5.6, -2.4, .9], [5.8, -1.6, 1.4], [-8.2, 1.2, 1.75], [8.4, .4, .25]];
