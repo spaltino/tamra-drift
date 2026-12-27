@@ -1,9 +1,9 @@
 // 주유소와 기름(배터리) 게이지
 import * as T from 'three';
-import { VIP } from './vip.js?v=205';
-import { clamp, lerp, sm } from './map.js?v=205';
-import { vc, ring } from './props.js?v=205';
-import * as X from './tex.js?v=205';
+import { VIP } from './vip.js?v=208';
+import { clamp, lerp, sm } from './map.js?v=208';
+import { vc, ring } from './props.js?v=208';
+import * as X from './tex.js?v=208';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 실제 제주 주유소 자리 (OpenStreetMap). [위도-33, 경도-126] x 10000
@@ -79,6 +79,7 @@ export class Fuel {
   get ev() { return !!this.o.me?.c.ev; }
   get free() { return !!VIP[this.o.me?.c.id]; } // VIP 차는 기름도 배터리도 닳지 않는다
   get dry() { return this.f <= 0; }
+  fill1() { this.f = 1; this.warn = this.out = 0; this.save(); this.gauge(1); } // 한 번에 가득
   save() { const { me, store } = this.o; if (!me || this.free) return; this.S[me.c.id] = +this.f.toFixed(3); store.set('fuel', this.S); }
   // 새로 출발할 때: 지난번에 남긴 만큼. 렌터카라 적어도 반은 채워 준다
   start(me) { this.me = me; for (const p of this.o.C.fuels || []) if (p.B?.off) p.B = null; this.f = this.free ? 1 : Math.max(.5, this.S[me.c.id] ?? 1); this.warn = this.f < LOW ? 1 : 0; this.out = 0; this.on = 0; this.full = 0; this.hold = 0; this.fit = 0; this.gauge(1); }
