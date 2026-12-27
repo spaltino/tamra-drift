@@ -1,9 +1,9 @@
-// 경찰: 부딪혀서 돈이 0원이 되면 경찰차가 쫓아온다. 잡히면 수달경찰 본부에서 다시 출발한다
+// 경찰: 안전 점수가 0점이 되면 경찰차가 쫓아온다. 잡히면 수달경찰 본부에서 다시 출발한다
 import * as T from 'three';
-import { clamp, lerp } from './map.js?v=237';
-import { vc } from './props.js?v=237';
-import * as X from './tex.js?v=237';
-import { CARS, buildCar } from './cars.js?v=237';
+import { clamp, lerp } from './map.js?v=242';
+import { vc } from './props.js?v=242';
+import * as X from './tex.js?v=242';
+import { CARS, buildCar } from './cars.js?v=242';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 const bx = (w, h, d, x, y, z, c) => vc(new T.BoxGeometry(w, h, d).translate(x, y, z), c), cy = (a, b, h, x, y, z, c, n = 16) => vc(new T.CylinderGeometry(a, b, h, n).translate(x, y, z), c), ang = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -46,7 +46,7 @@ export class Cop {
     const { G, C, me, sound, toast, say } = this.o; if (!me || G.mode != 'drive') { if (this.on && G.mode == 'done') this.reset(); return; } const low = !me.alt && !me.wet;
     if (this.C != C) { const run = this.C && this.st == 'run'; this.C = C; this.T = []; if (run) this.place(); }
     { const L = this.T, e = L.at(-1); if (low && (!e || Math.hypot(e[0] - me.x, e[1] - me.z) > 2.5)) L.push([me.x, me.z]); if (!this.on && L.length > 60) L.shift(); } if (!this.on) return;
-    if (this.st == 'call') { this.t -= dt; if (this.t <= 0) { this.place(); this.st = 'run'; this.age = 0; toast('수달경찰이 출동했어요! 잡히면 본부로 가요', 3.6, 1); } this.hud(); return; }
+    if (this.st == 'call') { this.t -= dt; if (this.t <= 0) { this.place(); this.st = 'run'; this.age = 0; toast('삐뽀삐뽀! 안전 0점, 수달경찰 출동! 잡히면 경찰서로 가요', 3.6, 1); } this.hud(); return; }
     const d = this.d, D = Math.hypot(me.x - d.x, me.z - d.z), touch = me.c.L * .5 * me.sc + 2.4; this.D = D;
     if (this.st == 'got') { d.v = lerp(d.v, 0, 1 - Math.exp(-dt * 5)); this.go(dt, 0); this.t -= dt; if (this.t <= 0) { this.st = 'off'; this.o.jail(); } this.lights(dt, D); this.hud(); return; }
     // 가까우면 바로, 멀면 지나온 길을 따라

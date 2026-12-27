@@ -1,11 +1,11 @@
 // 오일장 차 꾸미기 가게: 번 돈으로 스티커, 지붕 장식, 경적을 산다. 한 번 사면 어느 차에나 달 수 있다
 import * as T from 'three';
-import { clamp } from './map.js?v=237';
-import { ring } from './props.js?v=237';
-import { icon, decal, harubang, bigOrange, bouquet, pinwheel } from './market.js?v=237';
+import { clamp } from './map.js?v=242';
+import { ring } from './props.js?v=242';
+import { icon, decal, bigOrange, bouquet, pinwheel } from './market.js?v=242';
 
 const KIND = { s: '스티커', r: '지붕 장식', h: '경적' }, OFF = .8;
-export const GOODS = [['s', 'camellia', '동백꽃', 5000], ['s', 'orange', '웃는 감귤', 5000], ['s', 'heart', '하트', 7000], ['s', 'dolphin', '돌고래', 9000], ['r', 'bigorange', '왕감귤', 12000], ['r', 'bouquet', '동백 꽃다발', 15000], ['r', 'harubang', '돌하르방', 18000], ['r', 'pinwheel', '바람개비', 20000], ['h', 'beep', '빵빵', 0], ['h', 'pop', '뿅뿅', 4000], ['h', 'dolphinH', '돌고래', 8000], ['h', 'conch', '뿔소라', 8000], ['h', 'tune', '딩동댕', 12000]].map(([k, id, n, won]) => ({ k, id, n, won }));
+export const GOODS = [['s', 'camellia', '동백꽃', 5000], ['s', 'orange', '웃는 감귤', 5000], ['s', 'heart', '하트', 7000], ['s', 'dolphin', '돌고래', 9000], ['r', 'bigorange', '왕감귤', 12000], ['r', 'bouquet', '동백 꽃다발', 15000], ['r', 'pinwheel', '바람개비', 20000], ['h', 'beep', '빵빵', 0], ['h', 'pop', '뿅뿅', 4000], ['h', 'dolphinH', '돌고래', 8000], ['h', 'conch', '뿔소라', 8000], ['h', 'tune', '딩동댕', 12000]].map(([k, id, n, won]) => ({ k, id, n, won }));
 const by = id => GOODS.find(g => g.id == id), won = v => v.toLocaleString('ko-KR') + '원';
 // 경적 소리
 export function honk(s, id) {
@@ -29,7 +29,7 @@ export class Deco {
     const n = w > s ? 16 : 8, P = [], U = [], I = []; for (const f of [1, -1]) { const X = [], b = P.length / 3; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const h = this.hit(g, L, [f * 3, y + (j / n - .5) * s, z + (i / n - .5) * w], [-f, 0, 0]); X.push(h ? h.x * f : null); } const S = X.filter(x => x !== null).sort((a, b) => a - b), m = S[S.length >> 1] ?? g.userData.spec.hw; X.forEach((x, k) => { const i = k % (n + 1), j = k / (n + 1) | 0; P.push(f * ((x === null || Math.abs(x - m) > .17 ? m : x) + .012), y + (j / n - .5) * s, z + (i / n - .5) * w); U.push(text && f > 0 ? 1 - i / n : i / n, j / n); if (i < n && j < n) { const a = b + k, c = a + n + 1; f > 0 ? I.push(a, c, a + 1, a + 1, c, c + 1) : I.push(a, a + 1, c, a + 1, c + 1, c); } }); }
     const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(P, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); e.setIndex(I); e.computeVertexNormals(); return e;
   }
-  top(id) { if (this.G[id]) return this.G[id]; const m = this.M.v ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, side: T.DoubleSide }); if (id == 'pinwheel') { const p = pinwheel(); return this.G[id] = () => { const g = new T.Group(), a = new T.Mesh(p.pole, m), b = new T.Mesh(p.fan, m); b.position.y = .5; a.castShadow = b.castShadow = true; g.add(a, b); g.scale.setScalar(1.25); g.userData.fan = b; return g; }; } const q = { bigorange: bigOrange, bouquet, harubang }[id](); if (id == 'harubang') q.scale(.72, .72, .72); return this.G[id] = () => { const e = new T.Mesh(q, m); e.castShadow = true; return e; }; }
+  top(id) { if (this.G[id]) return this.G[id]; const m = this.M.v ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, side: T.DoubleSide }); if (id == 'pinwheel') { const p = pinwheel(); return this.G[id] = () => { const g = new T.Group(), a = new T.Mesh(p.pole, m), b = new T.Mesh(p.fan, m); b.position.y = .5; a.castShadow = b.castShadow = true; g.add(a, b); g.scale.setScalar(1.25); g.userData.fan = b; return g; }; } const q = { bigorange: bigOrange, bouquet }[id](); return this.G[id] = () => { const e = new T.Mesh(q, m); e.castShadow = true; return e; }; }
   fit(i, on) {
     const g = this.fleet[i], c = g.userData.spec; let d = this.set.get(g); if (!d) { const p = AT[c.id], h = g.scale.x, o = g.visible; g.visible = true; g.scale.setScalar(1); g.updateWorldMatrix(true, true); const L = this.parts(g), y = this.hit(g, L, [0, 5, p[1][0]], [0, -1, 0]); d = { geo: this.skin(g, L, p[0]), y: y ? y.y : 1.5, z: p[1][0], k: p[1][1] }; g.scale.setScalar(h); g.visible = o; this.set.set(g, d); }
     if (d.s != on.s) { d.s = on.s; if (d.ms) d.ms.visible = !!on.s; if (on.s) { const m = this.M[on.s] ||= new T.MeshStandardMaterial({ map: decal(on.s), transparent: true, alphaTest: .05, roughness: .35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); if (!d.ms) { d.ms = new T.Mesh(d.geo, m); d.ms.userData.deco = 1; d.ms.renderOrder = 4; g.add(d.ms); } d.ms.material = m; d.ms.visible = true; } }
@@ -41,7 +41,7 @@ export class Deco {
 // ---------- 가게 ----------
 export class Shop {
   constructor(o) {
-    this.o = o; const $ = this.$ = i => document.getElementById(i), S = o.store.get('deco') || {}; this.own = new Set(['beep', ...(S.own || [])].filter(by)); this.on = { s: this.own.has(S.s) ? S.s : null, r: this.own.has(S.r) ? S.r : null, h: this.own.has(S.h) ? S.h : 'beep' }; this.deco = new Deco(o.fleet); this.u = { value: 0 }; this.R = ring(this.u, 3.2); this.R.visible = false; o.S.add(this.R); this.tab = 's'; this.hold = 0;
+    this.o = o; const $ = this.$ = i => document.getElementById(i), S = o.store.get('deco') || {}; this.own = new Set(['beep', ...(S.own || [])].filter(by)); this.on = { s: this.own.has(S.s) ? S.s : null, r: this.own.has(S.r) ? S.r : null, h: this.own.has(S.h) ? S.h : 'beep' }; if (S.own?.includes('harubang')) { o.store.set('cash', (o.store.get('cash') ?? 0) + 18000); this.save(); } /* 없앤 돌하르방 장식은 값을 돌려준다 */ this.deco = new Deco(o.fleet); this.u = { value: 0 }; this.R = ring(this.u, 3.2); this.R.visible = false; o.S.add(this.R); this.tab = 's'; this.hold = 0;
     $('shopT').onclick = e => { const b = e.target.closest('button'); if (b) { this.tab = b.dataset.k; this.sel = null; this.wear(); this.ui(); } }; $('shopG').onclick = e => { const b = e.target.closest('button'); if (b) this.pick(b.dataset.id); }; $('shopB').onclick = () => this.act(); $('shopX').onclick = () => this.close();
   }
   save() { this.o.store.set('deco', { ...this.on, own: [...this.own] }); }

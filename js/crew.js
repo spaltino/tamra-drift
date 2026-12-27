@@ -1,7 +1,7 @@
 // 파란 수달(운전)과 분홍 해달(조수석). '제주를 지켜라!!'의 3D 모형에서 무기와 조끼를 벗긴 맨몸으로 쓴다
 import * as T from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
-import { lerp, sm, paced } from './map.js?v=237';
+import { lerp, sm, paced } from './map.js?v=242';
 const Q = new T.Quaternion(), E = new T.Euler(), std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...o });
 const mesh = (g, m) => { const e = new T.Mesh(g, m); e.castShadow = true; return e; };
 
@@ -84,8 +84,8 @@ export const POSE = {
 export async function loadCrew(base = '', lo = false) {
   const L = new GLTFLoader(), J = fetch(base + 'assets/crew.json?v=1').then(r => r.json()), get = async n => { const s = atob((await J)[n]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return new Promise((r, e) => L.parse(u.buffer, '', r, e)); }, img = async n => { const t = await new T.TextureLoader().loadAsync(`${base}assets/face_${n}.webp?v=4`); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }, [a, b, fa, fb] = await Promise.all([get('sudal'), get('haedal'), img('su'), img('hae')]), lay = lo ? 4 : 10;
   const su = await new Pal(a).fit('#5f9fd0', { map: fa, scarf: 1, body: [.30, .90, .034], belly: '#eef0f2', bib: [.225, .115, 0, 0], mouth: [.024, .9, .085, .046], eyes: [[-.087, 1.045], [.115, 1.045]], er: .0255, lid: 0x86b2d2 }, lay), hae = await new Pal(b).fit('#d79db4', { map: fb, body: [.34, .86, .028], belly: '#f3e2e6', bib: [.225, .12, 0, 0], mouth: [0, .87, .085, .045], eyes: [[-.107, 1], [.107, 1]], er: .025, lid: 0xeab6c0 }, lay);
-  // 수달: 밀짚모자
-  const hat = new T.Group(), straw = std(0xe8c777, { side: T.DoubleSide }), pr = [[0, .17], [.09, .168], [.155, .14], [.175, .08], [.18, 0], [.25, -.012], [.33, -.03], [.345, -.026]].map(p => new T.Vector2(...p)); hat.add(mesh(new T.LatheGeometry(pr, 30), straw), mesh(new T.CylinderGeometry(.183, .186, .045, 30, 1, true), std(0xee7d1b))); for (const r of [.24, .29, .335]) hat.add(mesh(new T.TorusGeometry(r, .006, 5, 36).rotateX(Math.PI / 2).translate(0, -.012 - (r - .24) * .16, 0), std(0xc9a452))); hat.position.set(0, 1.135, -.03); hat.rotation.set(-.2, 0, .07); su.hat = su.wear(hat, 'Head');
+  // 수달: 노란 유채꽃 핀 (동생의 동백꽃과 짝)
+  const yf = new T.Group(), yel = std(0xffd21f, { roughness: .5, emissive: 0x6a4a00, emissiveIntensity: .25 }); for (let i = 0; i < 4; i++) { const p = mesh(new T.SphereGeometry(.056, 12, 8).scale(1.05, .92, .3), yel), k = i / 4 * 6.283 + .785; p.position.set(Math.cos(k) * .054, Math.sin(k) * .054, .006); p.rotation.set(Math.sin(k) * .4, -Math.cos(k) * .4, 0); yf.add(p); } yf.add(mesh(new T.SphereGeometry(.022, 10, 8).translate(0, 0, .024), std(0xb9c23a))); for (let i = 0; i < 5; i++) { const k = i / 5 * 6.283; yf.add(mesh(new T.SphereGeometry(.009, 8, 6).translate(Math.cos(k) * .026, Math.sin(k) * .026, .036), std(0xf08a1d))); } yf.position.set(.183, 1.118, .142); yf.rotation.set(-.3, .6, 0); su.wear(yf, 'Head');
   // 해달: 동백꽃
   const fl = new T.Group(), red = std(0xd3242f, { roughness: .55 }); for (let i = 0; i < 6; i++) { const p = mesh(new T.SphereGeometry(.058, 12, 8).scale(1, 1, .38), red), k = i / 6 * 6.283; p.position.set(Math.cos(k) * .05, Math.sin(k) * .05, .008); p.rotation.set(Math.sin(k) * .5, -Math.cos(k) * .5, 0); fl.add(p); } fl.add(mesh(new T.SphereGeometry(.032, 10, 8), std(0xffc93c, { emissive: 0xc88400, emissiveIntensity: .3 }))); fl.children.at(-1).position.z = .035; for (const k of [-.5, .5]) { const l = mesh(new T.SphereGeometry(.06, 10, 6).scale(1, .45, .2), std(0x2f7a3a)); l.position.set(-.085, k * .11, -.02); l.rotation.z = k * 1.6; fl.add(l); } fl.position.set(-.215, 1.06, .155); fl.rotation.set(-.25, -.65, 0); hae.wear(fl, 'Head');
   // 운전석 시점에서 핸들을 쥔 수달 앞발 (핸들을 따라 조금만 돈다)

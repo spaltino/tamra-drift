@@ -1,9 +1,9 @@
 // 기념사진: 이름난 곳 50군데에서 찍고 사진첩에 모은다
 import * as T from 'three';
-import { clamp, lerp } from './map.js?v=237';
-import { vc, ring } from './props.js?v=237';
-import { inLot, toA } from './fuel.js?v=237';
-import * as X from './tex.js?v=237';
+import { clamp, lerp } from './map.js?v=242';
+import { vc, ring } from './props.js?v=242';
+import { inLot, toA } from './fuel.js?v=242';
+import * as X from './tex.js?v=242';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // [파일 이름, 이름, 위도, 경도, 같은 곳에 닿는 코스]. 자리는 OpenStreetMap에서 확인했다
@@ -13,7 +13,7 @@ export const SPOTS = [['halla', '한라산 백록담', 33.3626, 126.5336], ['yon
   ['pyoseon', '표선해수욕장', 33.3277, 126.8371, 'pyoseon'], ['seongeup', '성읍민속마을', 33.387, 126.8015], ['gasiri', '가시리 유채꽃길', 33.3672, 126.7607, 'gasiri'], ['boromwat', '바람밭', 33.4129, 126.7526], ['seopji', '섭지코지', 33.424, 126.9307], ['gwangchigi', '광치기해변', 33.4538, 126.9258], ['seongsan', '성산일출봉', 33.4595, 126.9345, 'seongsan'], ['udo', '우도등대', 33.4931, 126.9661], ['geommeolle', '우도 검멀레해변', 33.4979, 126.967, 'udo'], ['sehwa', '세화해변', 33.525, 126.8604],
   ['yongnuni', '용눈이오름', 33.4599, 126.8325], ['darang', '다랑쉬오름', 33.4777, 126.8265, 'darang'], ['bijarim', '비자림', 33.4828, 126.8073], ['woljeong', '월정리해변', 33.5561, 126.7968, 'woljeong'], ['manjang', '만장굴', 33.5283, 126.7701], ['gimnyeong', '김녕해변', 33.5576, 126.7592], ['hamdeok', '함덕해수욕장', 33.5427, 126.6692, 'hamdeok'], ['sangumburi', '산굼부리', 33.4343, 126.6898], ['stone', '제주돌문화공원', 33.4497, 126.6592], ['saryeoni', '사려니숲길', 33.423, 126.6261, 'saryeoni']]
   .map(([id, n, la, lo, c], i) => ({ id, n, la, lo, c, i }));
-const N = SPOTS.length, src = id => id == 'halla' ? 'assets/selfie.webp' : `assets/album/${id}.webp?v=1`, ASK = ['언니, 여기서 사진 찍자!', '와, 예쁘다! 찰칵 찍자!', '언니, 같이 찍자! 하나, 둘…', '여기도 사진첩에 넣자!'], eul = s => (s.charCodeAt(s.length - 1) - 44032) % 28 ? '을' : '를';
+const N = SPOTS.length, src = id => id == 'halla' ? 'assets/selfie.webp?v=2' : `assets/album/${id}.webp?v=2`, ASK = ['언니, 여기서 사진 찍자!', '와, 예쁘다! 찰칵 찍자!', '언니, 같이 찍자! 하나, 둘…', '여기도 사진첩에 넣자!'], eul = s => (s.charCodeAt(s.length - 1) - 44032) % 28 ? '을' : '를';
 
 let KIT; function kit() { // 카메라 그림이 달린 나무 표지
   if (KIT) return KIT; const bx = (w, h, d, x, y, z, c) => vc(new T.BoxGeometry(w, h, d).translate(x, y, z), c), t = X.tx(X.cv(256, 256, g => { g.fillStyle = '#e2557b'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(46, 86, 164, 104, 20); g.fill(); g.beginPath(); g.roundRect(98, 64, 60, 34, 9); g.fill(); g.fillStyle = '#e2557b'; g.beginPath(); g.arc(128, 137, 37, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 137, 24, 0, 7); g.fill(); g.fillStyle = '#e2557b'; g.beginPath(); g.arc(186, 108, 8, 0, 7); g.fill(); }));
