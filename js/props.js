@@ -1,9 +1,9 @@
 // 미니 미션에 쓰는 것들: 노루, 조랑말, 돌고래, 가게, 바람개비, 뿔소라, 동백꽃 …
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { rng } from './map.js?v=294';
-import { icon } from './burger.js?v=294';
-import * as X from './tex.js?v=294';
+import { rng } from './map.js?v=301';
+import { icon } from './burger.js?v=301';
+import * as X from './tex.js?v=301';
 
 const col = h => new T.Color(h), A = new T.Color(), mixc = (a, b, t) => A.copy(a).lerp(b, Math.min(1, Math.max(0, t)));
 // 한 가지 색(또는 자리마다 다른 색)을 입힌 모양. 합칠 수 있게 형식을 맞춘다
@@ -74,9 +74,9 @@ export function item(kind, i = 0) {
   return g;
 }
 export const tint = (g, i) => { const c = col(PAINT[i]); for (const m of g.userData.paint) { const a = m.geometry.attributes.color; for (let k = 0; k < a.count; k++) a.setXYZ(k, c.r, c.g, c.b); a.needsUpdate = true; } };
-let HT = null; export function halo(c, s) { HT ||= X.tx(X.cv(128, 128, g => { const q = g.createRadialGradient(64, 64, 4, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(.35, 'rgba(255,255,255,.2)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); })); const e = new T.Sprite(new T.SpriteMaterial({ map: HT, color: c, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: .8 })); e.scale.setScalar(s); e.userData.own = 1; return e; }
+let HT = null; export function halo(c, s) { HT ||= X.tx(X.cv(128, 128, g => { const q = g.createRadialGradient(64, 64, 4, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(.35, 'rgba(255,255,255,.2)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); })); const e = new T.Sprite(new T.SpriteMaterial({ map: HT, color: c, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, transparent: true, depthWrite: false, opacity: .8 })); e.scale.setScalar(s); e.userData.own = 1; return e; }
 // 바닥에 은은하게 비치는 자리 표시와, 차를 세울 자리의 테두리
-let GP = null; export const pool = c => { const e = new T.Mesh(GP ||= new T.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: (halo(c, 1), HT), color: c, transparent: true, depthWrite: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 })); e.renderOrder = 1; e.userData.own = 1; return e; };
+let GP = null; export const pool = c => { const e = new T.Mesh(GP ||= new T.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: (halo(c, 1), HT), color: c, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 })); e.renderOrder = 1; e.userData.own = 1; return e; };
 export const ring = (t, r = 3.3) => { const e = new T.Mesh(new T.CylinderGeometry(r, r, 1.5, 48, 1, true), new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, depthWrite: false, uniforms: { t }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t;void main(){float a=pow(clamp(1.-u.y,0.,1.),1.8)*(.5+.18*sin(u.x*50.+t*2.6));gl_FragColor=vec4(.36,.78,1.,a);\n#include <colorspace_fragment>\n}' })); e.userData.own = 1; return e; };
 
 // ---------- 길가에 서는 것 ----------

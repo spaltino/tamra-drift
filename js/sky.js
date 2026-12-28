@@ -76,6 +76,7 @@ const KEYS = { coast: [ // 해 방위(북=0), 해 높이, 햇빛 색, 햇빛 세
 export const PHOTO = { map: { value: null }, on: { value: 0 }, fog: { value: 0 } };
 let K = KEYS.coast;
 const A = new T.Color(), B = new T.Color(), mix = (o, x, y, t) => o.set(x).lerp(A.set(y), t);
+export const WET = { value: 0 }; // 비에 젖은 정도 0~1
 export const DAY = { q: -1, gold: 0, light: new T.Color(), sky: new T.Color(), ground: new T.Color(), i: 3, s: 1, use(n) { K = KEYS[n]; this.n = n; this.wood = n == 'wood' || n == 'green' || n == 'misty'; PHOTO.fog.value = n == 'misty' ? 1 : 0; this.q = -1; },
   set(q) { q = Math.min(1, Math.max(0, q)); if (Math.abs(q - this.q) < 1e-5) return false; this.q = q; const k = q * (K.length - 1), n = Math.min(K.length - 2, k | 0), t = k - n, a = K[n], b = K[n + 1], L = (x, y) => x + (y - x) * t, az = L(a.a, b.a) * Math.PI / 180, el = L(a.e, b.e) * Math.PI / 180; SUN.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); mix(HAZE, a.h, b.h, t); mix(ZEN, a.z, b.z, t); mix(this.light, a.c, b.c, t); mix(this.ground, a.g, b.g, t); this.sky.copy(B.copy(ZEN)).lerp(HAZE, .55); if (this.wood) this.sky.lerp(A.set(this.n == 'misty' ? '#c3cbb4' : this.n == 'green' ? '#bfd57e' : '#c2bd86'), .72); this.i = L(a.i, b.i); this.s = L(a.s, b.s); this.gold = L(a.o, b.o); return true; } };
 DAY.set(0);

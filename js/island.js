@@ -1,22 +1,22 @@
 // 제주 섬 전체: 길 찾기는 섬 전체를 한 번에, 풍경은 차 둘레만 조각(168m)으로 만들고 멀어지면 지운다
-import { fields, kinds } from './vista.js?v=294';
-import { summit, calm, Halla } from './halla.js?v=294';
-import { trail, trailD, trailPaint } from './trail.js?v=294';
-import { picker, boards, byBoard, stone } from './names.js?v=294';
-import { concrete } from './grime.js?v=294';
+import { fields, kinds } from './vista.js?v=301';
+import { summit, calm, Halla } from './halla.js?v=301';
+import { trail, trailD, trailPaint } from './trail.js?v=301';
+import { picker, boards, byBoard, stone } from './names.js?v=301';
+import { concrete } from './grime.js?v=301';
 import * as T from 'three';
-import { MILLS } from './courses.js?v=294';
+import { MILLS } from './courses.js?v=301';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { Course, clamp, lerp, sm, rng, whole, kind } from './map.js?v=294';
-import { World, SUN, HAZE } from './world.js?v=294';
-import { Forest } from './forest.js?v=294';
-import * as X from './tex.js?v=294';
-import { Bricks, mats, photo } from './build.js?v=294';
-import { mark, claim, settle } from './smash.js?v=294';
-import { lots, level, station, inLot, onLot } from './fuel.js?v=294';
-import { Brothers } from './brothers.js?v=294';
-import { shape, bare, soft, mow, Oreums } from './oreum.js?v=294';
-import { PLACES, BEACHES, lift, inGapa, inBiya, inUdo, inBay } from './places.js?v=294';
+import { Course, clamp, lerp, sm, rng, whole, kind } from './map.js?v=301';
+import { World, SUN, HAZE } from './world.js?v=301';
+import { Forest } from './forest.js?v=301';
+import * as X from './tex.js?v=301';
+import { Bricks, mats, photo } from './build.js?v=301';
+import { mark, claim, settle } from './smash.js?v=301';
+import { lots, level, station, inLot, onLot } from './fuel.js?v=301';
+import { Brothers } from './brothers.js?v=301';
+import { shape, bare, soft, mow, Oreums } from './oreum.js?v=301';
+import { PLACES, BEACHES, lift, inGapa, inBiya, inUdo, inBay } from './places.js?v=301';
 
 const CH = 168, NC = 32, HC = 12, SL = 8, AT = CH * SL, PX = 1024, hk = (i, j) => (i + 2000) * 4096 + j + 2000, ck = (i, j) => (i + 500) * 1000 + j + 500, mod = (a, n) => ((a % n) + n) % n;
 const FIELD = 1, WOOD = 2, GRASS = 3, TOWN = 4, ORANGE = 5, SCRUB = 6, BEACH = 7;

@@ -1,9 +1,9 @@
 // 제주 땅의 고화질 재질: 땅, 젖은 도로, 갓길, 현무암 돌담, 나무, 풀, 억새, 전봇대
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, whole, kind } from './map.js?v=294';
-import { NOISE } from './sky.js?v=294';
-import * as X from './tex.js?v=294';
+import { clamp, lerp, sm, rng, whole, kind } from './map.js?v=301';
+import { NOISE, WET } from './sky.js?v=301';
+import * as X from './tex.js?v=301';
 
 const BUMP = 'vec3 bmp(vec3 p,vec3 n,float h,float k){vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-k*g);}';
 const BACK = k => `{float bk=pow(max(dot(normalize(vViewPosition),-directLight.direction),0.),3.);outgoingLight+=diffuseColor.rgb*vec3(1.15,1.12,.5)*directLight.color*(bk*${k}+.05);}\n#include <opaque_fragment>`;
@@ -29,20 +29,21 @@ export const NATURE = {
   },
   roadMat(o) {
     this.tar ||= whole(X.tarmac(this.lo ? 512 : 1024)); const m = new T.MeshStandardMaterial({ map: this.tar[0], normalMap: this.tar[1], normalScale: new T.Vector2(1.1, 1.1), roughness: .8, envMapIntensity: .8, polygonOffset: true, polygonOffsetFactor: -o, polygonOffsetUnits: -o });
-    m.userData.rk = ['road', o]; m.onBeforeCompile = s => { s.uniforms.so = { value: this.soil }; s.uniforms.uSn = this.uSn ||= { value: 0 }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 rd;varying vec4 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=rd;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vR;uniform sampler2D so;uniform float uSn;float rP,rD,rT;${NOISE}`)
+    m.userData.rk = ['road', o]; m.onBeforeCompile = s => { s.uniforms.so = { value: this.soil }; s.uniforms.uSn = this.uSn ||= { value: 0 }; s.uniforms.uW = WET; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 rd;varying vec4 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=rd;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vR;uniform sampler2D so;uniform float uSn,uW;float rP,rD,rT;${NOISE}`)
         .replace('#include <map_fragment>', `vec2 q=vMapUv/.27;float dz=vViewPosition.z;vec4 tx=mix(texture2D(map,vMapUv),texture2D(map,vMapUv.yx*.31+.4),.35);float ty=floor(vR.w/10.+.01),jn=vR.w-ty*10.,ax=abs(vR.x),e=vR.z-ax,n1=vn(q*.55),n2=vn(q*.13+9.),n3=vn(q*2.3);
 vec3 c=tx.rgb*(.72+.5*n2);float lc=ty>.5&&ty<1.5?(ax>3.4?5.05:1.75):vR.z*.5;float wt=exp(-pow((abs(ax-lc)-.74)/.30,2.));if(ty>1.5)wt*=.3;c*=1.-.17*wt;rT=wt;
 vec2 pc=vec2(floor((vR.y+(vR.x>0.?4.:0.))/11.),step(0.,vR.x)+floor(ax/3.4)*2.);float ph=h21(pc+3.7);if(ph>${this.isReal ? '.975' : '.88'}&&ty<1.5){vec2 pf=vec2(fract((vR.y+(vR.x>0.?4.:0.))/11.)*11.,mod(ax,3.4));float in1=step(1.2,pf.x)*step(pf.x,4.+ph*5.)*step(.35,pf.y)*step(pf.y,3.05);c*=mix(1.,.66,in1);float bd=in1*(1.-step(1.28,pf.x)*step(pf.x,3.92+ph*5.)*step(.42,pf.y)*step(pf.y,2.98));c*=1.-bd*.5;}
 float sl=abs(vR.x-(vn(vec2(vR.y*.35,4.))-.5)*1.1-(ty>.5&&ty<1.5?3.6:1.3));c*=1.-${this.isReal ? '.34' : '.62'}*smoothstep(.055,.02,sl)*step(.42,vn(vec2(vR.y*.05,8.)));
 float ed=smoothstep(.95,-.05,e+(n1-.5)*1.1+(n3-.5)*.4)*jn;vec4 gr=texture2D(so,q*.37);ed*=smoothstep(.1,.5,gr.a+ed*.7);c=mix(c,gr.rgb*vec3(.66,.60,.47),ed);rD=ed;
-rP=smoothstep(.60,.70,vn(q*.21+31.)*.62+n1*.20+n2*.2+wt*.05)*smoothstep(.0,.5,e)*(1.-ed)*(ty>1.5?.5:1.)*(1.-smoothstep(90.,220.,dz)*.5);float dm=smoothstep(.40,.66,vn(q*.21+31.)*.62+n1*.20+n2*.2);c*=1.-.30*dm-.34*rP;if(uSn>.01){float sa=smoothstep(.30,.62,ed*1.1+smoothstep(1.5,.1,e+(n1-.5)*1.3)*.75*jn)+smoothstep(.56,.80,n1*.45+n3*.30+(1.-wt)*.22+n2*.1)*.34*jn;sa=max(sa,(.50+.34*smoothstep(.25,.7,n1*.5+n3*.3+n2*.2))*(1.-.50*wt)*smoothstep(-.1,.3,e));sa=clamp(sa,0.,1.)*uSn;c=mix(c,vec3(.74,.80,.89)*(.72+.4*gr.a),sa);rD=max(rD,sa);rP*=1.-.7*uSn;}diffuseColor.rgb*=c;`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.74-.20*dm-.10*rT,1.,rD),.045,rP);')
+rP=smoothstep(.60-.20*uW,.70-.15*uW,vn(q*.21+31.)*.62+n1*.20+n2*.2+wt*.05)*smoothstep(.0,.5,e)*(1.-ed)*(ty>1.5?.5:1.)*(1.-smoothstep(90.,220.,dz)*.5);float dm=smoothstep(.40,.66,vn(q*.21+31.)*.62+n1*.20+n2*.2);c*=1.-.30*dm-.34*rP;c*=1.-.40*uW*(1.-.5*ed);if(uSn>.01){float sa=smoothstep(.30,.62,ed*1.1+smoothstep(1.5,.1,e+(n1-.5)*1.3)*.75*jn)+smoothstep(.56,.80,n1*.45+n3*.30+(1.-wt)*.22+n2*.1)*.34*jn;sa=max(sa,(.50+.34*smoothstep(.25,.7,n1*.5+n3*.3+n2*.2))*(1.-.50*wt)*smoothstep(-.1,.3,e));sa=clamp(sa,0.,1.)*uSn;c=mix(c,vec3(.74,.80,.89)*(.72+.4*gr.a),sa);rD=max(rD,sa);rP*=1.-.7*uSn;}diffuseColor.rgb*=c;`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.74-.20*dm-.10*rT-.30*uW,1.-.35*uW,rD),.045,rP);')
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a=1.-clamp(rP+uW*(.56-.20*rT)*(1.-.75*rD),0.,1.);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vNormal),clamp(rP*1.05+smoothstep(25.,110.,dz)*.75,0.,1.)));'); };
     if (this.isReal) m.customProgramCacheKey = () => '실사도로'; return m;
   },
   paintMat(c) { // 닳은 차선 페인트
-    const m = new T.MeshStandardMaterial({ color: c, roughness: .55, userData: { rk: ['paint', c] }, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -7, map: this.tar[0] }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE}`).replace('#include <map_fragment>', 'vec2 q=vMapUv/.27;vec4 tx=texture2D(map,vMapUv);float w=vn(q*.9)*.5+vn(q*5.)*.3+tx.a*.34;if(w<.33+smoothstep(60.,8.,vViewPosition.z)*.05)discard;diffuseColor.rgb*=.74+.34*tx.a+.1*vn(q*3.);'); }; return m;
+    const m = new T.MeshStandardMaterial({ color: c, roughness: .55, userData: { rk: ['paint', c] }, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -7, map: this.tar[0] }); m.onBeforeCompile = s => { s.uniforms.uW = WET; s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a=1.-.5*uW;').replace('#include <common>', `#include <common>\nuniform float uW;\n${NOISE}`).replace('#include <map_fragment>', 'vec2 q=vMapUv/.27;vec4 tx=texture2D(map,vMapUv);float w=vn(q*.9)*.5+vn(q*5.)*.3+tx.a*.34;if(w<.33+smoothstep(60.,8.,vViewPosition.z)*.05)discard;diffuseColor.rgb*=.74+.34*tx.a+.1*vn(q*3.);'); }; return m;
   },
   *roads() {
     this.tar ||= yield* X.tarmac(this.lo ? 512 : 1024); const C = this.C, W = [], WI = [], WU = [], Y = [], YI = [], YU = [], rs = {};
