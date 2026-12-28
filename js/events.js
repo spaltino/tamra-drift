@@ -1,11 +1,12 @@
 // 길에서 벌어지는 일: 뒤를 받힌 운전자의 항의, 히치하이킹, 섬 도착, 백록담 셀카
 import * as T from 'three';
-import { clamp, lerp, sm } from './map.js?v=275';
-import { vc, ring } from './props.js?v=275';
+import { clamp, lerp, sm } from './map.js?v=286';
+import { vc, ring } from './props.js?v=286';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { inGapa, inUdo, inBiya } from './places.js?v=275';
-import { DECK, CR } from './halla.js?v=275';
-import { SPOTS } from './album.js?v=275';
+import { inGapa, inUdo, inBiya } from './places.js?v=286';
+import { DECK, CR } from './halla.js?v=286';
+import { SPOTS } from './album.js?v=286';
+import { OREUMS, hill } from './oreum.js?v=286';
 
 const KMH = 3.6, FAR = 3000, pickOne = L => L[Math.random() * L.length | 0], ro = s => { const k = (s.charCodeAt(s.length - 1) - 44032) % 28; return k && k != 8 ? '으로' : '로'; };
 const OUCH = ['아이쿠, 이게 뭐야?', '어이쿠! 뒤에서 쿵 했잖아요!', '아야야, 내 차!', '앗, 어제 산 차인데!', '아이고, 앞을 잘 보셔야죠!'], OUCHB = ['아이쿠, 이게 뭐야?', '어이쿠! 손님들이 다 놀랐잖아요!'];
@@ -33,7 +34,7 @@ export function pose(g, t, walk) { // up: 손을 든 정도
 }
 
 export class Events {
-  constructor(o) { this.o = o; this.v = new T.Vector3(); this.car = new Map(); this.p = null; this.ride = null; this.out = null; this.u = { value: 0 }; this.$ = i => document.getElementById(i); const h = this.$('bubs'); this.B = Array.from({ length: 5 }, () => { const e = document.createElement('div'); e.className = 'bub'; h.append(e); return { e, t: 0 }; }); this.L = [...ISLES, { id: 'deck', n: '백록담 전망대' }].map(d => { const e = document.createElement('div'); e.className = 'far'; h.append(e); return { ...d, e }; }); this.reset(); }
+  constructor(o) { this.o = o; this.v = new T.Vector3(); this.car = new Map(); this.p = null; this.ride = null; this.out = null; this.u = { value: 0 }; this.$ = i => document.getElementById(i); const h = this.$('bubs'); this.B = Array.from({ length: 5 }, () => { const e = document.createElement('div'); e.className = 'bub'; h.append(e); return { e, t: 0 }; }); this.L = [...ISLES, { id: 'deck', n: '백록담 전망대' }, ...OREUMS.map(o => ({ id: 'deck', n: o.n, o }))].map(d => { const e = document.createElement('div'); e.className = 'far'; h.append(e); return { ...d, e }; }); this.reset(); }
   reset() { this.drop(this.p); this.drop(this.out); this.p = this.ride = this.out = null; this.o.G.fare = null; for (const b of this.B) { b.t = 0; b.e.classList.remove('on'); } this.cool = 9; this.tick = 0; this.n = 0; this.last = null; this.won = 0; this.tips = 0; this.trips = 0; this.self = 0; this.seen = {}; this.there = null; this.over = 0; this.fresh = 1; this.car.clear(); this.hud(); }
   drop(p) { if (!p) return; this.o.S.remove(p.g); if (p.ring) { this.o.S.remove(p.ring); p.ring.geometry.dispose(); p.ring.material.dispose(); } p.g.traverse(m => m.geometry?.dispose()); }
   // ---------- 말풍선 ----------
@@ -93,20 +94,27 @@ export class Events {
   finish() { const r = this.ride; let miss = ''; if (r) { if (r.to.end && r.st == 'ride') this.pay(1); else { this.drop(r); this.ride = null; this.o.G.fare = null; miss = ` ${r.to.n}에 가려던 분을 지나쳐 버렸어요. 다음엔 꼭 내려 드려요!`; this.hud(); } } if (this.p) { this.drop(this.p); this.hush(this.p); this.p = null; } return this.trips ? ` ${this.trips}명을 태워 주고 사례금 ${this.won.toLocaleString()}원을 받았어요.${this.tips ? ' 안전 운전 팁이 들어 있어요.' : ''}${miss}` : miss; }
   // ---------- 섬과 백록담 ----------
   far() {
-    const { me, G, C, cam, V, IM } = this.o, up = me.alt > 12, on = G.mode == 'drive' && IM && (up || me.wet), p = this.v; for (const d of this.L) { let s = 0; if (on && (d.id != 'deck' || up)) { const [ix, iz] = d.la ? this.o.isl(d.la, d.lo) : [DECK.x, DECK.z], [x, z] = C.isl ? [ix, iz] : IM.toIho(ix, iz), [mx, mz] = C.isl ? [me.x, me.z] : IM.toIsl(me.x, me.z), D = Math.hypot(ix - mx, iz - mz); if (D < 14000 && D > (d.id == 'deck' ? 70 : d.id == 'udo' ? 1150 : 420)) { const k = Math.min(1, 1800 / D), y = (d.y || DECK.y + 14); p.set(lerp(cam.position.x, x, k), lerp(cam.position.y, y, k), lerp(cam.position.z, z, k)).project(cam); if (p.z < 1 && Math.abs(p.x) < .97) { s = 1; const t = `${d.n} ${(D / 1000).toFixed(1)}km`; if (d.e.textContent != t) d.e.textContent = t; d.e.style.transform = `translate(${(p.x + 1) / 2 * V.w}px,${clamp((1 - p.y) / 2 * V.h, 120, V.h * .62)}px) translate(-50%,-100%)`; } } } if (s != d.s) { d.s = s; d.e.classList.toggle('on', !!s); } }
+    const { me, G, C, cam, V, IM } = this.o, up = me.alt > 12, on = G.mode == 'drive' && IM && (up || me.wet), p = this.v; for (const d of this.L) { let s = 0; if (on && (d.id != 'deck' || up)) { const [ix, iz] = d.la ? this.o.isl(d.la, d.lo) : d.o ? [d.o.x, d.o.z] : [DECK.x, DECK.z], [x, z] = C.isl ? [ix, iz] : IM.toIho(ix, iz), [mx, mz] = C.isl ? [me.x, me.z] : IM.toIsl(me.x, me.z), D = Math.hypot(ix - mx, iz - mz); if (D < (d.o ? 2600 : 14000) && D > (d.id == 'deck' ? 70 : d.id == 'udo' ? 1150 : 420)) { const k = Math.min(1, 1800 / D), y = (d.y || (d.o || DECK).y + 14); p.set(lerp(cam.position.x, x, k), lerp(cam.position.y, y, k), lerp(cam.position.z, z, k)).project(cam); if (p.z < 1 && Math.abs(p.x) < .97) { s = 1; const t = `${d.n} ${(D / 1000).toFixed(1)}km`; if (d.e.textContent != t) d.e.textContent = t; d.e.style.transform = `translate(${(p.x + 1) / 2 * V.w}px,${clamp((1 - p.y) / 2 * V.h, 120, V.h * .62)}px) translate(-50%,-100%)`; } } } if (s != d.s) { d.s = s; d.e.classList.toggle('on', !!s); } }
   }
   // 하늘이나 바다로 섬에 닿았을 때
   arrive(dt) {
     const { me, C, store, toast, G, sound } = this.o; if (!C.isl) return; const d = ISLES.find(d => d.in(me.x, me.z)), id = d ? d.id : null; if (this.fresh) { this.fresh = 0; this.there = id; } if (!d) { if (this.there && (me.alt || me.wet)) this.there = null; this.hi = 0; return; }
     if (this.there == id || me.alt || me.wet) return; if ((this.hi = (this.hi || 0) + dt) < 1.5) return; this.hi = 0; this.there = id; const S = store.get('isles') || [], nw = !S.includes(id); if (nw) { S.push(id); store.set('isles', S); } for (const [f, w] of [[784, 0], [988, .1], [1318, .2]]) sound.note(f, .4, w, 'triangle', .15); toast(HELLO[id] + (nw ? ` (섬 ${S.length}/3)` : ''), 4.5);
   }
-  where() { const { me, C } = this.o; return C.isl && Math.hypot(me.x - DECK.x, me.z - DECK.z) < 200 ? ['전망대', '한라산 백록담'] : ['길 밖', '제주의 들판']; }
+  where() { const { me, C } = this.o; return C.isl && Math.hypot(me.x - DECK.x, me.z - DECK.z) < 200 ? ['전망대', '한라산 백록담'] : C.isl && hill(me.x, me.z, 170) ? ['전망대', hill(me.x, me.z, 170).n] : ['길 밖', '제주의 들판']; }
   // 내려앉을 때: 전망대 가까이에서는 데크 위로 안내한다
-  pad() { const { me, C } = this.o; return C.isl && Math.hypot(me.x - DECK.x, me.z - DECK.z) < 170 ? [DECK.x + 1.5, DECK.z] : null; }
+  pad() { const { me, C } = this.o; return C.isl && Math.hypot(me.x - DECK.x, me.z - DECK.z) < 170 ? [DECK.x + 1.5, DECK.z] : this.top(); }
+  top() { const { me, C } = this.o, o = C.isl && hill(me.x, me.z, 170); return o ? [o.x + o.fx * 2.5, o.z + o.fz * 2.5] : null; }
   summit(dt) {
-    const { me, C, G, toast, touch, say, sound } = this.o; if (!C.isl) return; const D = Math.hypot(me.x - DECK.x, me.z - DECK.z); if (me.to && D < 170 && Math.hypot(me.to[0] - DECK.x, me.to[1] - DECK.z) < 12) me.yaw = turn(me.yaw, Math.atan2(CR.x - DECK.x, CR.z - DECK.z), 1 - Math.exp(-dt * .9)); // 내려가며 백록담을 바라본다
+    const { me, C, G, toast, touch, say, sound } = this.o; if (!C.isl) return; const o = hill(me.x, me.z, 600); if (o) return this.peak(o, dt); const D = Math.hypot(me.x - DECK.x, me.z - DECK.z); if (me.to && D < 170 && Math.hypot(me.to[0] - DECK.x, me.to[1] - DECK.z) < 12) me.yaw = turn(me.yaw, Math.atan2(CR.x - DECK.x, CR.z - DECK.z), 1 - Math.exp(-dt * .9)); // 내려가며 백록담을 바라본다
     if (me.alt > 20 && me.sky) { this.self = 0; if (D < 150 && !this.over) { this.over = 1; G.album.pic('halla'); toast(touch ? '백록담 전망대예요! 내리기를 누르면 내려가요' : '백록담 전망대예요! F를 누르면 내려가요', 4); } else if (D > 400) this.over = 0; return; }
     if (me.alt || D > 13) return; const t = this.self, n = this.self += dt, at = s => t < s && n >= s; if (at(.5)) say(1, '우와, 백록담이다! 언니, 사진 찍자!', 2.4); if (at(3)) G.album.snap(SPOTS[0]); if (at(9)) { toast(touch ? '날기를 누르면 다시 날아올라요' : 'F를 누르면 다시 날아올라요', 3); }
+  }
+  // 오름 꼭대기: 내려가며 분화구를 바라보고, 내리면 사진을 찍는다
+  peak(o, dt) {
+    const { me, G, toast, touch, say } = this.o, D = Math.hypot(me.x - o.x, me.z - o.z), s = SPOTS.find(s => s.id == o.id); if (this.hil != o) { this.hil = o; this.over = 0; this.self = 0; } if (me.to && Math.hypot(me.to[0] - o.x, me.to[1] - o.z) < 4) me.yaw = turn(me.yaw, o.yaw, 1 - Math.exp(-dt * .9));
+    if (me.alt > 20 && me.sky) { this.self = 0; if (D < 150 && !this.over) { this.over = 1; G.album.pic(s.id); toast(`${o.n} 꼭대기예요! ${touch ? '내리기를' : 'F를'} 누르면 내려가요`, 4); } else if (D > 400) this.over = 0; return; }
+    if (D > 30) this.self = 0; if (me.alt || D > 8) return; const t = this.self, n = this.self += dt, at = s => t < s && n >= s; if (at(.5)) say(1, o.say, 2.6); if (at(3)) G.album.snap(s); if (at(9) && me.c.fly) toast(touch ? '날기를 누르면 다시 날아올라요' : 'F를 누르면 다시 날아올라요', 3);
   }
   // 작은 지도에 손 든 사람을 초록 점으로
   map(g, f, w, h) { const p = this.p; if (!p || p.st != 'ask') return; const [x, y] = f(p.x, p.z); if (x < 4 || y < 4 || x > w - 4 || y > h - 4) return; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.fillStyle = '#1c9a57'; g.beginPath(); g.arc(x, y, 5.4, 0, 7); g.fill(); }

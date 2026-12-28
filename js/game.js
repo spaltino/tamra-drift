@@ -1,40 +1,41 @@
 import * as T from 'three';
-import { TRAILS } from './trail.js?v=275';
-import { Post } from './post.js?v=275';
-import { Crisp } from './crisp.js?v=275';
+import { TRAILS } from './trail.js?v=286';
+import { Post } from './post.js?v=286';
+import { Crisp } from './crisp.js?v=286';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { Course, clamp, lerp, sm, rng, rest, paced, whole as drain } from './map.js?v=275';
-import { World, sky, SUN, HAZE, ZEN, SKY, DAY } from './world.js?v=275';
-import { PHOTO } from './sky.js?v=275';
-import { SHOPS, FAMOUS, load as shopLoad } from './names.js?v=275';
-import { CARS, buildCar, buildBus } from './cars.js?v=275';
-import { loadModels } from './model.js?v=275';
-import { Rubble, Wreck, Wake, wave } from './smash.js?v=275';
-import { loadCrew, POSE } from './crew.js?v=275';
-import { sound } from './audio.js?v=275';
-import { GS } from './airport.js?v=275';
-import { exitRoads, exitLinks, MG, BR } from './exit.js?v=275';
-import { WAYS } from './ways.js?v=275';
-import { COURSES } from './courses.js?v=275';
-import { SPOTS } from './spots.js?v=275';
-import { VIP, BRIEF, locked, unlock } from './vip.js?v=275'; const NC = COURSES.length, LIFT = { jeoji: 108, wimi: -28, jusang: 92, darang: -35, udo: -66, saebyeol: -84 }; // 이름표가 겹치지 않게 위아래로 비키는 정도
-import { Events, SIGHTS } from './events.js?v=275';
-import { Boost } from './boost.js?v=275';
-import { Giant } from './giant.js?v=275';
-import { Pals } from './pals.js?v=275';
-import { Power } from './power.js?v=275';
-import { Fuel, airLots } from './fuel.js?v=275';
-import { Shop } from './shop.js?v=275';
-import { Ghost } from './ghost.js?v=275';
-import { Cop } from './police.js?v=275';
-import { Vista } from './vista.js?v=275';
-import { TEXT as SHOPTX } from './market.js?v=275';
-import { Wild } from './wild.js?v=275';
-import { Album, SPOTS as ALBUM } from './album.js?v=275';
-import { Dive } from './dive.js?v=275';
-import { slide as swing, Tyre } from './drift.js?v=275';
-import { Missions, MISSIONS } from './mission.js?v=275';
-import { MENU, PURSE, won, icon, meal, bag } from './burger.js?v=275';
+import { Course, clamp, lerp, sm, rng, rest, paced, whole as drain } from './map.js?v=286';
+import { World, sky, SUN, HAZE, ZEN, SKY, DAY } from './world.js?v=286';
+import { PHOTO } from './sky.js?v=286';
+import { SHOPS, FAMOUS, load as shopLoad } from './names.js?v=286';
+import { CARS, buildCar, buildBus } from './cars.js?v=286';
+import { loadModels } from './model.js?v=286';
+import { Rubble, Wreck, Wake, wave } from './smash.js?v=286';
+import { loadCrew, POSE } from './crew.js?v=286';
+import { sound } from './audio.js?v=286';
+import { GS } from './airport.js?v=286';
+import { exitRoads, exitLinks, MG, BR } from './exit.js?v=286';
+import { WAYS } from './ways.js?v=286';
+import { COURSES } from './courses.js?v=286';
+import { SPOTS } from './spots.js?v=286';
+import { VIP, BRIEF, locked, unlock } from './vip.js?v=286'; const NC = COURSES.length, LIFT = { jeoji: 108, wimi: -28, jusang: 92, darang: -35, udo: -66, saebyeol: -84 }; // 이름표가 겹치지 않게 위아래로 비키는 정도
+import { Events, SIGHTS } from './events.js?v=286';
+import { Boost } from './boost.js?v=286';
+import { Giant } from './giant.js?v=286';
+import { Pals } from './pals.js?v=286';
+import { Power } from './power.js?v=286';
+import { Fuel, airLots } from './fuel.js?v=286';
+import { Shop } from './shop.js?v=286';
+import { Ghost } from './ghost.js?v=286';
+import { Cop } from './police.js?v=286';
+import { Vista } from './vista.js?v=286';
+import { TEXT as SHOPTX } from './market.js?v=286';
+import { Wild } from './wild.js?v=286';
+import { peaks, hill } from './oreum.js?v=286';
+import { Album, SPOTS as ALBUM } from './album.js?v=286';
+import { Dive } from './dive.js?v=286';
+import { slide as swing, Tyre } from './drift.js?v=286';
+import { Missions, MISSIONS } from './mission.js?v=286';
+import { MENU, PURSE, won, icon, meal, bag } from './burger.js?v=286';
 
 // ===== 난이도와 느낌은 여기서 조절 =====
 const CFG = { limit: 60, traffic: 13, trafficLow: 8, goalR: 11, power: .68 };
@@ -60,7 +61,7 @@ function view() { G.vo = shift(); slide(1); }
 function slide(k) { const t = G.vt ||= shift(); if (k == 1) G.vo = [...(G.vt = shift())]; else for (let i = 0; i < 2; i++) G.vo[i] = lerp(G.vo[i], t[i], k); if (Math.abs(G.vo[0]) + Math.abs(G.vo[1]) > .5) cam.setViewOffset(V.w, V.h, G.vo[0], G.vo[1], V.w, V.h); else if (cam.view?.enabled) cam.clearViewOffset(); cam.updateProjectionMatrix(); }
 
 // ===== 상태 =====
-document.getElementById('ver').textContent = 'v.3.7'; // 사람이 보는 버전. 공개할 때마다 올린다 (?v= 번호는 캐시용으로 따로 센다)
+document.getElementById('ver').textContent = 'v.3.8'; // 사람이 보는 버전. 공개할 때마다 올린다 (?v= 번호는 캐시용으로 따로 센다)
 const G = window.DRIVE = { mode: 'load', car: 0, course: 'iho', dest: store.get('go') || 'iho', col: CARS.map(c => c.def), sea: store.get('sea') ?? true, t: 0, time: 0, got: 0, safe: 100, camN: 0, auto: Q.has('auto') };
 const inp = { gas: 0, brake: 0, steer: 0, hand: 0 }, keys = {}; let C, W, me, K, fleet = [], traffic = [], fruit, chev, dust, toastT = 0, rub, wreck, wake, tyre, dive, mis, ev, fuel, wild, album, boost, giant, pals, pow, shop, ghost, cop;
 // 목적지마다 다른 말과 숫자. 출발은 언제나 제주공항 1층 도착장. 좌표는 실제 위도와 경도
@@ -72,12 +73,12 @@ const stages = {}; let stage, IM; // 공항·이호테우(iho)는 촘촘한 지�
 function swap(n) { const s = stage = stages[n]; for (const k in stages) stages[k].W.G.visible = k == n; C = G.C = s.C; W = G.W = s.W; traffic = G.traffic = s.traffic; fruit = s.fruit; G.fruit = fruit.L; mm.base = s.base; mist(1); }
 function use(n, k = 'coast') { swap(n); PHOTO.on.value = W.isReal && PHOTO.map.value ? 1 : 0; ENV = ENVS[k + PHOTO.on.value] ||= bake(k); DAY.use(k); W.wm.uniforms.viv.value = n == 'isl' ? cs().viv || 0 : 0; S.environment = null; G.dq = undefined; G.len = 0; daylight(0); }
 // 숲이 짙을수록 옅은 안개와 햇살을 더한다
-function mist(k) { const w = C.isl && me ? sm(.3, 1, W.woody(me.x, me.z)) * (1 - sm(8, 45, G.dive?.alt ?? me.alt)) : 0; G.wd = lerp(G.wd || 0, w, k); { const f = lerp(.00042, .0030, G.wd) * (C.isl && G.mode != 'title' && cs().fog || 1), u = me && G.mode != 'title' && G.mode != 'pick' ? sm(6, 70, G.dive?.alt ?? me.alt) : 0; post.U.fog.value = lerp(f, .000075, u); /* 하늘에서는 멀리까지 맑게 */ vista?.step(!!C.isl, u ? G.dive?.alt ?? me.alt : 0, cam.position.x, cam.position.z); } post.U.ray.value = lerp(1, 2.1, G.wd); post.U.re.value = W.isReal || 0; const g = W.isReal && C.isl && DAY.n == 'coast' ? G.wd : 0; hemi.intensity = DAY.s * (1 + 1.9 * g); hemi.color.copy(DAY.sky).lerp(LEAFY, .45 * g); }
+function mist(k) { const w = C.isl && me ? sm(.3, 1, W.woody(me.x, me.z)) * (1 - sm(8, 45, G.dive?.alt ?? me.alt)) : 0; G.wd = lerp(G.wd || 0, w, k); { const f = lerp(.00042, .0030, G.wd) * (C.isl && G.mode != 'title' && cs().fog || 1), pk = G.pk = lerp(G.pk || 0, me && C.isl && G.mode == 'drive' && hill(me.x, me.z, 45) ? 72 : 0, .06), A = me ? Math.max(G.dive?.alt ?? me.alt, pk < 1 ? 0 : pk) : 0, u = me && G.mode != 'title' && G.mode != 'pick' ? sm(6, 70, A) : 0; post.U.fog.value = lerp(f, .000075, u); /* 하늘에서는 멀리까지 맑게 */ vista?.step(!!C.isl, u ? A : 0, cam.position.x, cam.position.z); } post.U.ray.value = lerp(1, 2.1, G.wd); post.U.re.value = W.isReal || 0; const g = W.isReal && C.isl && DAY.n == 'coast' ? G.wd : 0; hemi.intensity = DAY.s * (1 + 1.9 * g); hemi.color.copy(DAY.sky).lerp(LEAFY, .45 * g); }
 const LEAFY = new T.Color('#d9e8c0'); // 자유 주행으로 숲에 들어서면 잎 사이로 드는 빛만큼 그늘을 밝힌다
 // 제주 전체 지도는 차를 고르는 동안 뒤에서 준비한다
-let vista, islP; const island = () => islP ||= (async () => { const [{ Island, IslandMap, toIsl, toIho, isl }, L, B] = await Promise.all([import('./island.js?v=275'), fetch('data/isl-land.json?v=2').then(r => r.json()), fetch('data/isl-road.json?v=6').then(r => r.json())]), c = new IslandMap(L, B, DEST), w = new Island(S, c, lo); w.G.visible = false; await w.build(t => { $('hwhat').textContent = t; }); const st = { C: c, W: w }; tour(st); IM = { C: c, W: w, toIsl, toIho, isl }; whole(); vista = G.vista = new Vista(IM, stages, lo); vista.build().catch(e => console.warn('먼 풍경', e)); IM.outs = outs(); stages.isl = st; if (G.mode == 'pick' || G.mode == 'title') route(G.sea); return st; })().catch(e => { islP = null; throw e; });
+let vista, islP; const island = () => islP ||= (async () => { const [{ Island, IslandMap, toIsl, toIho, isl }, L, B] = await Promise.all([import('./island.js?v=286'), fetch('data/isl-land.json?v=2').then(r => r.json()), fetch('data/isl-road.json?v=6').then(r => r.json())]), c = new IslandMap(L, B, DEST), w = new Island(S, c, lo); w.G.visible = false; await w.build(t => { $('hwhat').textContent = t; }); const st = { C: c, W: w }; tour(st); IM = { C: c, W: w, toIsl, toIho, isl }; whole(); vista = G.vista = new Vista(IM, stages, lo); vista.build().catch(e => console.warn('먼 풍경', e)); IM.outs = outs(); stages.isl = st; if (G.mode == 'pick' || G.mode == 'title') route(G.sea); return st; })().catch(e => { islP = null; throw e; });
 // 실사 코스를 고를 때만 사진 소재를 내려받는다. 못 받으면 원래 모습으로 달린다
-const real = async () => { try { const M = await import('./real.js?v=275'); $('hwhat').textContent = '실사 숲과 바다를 불러오는 중'; const a = await M.assets(lo); for (const w of [IM.W, stages.iho.W]) if (!w.groundReal) Object.assign(w, M.REAL, { gl: R }); return a; } catch (e) { console.warn('실사 소재를 받지 못했어요', e); return null; } };
+const real = async () => { try { const M = await import('./real.js?v=286'); $('hwhat').textContent = '실사 숲과 바다를 불러오는 중'; const a = await M.assets(lo); for (const w of [IM.W, stages.iho.W]) if (!w.groundReal) Object.assign(w, M.REAL, { gl: R }); return a; } catch (e) { console.warn('실사 소재를 받지 못했어요', e); return null; } };
 // 공항 지도 가장자리에서 섬 지도로 이어지는 길
 function outs() { const A = stages.iho.C, o = []; for (const r of A.roads) if (r.t != 'lane' && !r.nl && !r.dt) for (const e of [0, 1]) { const q = A.at(r, e ? r.len : 0); if (A.inside(q.x, q.z, 12)) continue; const [x, z] = IM.toIsl(q.x, q.z), n = IM.C.near(x, z, 16, t => t.t != 'lane'); if (n && n.d < 8 && Math.abs(n.dx * q.dx + n.dz * q.dz) > .85) o.push({ k: r.o + (e ? r.n - 1 : 0), n, h: e ? [q.dx, q.dz] : [-q.dx, -q.dz] }); } return o; }
 function aim(x, z, name) { G.goal = { x, z, y: C.road(x, z), name }; W.goalRing.position.set(x, G.goal.y + 1.2, z); }
@@ -227,7 +228,7 @@ function pick(i, first) {
 function setCourse(n) { pickDest(n == 'iho' ? 'iho' : n == 'bija' ? 'saryeoni' : G.dest == 'iho' ? 'free' : G.dest); }
 function pickDest(id) { if (id != 'free' && !DEST.some(d => d.id == id)) id = 'iho'; G.dest = id; G.course = id == 'iho' ? 'iho' : 'isl'; store.set('go', id); D.dataset.course = id; if (D.dataset.step == 'trip') spotLoad(); for (const b of $('trips').children) b.setAttribute('aria-pressed', b.dataset.id == id); $('depart').textContent = cs().go; for (const g of $('ways').children) g.classList.toggle('on', g.dataset.id == id); $('ways').querySelector('.on') && $('ways').append($('ways').querySelector('.on')); $('tname').textContent = DEST.find(d => d.id == id)?.n || '자유 주행'; const mt = MISSIONS[id]?.t || (id == 'iho' ? '감귤 모으기 · 해안도로 체험' : ''); $('tmis').textContent = mt; $('tmis').hidden = !mt; $('tpic').style.backgroundImage = `url(assets/trip/${id}.jpg?v=3)`; if (id == 'iho') $('via').textContent = '노을과 목마등대. 공항 1층 도착장에서 해안길로 달려요.'; if (stage && G.mode != 'drive') route(G.sea); }
 // 차를 고른 다음 코스를 고른다
-function step(n) { if (n == 'trip' && locked(CARS[G.car].id)) { D.dataset.step = 'car'; return vipAsk(); } D.dataset.step = n; if (n == 'trip') { route(G.sea); spotLoad(); island().then(() => import('./real.js?v=275')).then(M => M.assets(lo)).catch(() => { }); /* 지도를 보는 동안 사진 소재를 받아 둔다 */ } }
+function step(n) { if (n == 'trip' && locked(CARS[G.car].id)) { D.dataset.step = 'car'; return vipAsk(); } D.dataset.step = n; if (n == 'trip') { route(G.sea); spotLoad(); island().then(() => import('./real.js?v=286')).then(M => M.assets(lo)).catch(() => { }); /* 지도를 보는 동안 사진 소재를 받아 둔다 */ } }
 const t0 = () => C.near(...[0, 2].map(i => stages.iho.W.lot.car(G.car)[i]), 12, r => r == C.gate)?.s ?? GS.g1; // 출발 자리
 // 지금 상황에 맞게 길을 다시 잡는다. 해달버거에 들를 때는 드라이브스루가 먼저, 그다음이 목적지
 function target() { if (G.fare && G.free && C.isl) return G.fare; const id = cs().id; return IM.C.dest[id] || IM.C.dest.saryeoni; }
@@ -481,8 +482,8 @@ function whole() { const C = IM.C, b = IM.all = sheet(MW, MH), g = b.getContext(
 function hike(g, f, w) { g.setLineDash([w * 2.2, w * 2]); for (const t of TRAILS) path(g, t.p, f, '#8a5a34', w); g.setLineDash([]); }
 // 지도 그림, 그 위의 표시, 내 차 화살표를 따로 둔다. 화살표는 하나뿐인 요소라 자국이 남지 않는다
 function dot() {
-  const b = mm.c.getContext('2d'), g = $('mapI').getContext('2d'), a = performance.now() / 300; g.clearRect(0, 0, MW, MH); if (G.big && IM) { b.drawImage(IM.all, 0, 0); const f = IM.af, free = roam() || cs() == RIDE && !G.fare; if (!free) { if (!mm.wideWay) { mm.wideWay = C.isl ? mm.way : (() => { const d = target(), e = C.guide(at0(), 1e5).path.at(-1); if (G.course == 'iho') return []; const n = IM.C.near(...IM.toIsl(...e), 40); IM.C.plan([[d.r, d.s, 0]]); IM.C.hd = IM.C.me = null; return n ? IM.C.guide(n, 1e5).path.flat() : []; })(); } path(g, mm.wideWay, f, '#ff8a1e', 4); const d = target(); mark(g, ...f(d.x, d.z), a); } fuel.map(g, f, MW, MH, 3.2, IM.C.fuels); shop.map(g, f, MW, MH, 5, IM.C.fuels); ghost.map(g, f, MW, MH, 5); cop.map(g, f, MW, MH, 5, IM.C.fuels); album.map(g, f, MW, MH, 3.6, IM.C); arrow(...f(...(C.isl ? [me.x, me.z] : IM.toIsl(me.x, me.z))), me.yaw); return; }
-  if (C.isl) { const L = local(me.x, me.z), k = L.k, sx = clamp((me.x - L.x0) * k - MW / 2, 0, 960 - MW), sz = clamp((me.z - L.z0) * k - MH / 2, 0, 960 - MH); b.drawImage(L.c, sx, sz, MW, MH, 0, 0, MW, MH); const f = (x, z) => [(x - L.x0) * k - sx, (z - L.z0) * k - sz]; if (!roam()) { const [x, y] = f(G.goal.x, G.goal.z); if (x > -9 && x < MW + 9 && y > -9 && y < MH + 9) mark(g, x, y, a); mis.map(g, f, MW, MH); } fuel.map(g, f, MW, MH); album.map(g, f, MW, MH); shop.map(g, f, MW, MH); ghost.map(g, f, MW, MH); cop.map(g, f, MW, MH); ev.map(g, f, MW, MH); arrow(...f(me.x, me.z), me.yaw); return; }
+  const b = mm.c.getContext('2d'), g = $('mapI').getContext('2d'), a = performance.now() / 300; g.clearRect(0, 0, MW, MH); if (G.big && IM) { b.drawImage(IM.all, 0, 0); const f = IM.af, free = roam() || cs() == RIDE && !G.fare; if (!free) { if (!mm.wideWay) { mm.wideWay = C.isl ? mm.way : (() => { const d = target(), e = C.guide(at0(), 1e5).path.at(-1); if (G.course == 'iho') return []; const n = IM.C.near(...IM.toIsl(...e), 40); IM.C.plan([[d.r, d.s, 0]]); IM.C.hd = IM.C.me = null; return n ? IM.C.guide(n, 1e5).path.flat() : []; })(); } path(g, mm.wideWay, f, '#ff8a1e', 4); const d = target(); mark(g, ...f(d.x, d.z), a); } peaks(g, f, MW, MH, 5); fuel.map(g, f, MW, MH, 3.2, IM.C.fuels); shop.map(g, f, MW, MH, 5, IM.C.fuels); ghost.map(g, f, MW, MH, 5); cop.map(g, f, MW, MH, 5, IM.C.fuels); album.map(g, f, MW, MH, 3.6, IM.C); arrow(...f(...(C.isl ? [me.x, me.z] : IM.toIsl(me.x, me.z))), me.yaw); return; }
+  if (C.isl) { const L = local(me.x, me.z), k = L.k, sx = clamp((me.x - L.x0) * k - MW / 2, 0, 960 - MW), sz = clamp((me.z - L.z0) * k - MH / 2, 0, 960 - MH); b.drawImage(L.c, sx, sz, MW, MH, 0, 0, MW, MH); const f = (x, z) => [(x - L.x0) * k - sx, (z - L.z0) * k - sz]; if (!roam()) { const [x, y] = f(G.goal.x, G.goal.z); if (x > -9 && x < MW + 9 && y > -9 && y < MH + 9) mark(g, x, y, a); mis.map(g, f, MW, MH); } peaks(g, f, MW, MH, 7); fuel.map(g, f, MW, MH); album.map(g, f, MW, MH); shop.map(g, f, MW, MH); ghost.map(g, f, MW, MH); cop.map(g, f, MW, MH); ev.map(g, f, MW, MH); arrow(...f(me.x, me.z), me.yaw); return; }
   b.drawImage(mm.bg, 0, 0); fuel.map(g, mm.xy, MW, MH); shop.map(g, mm.xy, MW, MH); cop.map(g, mm.xy, MW, MH); album.map(g, mm.xy, MW, MH); if (!G.free && !(G.goal.far && G.goal.x > stages.iho.mx + 1870)) mark(g, ...mm.xy(G.goal.x, G.goal.z), a); arrow(...mm.xy(me.x, me.z), me.yaw);
 }
 

@@ -34,7 +34,7 @@ VIEW.check = () => { if (matchMedia('(pointer:coarse)').matches && innerHeight >
 if (window.visualViewport) visualViewport.addEventListener('resize', VIEW.check); setInterval(VIEW.check, 1000);
 </script>
 <!-- 고쳐서 올릴 때마다 v 숫자를 올린다. 안 올리면 예전 파일이 섞여 보인다 -->
-<link rel="stylesheet" href="style.css?v=275">
+<link rel="stylesheet" href="style.css?v=286">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -46,7 +46,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', VIEW.check)
 
 <section id="pick">
   <div id="show" aria-hidden="true"><img alt=""><img alt=""></div>
-  <header><p class="brand">수달 렌터카</p><h2>함께 달릴 차를<br>골라 주세요</h2><button type="button" class="albO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5h7l1.4 2.4H21V20H3V7.4h4.1zM12 17.4a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4z"/></svg>사진첩 <b class="albC">0/50</b></button></header>
+  <header><p class="brand">수달 렌터카</p><h2>함께 달릴 차를<br>골라 주세요</h2><button type="button" class="albO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5h7l1.4 2.4H21V20H3V7.4h4.1zM12 17.4a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4z"/></svg>사진첩 <b class="albC">0/57</b></button></header>
   <aside id="panel">
     <div class="who"><small id="kind"></small><strong id="name"></strong><p id="note"></p></div>
     <div id="stats"></div>
@@ -66,7 +66,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', VIEW.check)
 </form></div>
 
 <section id="trip">
-  <header><button type="button" id="tback" aria-label="차 고르기로 돌아가기"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>지도에서 달릴 길을 골라 주세요</h2><button type="button" class="albO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5h7l1.4 2.4H21V20H3V7.4h4.1zM12 17.4a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4z"/></svg>사진첩 <b class="albC">0/50</b></button></header>
+  <header><button type="button" id="tback" aria-label="차 고르기로 돌아가기"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>지도에서 달릴 길을 골라 주세요</h2><button type="button" class="albO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5h7l1.4 2.4H21V20H3V7.4h4.1zM12 17.4a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4z"/></svg>사진첩 <b class="albC">0/57</b></button></header>
   <div id="isle"><div id="art"><img src="assets/isle.webp?v=3" alt="제주도 전체 지도" draggable="false"><svg id="ways" viewBox="0 0 1600 900" aria-hidden="true"></svg><div id="trips" role="group" aria-label="코스 고르기"></div></div></div>
   <aside id="tcard"><div id="tpic"></div><h3 id="tname"></h3><p id="via"></p><p id="tmis" hidden></p><div id="routes"><button type="button" id="rSea"><b>바다 길</b><small></small></button><button type="button" id="rFast"><b>빠른 길</b><small></small></button></div><button type="button" id="via2" aria-pressed="true"><i></i><span><b>해달버거 들르기</b><small>도령로 159 드라이브스루</small></span></button><button type="button" id="depart">출발</button></aside>
 </section>
@@ -107,9 +107,9 @@ if (window.visualViewport) visualViewport.addEventListener('resize', VIEW.check)
 <section id="hop"><div><p class="brand" id="hopS">제주의 큰길</p><h2 id="hopT">제주 섬</h2><div class="track"><i id="hbar"></i></div><p id="hwhat">큰길 지도를 준비하는 중</p></div></section>
 <div id="yum"><img id="yumI" alt="햄버거를 먹는 수달과 해달"><p id="yumT"></p></div>
 <div id="bubs" aria-hidden="true"></div><div id="say" aria-hidden="true"></div><div id="toast" role="status"></div><div id="self" aria-hidden="true"><img id="selfI" alt=""><small><span id="selfT"></span><b id="selfN"></b></small></div><div id="flash"></div>
-<section id="album" role="dialog" aria-modal="true" aria-labelledby="albH" hidden><div class="book"><header><h2 id="albH">제주 사진첩</h2><b class="albC">0/50</b><div class="track"><i id="albB"></i></div><button type="button" id="albX" aria-label="사진첩 닫기"><svg viewBox="0 0 24 24"><path d="M6 4.5 12 10.5 18 4.5 19.5 6 13.5 12 19.5 18 18 19.5 12 13.5 6 19.5 4.5 18 10.5 12 4.5 6z"/></svg></button></header><div id="albG"></div><div id="albV" hidden><button type="button" id="albP" aria-label="이전 사진"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><figure><img id="albI" alt=""><figcaption><b id="albT"></b><span id="albW"></span></figcaption></figure><button type="button" id="albN" aria-label="다음 사진"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section><div id="fade"></div>
+<section id="album" role="dialog" aria-modal="true" aria-labelledby="albH" hidden><div class="book"><header><h2 id="albH">제주 사진첩</h2><b class="albC">0/57</b><div class="track"><i id="albB"></i></div><button type="button" id="albX" aria-label="사진첩 닫기"><svg viewBox="0 0 24 24"><path d="M6 4.5 12 10.5 18 4.5 19.5 6 13.5 12 19.5 18 18 19.5 12 13.5 6 19.5 4.5 18 10.5 12 4.5 6z"/></svg></button></header><div id="albG"></div><div id="albV" hidden><button type="button" id="albP" aria-label="이전 사진"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><figure><img id="albI" alt=""><figcaption><b id="albT"></b><span id="albW"></span></figcaption></figure><button type="button" id="albN" aria-label="다음 사진"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section><div id="fade"></div>
 <p id="credit">도로·건물 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · 지형 Terrain Tiles (SRTM, USGS) · 실사 소재 Poly Haven (CC0) · 실제 지도를 줄여 만든 게임이라 거리와 모양이 다릅니다</p>
 <p id="ver" aria-label="게임 버전"></p>
-<script type="module" src="js/game.js?v=275"></script>
+<script type="module" src="js/game.js?v=286"></script>
 </body>
 </html>

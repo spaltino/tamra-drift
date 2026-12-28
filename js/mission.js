@@ -1,8 +1,8 @@
 // 코스마다 하나씩 있는 미니 미션
 // pick 길에서 줍기 · pass 옆을 지나가기 · stop 차 세우기 · slow 천천히 가기 · time 시간 안에 도착하기
 import * as T from 'three';
-import { clamp, lerp, sm, rng } from './map.js?v=275';
-import * as P from './props.js?v=275';
+import { clamp, lerp, sm, rng } from './map.js?v=286';
+import * as P from './props.js?v=286';
 
 export const MISSIONS = {
   saryeoni: { k: 'slow', what: 'deer', t: '노루 먼저 보내기', n: 3, m: 5, max: 30, ask: '미션! 속도를 줄이고 노루가 건널 때까지 기다려 주세요', ok: '노루 3마리가 무사히 길을 건넜어요' },
@@ -75,9 +75,9 @@ export class Missions {
     this.items = out.map((o, i) => ({ ...o, i, ok: 0, built: 1, t: 0, D: [0, 1, 2, 3, 4].map(j => { const g = P.dolphin(); g.visible = false; this.g.add(g); return { g, u: j * .71 + i, a: (j - 2) * 3.4, b: j * 37 % 5 * 1.6 - 2 }; }) }));
   }
   // 사진: 형제섬이 바다 너머로 트여 보이는 자리
-  sees(s) { const C = this.o.C, q = this.at(s), [bx, bz] = this.bro ||= this.o.isl(33.2022, 126.3125), D = Math.hypot(bx - q.x, bz - q.z), y = C.road(q.x, q.z) + 1.7; for (let e = 14; e < D - 40; e += 10) { const t = e / D; if (C.bil(C.raw, lerp(q.x, bx, t), lerp(q.z, bz, t)) > lerp(y, 5, t)) return false; } return true; }
+  sees(s) { const C = this.o.C, q = this.at(s), [bx, bz] = this.bro ||= this.o.isl(33.2092, 126.3143), D = Math.hypot(bx - q.x, bz - q.z), y = C.road(q.x, q.z) + 1.7; for (let e = 14; e < D - 40; e += 10) { const t = e / D; if (C.bil(C.raw, lerp(q.x, bx, t), lerp(q.z, bz, t)) > lerp(y, 5, t)) return false; } return true; }
   clear2(q) { const W = this.o.W, [bx, bz] = this.bro, D = Math.hypot(bx - q.x, bz - q.z), ux = (bx - q.x) / D, uz = (bz - q.z) / D; for (const k of [-4, 0, 4]) for (let e = 6; e < 80; e += 2.5) if (W.collide(q.x + ux * e - uz * k, q.z + uz * e + ux * k, e < 12 ? .3 : 1.6)) return false; return true; }
-  view() { const [bx, bz] = this.bro ||= this.o.isl(33.2022, 126.3125), L = []; for (let s = 120; s < this.len - 110; s += 10) if (this.sees(s)) { const q = this.at(s), D = Math.hypot(bx - q.x, bz - q.z), c = ((bx - q.x) * -q.dz + (bz - q.z) * q.dx) / D; if (Math.abs(c) > .6) L.push({ s, D, k: Math.sign(c) }); } if (!L.length) { this.items = []; return; } L.sort((a, b) => a.D - b.D); const O = []; for (const o of L) if (O.length < 5 && O.every(q => Math.abs(q.s - o.s) > 190)) O.push(o); this.items = O.sort((p, q) => p.s - q.s).map((o, i) => ({ i, s: o.s, k: o.k, ok: 0 })); }
+  view() { const [bx, bz] = this.bro ||= this.o.isl(33.2092, 126.3143), L = []; for (let s = 120; s < this.len - 110; s += 10) if (this.sees(s)) { const q = this.at(s), D = Math.hypot(bx - q.x, bz - q.z), c = ((bx - q.x) * -q.dz + (bz - q.z) * q.dx) / D; if (Math.abs(c) > .6) L.push({ s, D, k: Math.sign(c) }); } if (!L.length) { this.items = []; return; } L.sort((a, b) => a.D - b.D); const O = []; for (const o of L) if (O.length < 5 && O.every(q => Math.abs(q.s - o.s) > 190)) O.push(o); this.items = O.sort((p, q) => p.s - q.s).map((o, i) => ({ i, s: o.s, k: o.k, ok: 0 })); }
   colors() { const L = this.items.filter(t => !t.ok && t.s > this.s + 8); L.forEach((t, j) => { const c = this.n + j < 5 ? this.n + j : (this.n + j) % 5; if (t.c != c) { t.c = c; P.tint(t.g, c); } }); }
   // ---------- 매 순간 ----------
   step(dt) {
