@@ -20,7 +20,7 @@ float x=u.x+(u.y-.5)*.10,on=smoothstep(k.x-.004,k.x+.004,x),b=exp(-abs(x-k.x)*13
 gl_FragColor=vec4(o,1.);}` }));
   }
   // 항공사진: 정해진 한 자리에서 찍은 그림을 풍경의 깊이에 맞춰 입힌다. 카메라가 돌아도 땅에 붙어 보인다
-  async load(id) { if (this.id == id && this.ph) return; this.id = id; this.ph?.dispose(); this.ph = null; try { const t = await new T.TextureLoader().loadAsync(`assets/sky/${id}.webp?v=2`); if (this.id != id) return t.dispose(); t.colorSpace = T.NoColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; this.ph = t; this.o.R.initTexture(t); } catch { } }
+  async load(id) { if (this.id == id && this.ph) return; this.id = id; this.ph?.dispose(); this.ph = null; if (!id) return; try { const t = await new T.TextureLoader().loadAsync(`assets/sky/${id}.webp?v=2`); if (this.id != id) return t.dispose(); t.colorSpace = T.NoColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; this.ph = t; this.o.R.initTexture(t); } catch { } }
   aim() { const { cam } = this.o, a = cam.aspect, t = this.t; this.t = T0; this.step(0); cam.fov = 58; cam.aspect = 16 / 9; cam.updateProjectionMatrix(); this.vp = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); return () => { cam.aspect = a; this.t = t; }; }
   start() {
     const { G } = this.o, me = this.o.me, q = G.goal, to = !G.free && q ? [q.x, q.z] : null; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.make(this.o.post);

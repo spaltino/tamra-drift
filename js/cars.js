@@ -1,10 +1,10 @@
 // 렌터카 모형. 앞쪽이 +z, 위가 +y. 수치만 고치면 모양과 성능이 바뀐다
-import { MODELS, dress } from './model.js?v=303';
+import { MODELS, dress } from './model.js?v=312';
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, sm } from './map.js?v=303';
-import { bus as busGrime } from './grime.js?v=303';
-import { buildDozer } from './dozer.js?v=303';
+import { clamp, sm } from './map.js?v=312';
+import { bus as busGrime } from './grime.js?v=312';
+import { buildDozer } from './dozer.js?v=312';
 
 // top: 차체 윗선 [앞뒤 위치, 높이] · roof: 지붕선 · wz: 바퀴 위치 · wr: 바퀴 반지름
 export const CARS = [
@@ -53,6 +53,7 @@ const rbox = (w, h, d, r, x, y, z) => { const s = new T.Shape(), a = w / 2 - r, 
 let shared;
 const mats = () => shared ||= { glass: new T.MeshPhysicalMaterial({ color: 0x0b1216, roughness: .06, metalness: 0, clearcoat: 1, envMapIntensity: 1.5 }), dark: new T.MeshStandardMaterial({ color: 0x17191b, roughness: .75 }), chrome: new T.MeshStandardMaterial({ color: 0xd9dcdd, roughness: .2, metalness: 1 }), tire: new T.MeshStandardMaterial({ color: 0x1a1b1c, roughness: .92 }), misc: new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), lampW: new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2d8, emissiveIntensity: .45, roughness: .15 }), amber: new T.MeshStandardMaterial({ color: 0xff9a2a, emissive: 0xff7a00, emissiveIntensity: .4, roughness: .3 }) };
 
+export const lamps = v => { mats().lampW.emissiveIntensity = v; };
 export function buildCar(c, ci = 0, simple = false) {
   if (c.dozer) return buildDozer(c, ci, mats(), { box, cyl, rbox, tube });
   const M = mats(), B = { paint: [], paint2: [], glass: [], dark: [], chrome: [], misc: [], lampW: [], lampR: [], amber: [] }, L2 = c.L / 2, md = simple ? null : MODELS[c.id], add = (k, ...g) => { if (!hush) B[k].push(...g); }; let hush = !!md; if (md) c.seat = { ...c.seat, y: md.seat }; // 모형의 창 높이에 맞춰 앉힌다

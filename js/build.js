@@ -1,9 +1,9 @@
 // 건물: 창 안쪽의 깊이와 유리 반사, 비 얼룩, 현무암 벽, 기와를 화면에서 계산한다. 두 지도가 같은 재질을 나눠 쓴다
 import * as T from 'three';
-import { clamp, rng, whole } from './map.js?v=303';
-import { HAZE, ZEN, NOISE, PHOTO } from './sky.js?v=303';
-import * as X from './tex.js?v=303';
-import { COLS, ROWS } from './names.js?v=303';
+import { clamp, rng, whole } from './map.js?v=312';
+import { HAZE, ZEN, NOISE, PHOTO, NIGHT } from './sky.js?v=312';
+import * as X from './tex.js?v=312';
+import { COLS, ROWS } from './names.js?v=312';
 
 // 벽 종류
 export const STUCCO = 0, APT = 1, GLASS = 2, STONE = 3, SHOP = 4, BRICK = 5, HALL = 6, GATE = 7, DINER = 8;
@@ -16,7 +16,7 @@ function* basalt(n) {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if (!x) yield; const at = (i, j) => H[((j + n) % n) * n + (i + n) % n], k = (y * n + x) * 4, dx = (at(x - 1, y) - at(x + 1, y)) * 1.6, dy = (at(x, y - 1) - at(x, y + 1)) * 1.6, l = Math.hypot(dx, dy, 1); b[k] = 128 + dx / l * 127; b[k + 1] = 128 + dy / l * 127; b[k + 2] = 128 + 127 / l; b[k + 3] = 255; }
   return [px(a, n, 1), px(b, n)];
 }
-const SA = { value: null }, HEAD = `varying vec3 rp,rn;uniform sampler2D sa;uniform vec3 hz,zn;vec3 bE,bN;float bR;${NOISE}`;
+const SA = { value: null }, HEAD = `varying vec3 rp,rn;uniform sampler2D sa;uniform vec3 hz,zn;uniform float nt;vec3 bE,bN;float bR;${NOISE}`;
 const VTX = (s, a, b) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 rp,rn;${a}`).replace('#include <project_vertex>', `#include <project_vertex>\nrp=(modelMatrix*vec4(transformed,1.)).xyz;rn=mat3(modelMatrix)*normal;${b}`); };
 const FRG = (s, head, body) => { s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}${head}`).replace('#include <color_fragment>', `#include <color_fragment>\nbE=bN=vec3(0.);bR=.88;{${body}}`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=bR;').replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(bN,0.)).xyz);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=bE;'); };
 
@@ -66,9 +66,9 @@ vec3 Nw=normalize(N+Tn*(h-.5)*.05+vec3(0.,(h2-.5)*.04,0.)+vec3(vn(wp*1.6)-.5,vn(
 float sl=0.;if(st<1.5||st>2.5&&st<3.5||st>4.5){sl=bx(pc+vec2(0.,hs.y+.05),vec2(hs.x+.09,.05),wm)*has*(1.-door);float ud=-pc.y-hs.y-.1;wc*=1.-.42*has*(1.-door)*smoothstep(0.,.02,ud)*exp(-max(ud,0.)*1.9)*smoothstep(hs.x+.12,hs.x-.05,abs(pc.x))*(.25+1.1*sm2);wc*=1.-.45*has*(1.-door)*smoothstep(0.,.01,ud)*smoothstep(.10,.0,ud)*step(abs(pc.x),hs.x+.09);wc=mix(wc,st>2.5&&st<3.5?vec3(.30,.29,.28):vec3(.52,.51,.48),sl);bN*=1.-max(sl,op);}
 if(st>.5&&st<1.5){float sb=ln(p.y+1.42,.08,gw);wc*=1.+.10*sb-.25*ln(p.y+1.54,.03,gw);}
 vec3 o=wc*gr;vec3 jm=(st>1.5&&st<2.5||st>3.5&&st<4.5?fc:wc*.52);jm*=q.y>hs.y?.55:1.;o=mix(o,jm,op*(1.-in2));o=mix(o,fc,op*in2*(1.-gl));vec3 pf=fc*1.5+vec3(.03);float g2=gl*(1.-pn);o=mix(o,pf,gl*pn);if(door>.5&&q.y<-.25){o=mix(o,fc*1.3,gl);g2=0.;}
-o=mix(o,vec3(0.),g2);bE=gc*g2;bR=mix(bR,.07,g2);
+o=mix(o,vec3(0.),g2);bE=gc*g2;float li=nt*(sh>.5||sp>5.5?1.:step(h21(id+sd*13.),st>1.5&&st<2.5?.34:.5));bE+=(rm*2.6+.035)*mix(vec3(1.35,.92,.50),vec3(1.05,1.02,.92),step(.78,h2)*(1.-sh))*li*g2;bR=mix(bR,.07,g2);
 // 멀리서는 평균값으로
-float cv=clamp(4.*hs.x*hs.y/(bm.x*3.),0.,.85)*step(-.02,bU.y)*step(bU.y,fl);if(st>1.5&&st<2.5)cv=.62;vec3 fg=(sp>5.5&&sp<7.5?vec3(.20,.21,.21):st>3.5&&st<4.5?vec3(.42,.34,.24):vec3(.085,.09,.092))*hz*(1.-F)+skyR(Rr)*F*.9;o=mix(o,wc*gr*(1.-cv)+fc*.0,fa);bE=mix(bE,fg*cv,fa);bR=mix(bR,.6,fa);diffuseColor.rgb=o;`;
+float cv=clamp(4.*hs.x*hs.y/(bm.x*3.),0.,.85)*step(-.02,bU.y)*step(bU.y,fl);if(st>1.5&&st<2.5)cv=.62;vec3 fg=(sp>5.5&&sp<7.5?vec3(.20,.21,.21):st>3.5&&st<4.5?vec3(.42,.34,.24):vec3(.085,.09,.092))*hz*(1.-F)+skyR(Rr)*F*.9;o=mix(o,wc*gr*(1.-cv)+fc*.0,fa);bE=mix(bE,fg*cv+vec3(1.,.66,.32)*(sh>.5?.34:.15)*cv*nt*(.4+.6*li),fa);bR=mix(bR,.6,fa);diffuseColor.rgb=o;`;
 
 const FLAT = `vec3 N=normalize(rn);vec2 q=mix(vec2(rp.x+rp.z*.8,rp.y),rp.xz,step(.6,abs(N.y)));float a=texture2D(sa,q*.33).a,b=vn(q*.45),d=vn(vec2(q.x*2.1,q.y*.35)),u=step(.6,N.y);diffuseColor.rgb*=(.76+.38*a)*(.80+.34*b);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.52,.49,.43),mix(smoothstep(.45,.85,d)*.55,smoothstep(.55,.80,b)*.55,u));bR=mix(.82,.7,u);`;
 const TILE_H = 'varying vec2 bU;';
@@ -78,7 +78,7 @@ diffuseColor.rgb*=mix(.86,(.72+.36*v)*mix(.45,1.,e)*(.70+.42*cos(x*6.28319)*.5+.
 let BS, once; export const stones = function* (lo) { BS ||= yield* basalt(lo ? 256 : 512); }; // mats보다 먼저 부르면 끊어 가며 만든다
 export const mats = lo => once ||= (() => {
   const n = lo ? 256 : 512, [bs, bsN] = BS ||= whole(basalt(n)), g = new Uint8Array(4 * 4 * 4).fill(128), v = x => ({ value: x }), st = X.signs(lo); SA.value ||= px(g, 4);
-  const mk = (key, o, uni, vh, vb, fh, fb) => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, envMapIntensity: .55, ...o }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { sa: SA, hz: v(HAZE), zn: v(ZEN) }, uni); VTX(s, vh, vb); FRG(s, fh, fb); }; m.customProgramCacheKey = () => key; return m; };
+  const mk = (key, o, uni, vh, vb, fh, fb) => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, envMapIntensity: .55, ...o }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { sa: SA, hz: v(HAZE), zn: v(ZEN), nt: NIGHT }, uni); VTX(s, vh, vb); FRG(s, fh, fb); }; m.customProgramCacheKey = () => key; return m; };
   return { wall: mk('건물벽', {}, { bs: v(bs), bsN: v(bsN), ph: PHOTO.map, po: PHOTO.on }, 'attribute vec2 bu;attribute vec4 bs;varying vec2 bU;varying vec4 bS;', 'bU=bu;bS=bs;', WALL_H, WALL), flat: mk('건물판', {}, {}, '', '', '', FLAT), tile: mk('기와', {}, {}, 'attribute vec2 bu;varying vec2 bU;', 'bU=bu;', TILE_H, TILE),
     sign: new T.MeshStandardMaterial({ map: st, roughness: .42, color: 0xd8d8d8, emissive: 0xffffff, emissiveMap: st, emissiveIntensity: .12, envMapIntensity: .6 }) };
 })();

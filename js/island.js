@@ -1,22 +1,22 @@
 // 제주 섬 전체: 길 찾기는 섬 전체를 한 번에, 풍경은 차 둘레만 조각(168m)으로 만들고 멀어지면 지운다
-import { fields, kinds } from './vista.js?v=303';
-import { summit, calm, Halla } from './halla.js?v=303';
-import { trail, trailD, trailPaint } from './trail.js?v=303';
-import { picker, boards, byBoard, stone } from './names.js?v=303';
-import { concrete } from './grime.js?v=303';
+import { fields, kinds } from './vista.js?v=312';
+import { summit, calm, Halla } from './halla.js?v=312';
+import { trail, trailD, trailPaint } from './trail.js?v=312';
+import { picker, boards, byBoard, stone } from './names.js?v=312';
+import { concrete } from './grime.js?v=312';
 import * as T from 'three';
-import { MILLS } from './courses.js?v=303';
+import { MILLS } from './courses.js?v=312';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { Course, clamp, lerp, sm, rng, whole, kind } from './map.js?v=303';
-import { World, SUN, HAZE } from './world.js?v=303';
-import { Forest } from './forest.js?v=303';
-import * as X from './tex.js?v=303';
-import { Bricks, mats, photo } from './build.js?v=303';
-import { mark, claim, settle } from './smash.js?v=303';
-import { lots, level, station, inLot, onLot } from './fuel.js?v=303';
-import { Brothers } from './brothers.js?v=303';
-import { shape, bare, soft, mow, Oreums } from './oreum.js?v=303';
-import { PLACES, BEACHES, lift, inGapa, inBiya, inUdo, inBay } from './places.js?v=303';
+import { Course, clamp, lerp, sm, rng, whole, kind } from './map.js?v=312';
+import { World, SUN, HAZE } from './world.js?v=312';
+import { Forest } from './forest.js?v=312';
+import * as X from './tex.js?v=312';
+import { Bricks, mats, photo } from './build.js?v=312';
+import { mark, claim, settle } from './smash.js?v=312';
+import { lots, level, station, inLot, onLot } from './fuel.js?v=312';
+import { Brothers } from './brothers.js?v=312';
+import { shape, bare, soft, mow, Oreums } from './oreum.js?v=312';
+import { PLACES, BEACHES, lift, inGapa, inBiya, inUdo, inBay } from './places.js?v=312';
 
 const CH = 168, NC = 32, HC = 12, SL = 8, AT = CH * SL, PX = 1024, hk = (i, j) => (i + 2000) * 4096 + j + 2000, ck = (i, j) => (i + 500) * 1000 + j + 500, mod = (a, n) => ((a % n) + n) % n;
 const FIELD = 1, WOOD = 2, GRASS = 3, TOWN = 4, ORANGE = 5, SCRUB = 6, BEACH = 7;
@@ -168,7 +168,7 @@ export class Island extends Forest {
   }
   // 천지연폭포: 주상절리  절벽과 떨어지는 물
   falls(d) {
-    const at = (u, v) => [d.ax + d.dx * u + d.lx * v, d.az + d.dz * u + d.lz * v], [x, z] = at(0, 9), y = this.C.land(x, z), ry = Math.atan2(-d.lx, -d.lz), g = new T.Group(), R = rng(8), L = []; g.position.set(x, y - .5, z); g.rotation.y = ry;
+    const at = (u, v) => [d.ax + d.dx * u + d.lx * v, d.az + d.dz * u + d.lz * v], [x, z] = at(0, 9), y = this.C.land(x, z), ry = Math.atan2(-d.lx, -d.lz), g = new T.Group(), R = rng(8), L = []; g.position.set(x, y - .5, z); g.rotation.y = ry; this.fallAt = [[0, 2, 1.6, [.35, .95, .85]], [-8, 5, 1.2, [1, .62, .30]], [8, 5, 1.2, [.42, .72, .80]]].map(([u, h, v, c]) => { const [a, b] = at(-u, 9 - v); return [a, y + h, b, c]; });
     for (let i = 0; i < 70; i++) { const u = -15 + R() * 30, h = 9 + 5 * Math.cos(u * .12) + R() * 3 - (Math.abs(u) < 2 ? 2 : 0), c = new T.CylinderGeometry(1.1 + R() * .5, 1.25 + R() * .5, h, 6).translate(u, h / 2, -1.5 - R() * 3 + Math.abs(u) * .12); L.push(c); } if (this.isReal) { L.length = 0; for (let i = 0; i < 230; i++) { const u = -19 + R() * 38, v = R(), h = (10.5 + 4.5 * Math.cos(u * .10) + Math.sin(u * .9) * 1.2 + Math.sin(u * .37 + 2) * 1.4 - (1 - v) * (R() < .4 ? 3.5 + R() * 4 : .5) + v * 1.6 - (Math.abs(u) < 1.9 ? 2.4 : 0)) * (1 - .55 * Math.pow(Math.abs(u) / 19, 3)), q = .5 + R() * .55; L.push(new T.CylinderGeometry(q, q * 1.12, h, 6).rotateY(R() * 6).translate(u, h / 2 - .4, -1.1 - v * 4.2 + Math.abs(u) * .13)); } } const cl = new T.Mesh(mergeGeometries(L), this.isReal ? this.cliffMat('.15,.147,.14') : this.rock({ k: .35, moss: .9, color: 0x9a948a })); cl.castShadow = cl.receiveShadow = true; g.add(cl);
     const wm = o => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: this.uT }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform float t;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){${o}\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }), fall = new T.Mesh(new T.PlaneGeometry(3.4, 12.4, 1, 12).translate(0, 6.4, -.1), wm(this.isReal ? 'float w=.30+.17*(1.-u.y),x=abs(u.x-.5+.03*sin(u.y*9.)),d=1.-u.y,s=n(vec2(u.x*11.,u.y*.9+t*1.5)),a=n(vec2(u.x*26.,u.y*2.2+t*2.7))*.55+n(vec2(u.x*70.,u.y*5.+t*4.2))*.45;float e=smoothstep(w,w-.17,x+(s-.5)*.20);float k=smoothstep(.22,.72,a+.18*d);gl_FragColor=vec4(mix(vec3(.30,.40,.42),vec3(.93,.97,1.),k),e*(.30+.70*k)*smoothstep(1.,.965,u.y));' : 'float a=n(vec2(u.x*16.,u.y*3.+t*2.6))*.6+n(vec2(u.x*34.,u.y*7.+t*4.))*.5;float e=smoothstep(0.,.16,u.x)*smoothstep(1.,.84,u.x);gl_FragColor=vec4(mix(vec3(.55,.75,.82),vec3(1.),a),e*(.55+.45*a));')), pool = new T.Mesh(new T.CircleGeometry(6, 32).rotateX(-Math.PI / 2).scale(1.4, 1, .62).translate(0, .75, 2.4), wm('float a=n(u*18.+t*.7);float d=length(u-.5)*2.;gl_FragColor=vec4(mix(vec3(.08,.36,.36),vec3(.75,.93,.93),smoothstep(.62,.9,a)*.7+smoothstep(.5,0.,length(u-vec2(.5,.72)))*.5),smoothstep(1.,.88,d)*.94);')); g.add(fall, pool); if (this.isReal) { fall.scale.x = 1.35; const mist = new T.Mesh(new T.PlaneGeometry(9, 4.5).translate(0, 2.2, 1.6), wm('vec2 p=u-vec2(.5,.18);float d=1.-length(p*vec2(1.9,1.5));float a=n(u*5.+vec2(0.,-t*.35))*.6+n(u*11.+vec2(t*.2,-t*.6))*.4;gl_FragColor=vec4(vec3(.88,.93,.95),smoothstep(0.,.8,d)*a*.62);')); g.add(mist); const W = [], F = []; const top = u => (11.6 + 4.5 * Math.cos(u * .10)) * (1 - .55 * Math.pow(Math.min(1, Math.abs(u) / 19), 3)), B = []; for (let i = 0; i < 17; i++) { const u = -20 + i * 2.5 + R(), [a, b] = at(-u, 13 + R() * 3); if (Math.abs(u) > 2) W.push([a, y + top(u) - 2.6, b, .5 + R() * .28, R() * 6.28, 1, 0, 0]); } for (let i = 0; i < 74; i++) { const u = -19 + R() * 38, v = R(), [a, b] = at(-u, 9.6 + v * 3.4 - Math.abs(u) * .1); if (Math.abs(u) > 2.6) B.push([a, y + top(u) * (v < .45 ? .35 + R() * .55 : .93) - .9, b, 1.0 + R() * 1.1, R() * 6.28, .8, 0, 0]); } this.scatter(this.K.bush.p, B, { far: 300, cell: CH }); for (let i = 0; i < 46; i++) { const u = -17 + R() * 34, [a, b] = at(-u, 6.6 + R() * 2.6); if (Math.abs(u) > 4.6) F.push([a, this.C.land(a, b) - .1, b, .8 + R() * .8, R() * 6.28, 1, 0, 0]); } this.scatter(this.K.wide.p, W, { far: 420, cell: CH }); this.scatter(this.K.fern.p, F, { far: 90, cell: CH }); } this.G.add(g); this.solids.push([...at(-16, 5), ...at(16, 5)]);
   }
@@ -262,7 +262,7 @@ export class Island extends Forest {
         if (R() < (lo ? .25 : .7)) { const [x, z] = pt(1.05 + R() * R() * 4.6), f = nz(s, k * 3 + r.id, .047); if (ok(x, z, .8)) put(wd || R() < .5 ? 'herb0' : f > .5 ? 'herb1' : 'herb2', x, z, .5 + R() * .5, R() * 6.28, .8 + R() * .5, -.03); } if (++t % 90 == 0) yield; }
       if (ln) continue; const own = /^(녹산로|금백조로|1100로|516로|태위로|산록서로|이어도로|민속해안로)$/.test(r.name); const palm = Math.sin(r.id * 3.7) > .35;
       for (let s = Math.ceil(a / 19) * 19; s < b; s += 19) for (const k of [-1, 1]) { const q = C.at(r, s + 3), e = r.w / 2 + 2.5, x = q.x - q.dz * k * e, z = q.z + q.dx * k * e, cv = C.cov(x, z), y = C.bil(C.raw, x, z); if (own && cv != TOWN || cv == WOOD || y < 1.8 || !this.free(x, z, 1.9)) continue; if (R() < (cv == TOWN ? .85 : .4)) { put(palm && y < 60 ? 'palm' : R() < .6 ? 'holly' : 'broad', x, z, .75 + R() * .4, R() * 6.28, 1, -.1); this.points.push([x, z, .3]); } }
-      if (wide) for (let i = Math.ceil(a / 42); i * 42 < b; i++) { const s = i * 42, k = i % 2 ? 1 : -1, q = C.at(r, s), o = r.w / 2 + 1.1, x = q.x - q.dz * k * o, z = q.z + q.dx * k * o; if (C.cov(x, z) == TOWN && this.free(x, z, .8)) { put('lamp', x, z, 1, Math.atan2(q.dz * k, -q.dx * k)); this.points.push(kind([x, z, .2], 'p')); } }
+      if (wide) for (let i = Math.ceil(a / 42); i * 42 < b; i++) { const s = i * 42, k = i % 2 ? 1 : -1, q = C.at(r, s), o = r.w / 2 + 1.1, x = q.x - q.dz * k * o, z = q.z + q.dx * k * o; if (C.cov(x, z) == TOWN && this.free(x, z, .8)) { const ry = Math.atan2(q.dz * k, -q.dx * k); put('lamp', x, z, 1, ry); (this.cur.la ||= []).push([x - 1.9 * Math.sin(ry), C.land(x, z) + 7.25, z - 1.9 * Math.cos(ry)]); this.points.push(kind([x, z, .2], 'p')); } }
       // 전봇대는 다음 기둥까지 전선을 잇는다
       const pole = s => { if (s > r.len - 6) return null; const q = C.at(r, s), o = r.w / 2 + 2.1, x = q.x + q.dz * o, z = q.z - q.dx * o; if (C.cov(x, z) == WOOD || C.bil(C.raw, x, z) < 1.8 || !this.free(x, z, 1.3)) return null; const y = C.land(x, z), ry = Math.atan2(q.dx, q.dz); return { x, y, z, ry, e: [[-.85, 8.55], [0, 8.75], [.85, 8.55], [.12, 6.7], [.12, 6.35]].map(([u, h]) => [x + Math.cos(ry) * u, y + h, z - Math.sin(ry) * u]) }; }; if (!wide || Math.sin(r.id * 1.9) > 0) for (let s = Math.ceil(a / 37) * 37, pv = null; s < b; s += 37) { if (s < 6) continue; const p = pole(s), n = p && pole(s + 37), w0 = W.length; if (!p) { pv = null; continue; } put('pole', p.x, p.z, 1, p.ry); const pt = [p.x, p.z, .24]; pt.w = pv ? [pv] : []; pv = null; this.points.push(pt); if (n) p.e.forEach((f, i) => { const g = n.e[i]; for (let j = 0; j < 8; j++) for (const u of [j / 8, (j + 1) / 8]) W.push(lerp(f[0], g[0], u), lerp(f[1], g[1], u) - Math.sin(u * Math.PI) * (i > 2 ? .85 : .55), lerp(f[2], g[2], u)); }); if (n) pt.w.push(pv = [WH, w0, W.length - w0]); } yield; }
     if (W.length) { const g = WH.g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(W, 3)); this.G.add(new T.LineSegments(g, this.M.wire)); }

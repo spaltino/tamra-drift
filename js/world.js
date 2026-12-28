@@ -1,18 +1,18 @@
 // 제주 풍경: 하늘, 바다, 땅, 도로, 나무, 돌담, 건물, 공항, 목마등대
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=303';
-import * as X from './tex.js?v=303';
-import { Bricks, mats, photo, stones } from './build.js?v=303';
-import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=303';
-import { NATURE } from './nature.js?v=303';
-import { AIRPORT, AP, GS } from './airport.js?v=303';
-import { EXIT } from './exit.js?v=303';
-import { BURGER } from './burger.js?v=303';
-import { mark, claim, settle } from './smash.js?v=303';
-import { picker, boards, byBoard, stone } from './names.js?v=303';
-import { concrete } from './grime.js?v=303';
-import { station, inLot, onLot, toA } from './fuel.js?v=303';
+import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=312';
+import * as X from './tex.js?v=312';
+import { Bricks, mats, photo, stones } from './build.js?v=312';
+import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=312';
+import { NATURE } from './nature.js?v=312';
+import { AIRPORT, AP, GS } from './airport.js?v=312';
+import { EXIT } from './exit.js?v=312';
+import { BURGER } from './burger.js?v=312';
+import { mark, claim, settle } from './smash.js?v=312';
+import { picker, boards, byBoard, stone } from './names.js?v=312';
+import { concrete } from './grime.js?v=312';
+import { station, inLot, onLot, toA } from './fuel.js?v=312';
 export { SUN, HAZE, ZEN, SKY, DAY, sky };
 
 const wholeGen = function* (g) { if (g?.next) yield* g; }, lotPoly = p => [[-18, -9], [18, -9], [18, 12.2], [-18, 12.2]].flatMap(([u, v]) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v]);
@@ -93,7 +93,8 @@ float F=.02+.98*pow(1.-max(dot(n,V),0.),5.);vec3 r=reflect(-V,n);r.y=abs(r.y)+.0
 c+=vec3(1.,.95,.84)*(pow(max(dot(n,hv),0.),900.)*7.+pow(max(dot(n,hv),0.),120.)*.22);
 float a1=vn(p*1.5+t*.16),a2=vn(p*3.7-t*.22),lc=smoothstep(.30,.02,abs(a1-.5)+abs(a2-.5)*.6),bk=pow(.5+.5*sin(ph-.95),2.2)*sw,ed=smoothstep(.55,.0,dp+.22*sin(t*.62+vn(p*.05)*6.)-.12);
 float f2=clamp(cr*(.25+.5*a2+.8*lc)*1.15+bk*lc*.42+ed*(.30+.8*lc),0.,1.);f2*=mix(1.,.5,smoothstep(200.,900.,D));c=mix(c,vec3(.97,1.,1.)*(.82+.22*a2),f2);
-al=max(mix(.30,1.,smoothstep(.0,1.3,dp)),clamp(F+f2,0.,1.));}c=mix(c,haze,1.-exp(-D/5200.));gl_FragColor=vec4(c,al);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+al=max(mix(.30,1.,smoothstep(.0,1.3,dp)),clamp(F+f2,0.,1.));}c=mix(c,haze,1.-exp(-D/5200.));gl_FragColor=vec4(c,al);\nif(haze.b<.06)gl_FragColor.rgb*=vec3(.16,.17,.24);
+#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
     const g = new T.RingGeometry(1, 15000, 64, 1).rotateX(-Math.PI / 2); const o = this.add(g, m, { recv: false }); o.position.y = .02; o.renderOrder = 2; o.frustumCulled = false;
   }
   // ---------- 도로 ----------
