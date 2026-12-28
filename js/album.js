@@ -1,10 +1,10 @@
 // 기념사진: 이름난 곳과 오름 꼭대기에서 찍고 사진첩에 모은다
 import * as T from 'three';
-import { clamp, lerp } from './map.js?v=286';
-import { vc, ring } from './props.js?v=286';
-import { inLot, toA } from './fuel.js?v=286';
-import * as X from './tex.js?v=286';
-import { OREUMS } from './oreum.js?v=286';
+import { clamp, lerp } from './map.js?v=294';
+import { vc, ring } from './props.js?v=294';
+import { inLot, toA } from './fuel.js?v=294';
+import * as X from './tex.js?v=294';
+import { OREUMS } from './oreum.js?v=294';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // [파일 이름, 이름, 위도, 경도, 같은 곳에 닿는 코스]. 자리는 OpenStreetMap에서 확인했다
@@ -16,7 +16,7 @@ export const SPOTS = [['halla', '한라산 백록담', 33.3626, 126.5336], ['yon
   .map(([id, n, la, lo, c]) => ({ id, n, la, lo, c }));
 for (const o of OREUMS) { const s = SPOTS.find(s => s.id == o.id); s ? s.hill = 1 : SPOTS.push({ id: o.id, n: o.n, la: o.la, lo: o.lo, top: 1 }); } // 오름 꼭대기에서만 찍는 사진
 SPOTS.forEach((s, i) => s.i = i);
-const N = SPOTS.length, src = id => id == 'halla' ? 'assets/selfie.webp?v=2' : `assets/album/${id}.webp?v=2`, ASK = ['언니, 여기서 사진 찍자!', '와, 예쁘다! 찰칵 찍자!', '언니, 같이 찍자! 하나, 둘…', '여기도 사진첩에 넣자!'], eul = s => (s.charCodeAt(s.length - 1) - 44032) % 28 ? '을' : '를';
+const N = SPOTS.length, src = id => id == 'halla' ? 'assets/selfie.webp?v=2' : `assets/album/${id}.webp?v=3`, ASK = ['언니, 여기서 사진 찍자!', '와, 예쁘다! 찰칵 찍자!', '언니, 같이 찍자! 하나, 둘…', '여기도 사진첩에 넣자!'], eul = s => (s.charCodeAt(s.length - 1) - 44032) % 28 ? '을' : '를';
 
 let KIT; function kit() { // 카메라 그림이 달린 나무 표지
   if (KIT) return KIT; const bx = (w, h, d, x, y, z, c) => vc(new T.BoxGeometry(w, h, d).translate(x, y, z), c), t = X.tx(X.cv(256, 256, g => { g.fillStyle = '#e2557b'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(46, 86, 164, 104, 20); g.fill(); g.beginPath(); g.roundRect(98, 64, 60, 34, 9); g.fill(); g.fillStyle = '#e2557b'; g.beginPath(); g.arc(128, 137, 37, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 137, 24, 0, 7); g.fill(); g.fillStyle = '#e2557b'; g.beginPath(); g.arc(186, 108, 8, 0, 7); g.fill(); }));

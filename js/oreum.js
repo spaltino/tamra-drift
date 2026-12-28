@@ -1,9 +1,9 @@
 // 이름난 오름 열 곳: 분화구를 또렷하게 빚고, 꼭대기에 플라밍호퍼가 내릴 나무 전망대를 세운다
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { lerp, sm, rng } from './map.js?v=286';
-import { vc } from './props.js?v=286';
-import * as X from './tex.js?v=286';
+import { lerp, sm, rng } from './map.js?v=294';
+import { vc } from './props.js?v=294';
+import * as X from './tex.js?v=294';
 
 const HW = 6.5, HL = 8.5, UP = 1.5;
 // la, lo: OpenStreetMap의 봉우리. d: 거기서 전망대까지(동, 남 m), c: 분화구 [동, 남, 반지름, 반지름, 바닥 높이], w: 못의 물 높이, g: 풀로 덮인 오름, look: 분화구 대신 바라볼 곳

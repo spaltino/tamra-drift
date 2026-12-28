@@ -1,9 +1,9 @@
 // 제주 땅의 고화질 재질: 땅, 젖은 도로, 갓길, 현무암 돌담, 나무, 풀, 억새, 전봇대
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, whole, kind } from './map.js?v=286';
-import { NOISE } from './sky.js?v=286';
-import * as X from './tex.js?v=286';
+import { clamp, lerp, sm, rng, whole, kind } from './map.js?v=294';
+import { NOISE } from './sky.js?v=294';
+import * as X from './tex.js?v=294';
 
 const BUMP = 'vec3 bmp(vec3 p,vec3 n,float h,float k){vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-k*g);}';
 const BACK = k => `{float bk=pow(max(dot(normalize(vViewPosition),-directLight.direction),0.),3.);outgoingLight+=diffuseColor.rgb*vec3(1.15,1.12,.5)*directLight.color*(bk*${k}+.05);}\n#include <opaque_fragment>`;
@@ -36,7 +36,7 @@ vec3 c=tx.rgb*(.72+.5*n2);float lc=ty>.5&&ty<1.5?(ax>3.4?5.05:1.75):vR.z*.5;floa
 vec2 pc=vec2(floor((vR.y+(vR.x>0.?4.:0.))/11.),step(0.,vR.x)+floor(ax/3.4)*2.);float ph=h21(pc+3.7);if(ph>${this.isReal ? '.975' : '.88'}&&ty<1.5){vec2 pf=vec2(fract((vR.y+(vR.x>0.?4.:0.))/11.)*11.,mod(ax,3.4));float in1=step(1.2,pf.x)*step(pf.x,4.+ph*5.)*step(.35,pf.y)*step(pf.y,3.05);c*=mix(1.,.66,in1);float bd=in1*(1.-step(1.28,pf.x)*step(pf.x,3.92+ph*5.)*step(.42,pf.y)*step(pf.y,2.98));c*=1.-bd*.5;}
 float sl=abs(vR.x-(vn(vec2(vR.y*.35,4.))-.5)*1.1-(ty>.5&&ty<1.5?3.6:1.3));c*=1.-${this.isReal ? '.34' : '.62'}*smoothstep(.055,.02,sl)*step(.42,vn(vec2(vR.y*.05,8.)));
 float ed=smoothstep(.95,-.05,e+(n1-.5)*1.1+(n3-.5)*.4)*jn;vec4 gr=texture2D(so,q*.37);ed*=smoothstep(.1,.5,gr.a+ed*.7);c=mix(c,gr.rgb*vec3(.66,.60,.47),ed);rD=ed;
-rP=smoothstep(.60,.70,vn(q*.21+31.)*.62+n1*.20+n2*.2+wt*.05)*smoothstep(.0,.5,e)*(1.-ed)*(ty>1.5?.5:1.)*(1.-smoothstep(90.,220.,dz)*.5);float dm=smoothstep(.40,.66,vn(q*.21+31.)*.62+n1*.20+n2*.2);c*=1.-.30*dm-.34*rP;if(uSn>.01){float sa=smoothstep(.30,.62,ed*1.1+smoothstep(1.5,.1,e+(n1-.5)*1.3)*.75*jn)+smoothstep(.56,.80,n1*.45+n3*.30+(1.-wt)*.22+n2*.1)*.34*jn;sa=clamp(sa,0.,1.)*uSn;c=mix(c,vec3(.74,.80,.89)*(.72+.4*gr.a),sa);rD=max(rD,sa);rP*=1.-.7*uSn;}diffuseColor.rgb*=c;`)
+rP=smoothstep(.60,.70,vn(q*.21+31.)*.62+n1*.20+n2*.2+wt*.05)*smoothstep(.0,.5,e)*(1.-ed)*(ty>1.5?.5:1.)*(1.-smoothstep(90.,220.,dz)*.5);float dm=smoothstep(.40,.66,vn(q*.21+31.)*.62+n1*.20+n2*.2);c*=1.-.30*dm-.34*rP;if(uSn>.01){float sa=smoothstep(.30,.62,ed*1.1+smoothstep(1.5,.1,e+(n1-.5)*1.3)*.75*jn)+smoothstep(.56,.80,n1*.45+n3*.30+(1.-wt)*.22+n2*.1)*.34*jn;sa=max(sa,(.50+.34*smoothstep(.25,.7,n1*.5+n3*.3+n2*.2))*(1.-.50*wt)*smoothstep(-.1,.3,e));sa=clamp(sa,0.,1.)*uSn;c=mix(c,vec3(.74,.80,.89)*(.72+.4*gr.a),sa);rD=max(rD,sa);rP*=1.-.7*uSn;}diffuseColor.rgb*=c;`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.74-.20*dm-.10*rT,1.,rD),.045,rP);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vNormal),clamp(rP*1.05+smoothstep(25.,110.,dz)*.75,0.,1.)));'); };
     if (this.isReal) m.customProgramCacheKey = () => '실사도로'; return m;
