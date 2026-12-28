@@ -1,10 +1,10 @@
 // 경찰: 안전 점수가 0점이 되면 경찰차가 쫓아온다. 잡히면 수달경찰 본부에서 다시 출발한다
 import * as T from 'three';
-import { clamp, lerp } from './map.js?v=301';
-import { vc } from './props.js?v=301';
-import * as X from './tex.js?v=301';
-import { person, pose } from './events.js?v=301';
-import { CARS, buildCar } from './cars.js?v=301';
+import { clamp, lerp } from './map.js?v=303';
+import { vc } from './props.js?v=303';
+import * as X from './tex.js?v=303';
+import { person, pose } from './events.js?v=303';
+import { CARS, buildCar } from './cars.js?v=303';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 const bx = (w, h, d, x, y, z, c) => vc(new T.BoxGeometry(w, h, d).translate(x, y, z), c), cy = (a, b, h, x, y, z, c, n = 16) => vc(new T.CylinderGeometry(a, b, h, n).translate(x, y, z), c), ang = a => Math.atan2(Math.sin(a), Math.cos(a));

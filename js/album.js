@@ -1,10 +1,10 @@
 // 기념사진: 이름난 곳과 오름 꼭대기에서 찍고 사진첩에 모은다
 import * as T from 'three';
-import { clamp, lerp } from './map.js?v=301';
-import { vc, ring } from './props.js?v=301';
-import { inLot, toA } from './fuel.js?v=301';
-import * as X from './tex.js?v=301';
-import { OREUMS } from './oreum.js?v=301';
+import { clamp, lerp } from './map.js?v=303';
+import { vc, ring } from './props.js?v=303';
+import { inLot, toA } from './fuel.js?v=303';
+import * as X from './tex.js?v=303';
+import { OREUMS } from './oreum.js?v=303';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // [파일 이름, 이름, 위도, 경도, 같은 곳에 닿는 코스]. 자리는 OpenStreetMap에서 확인했다
