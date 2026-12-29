@@ -4,7 +4,7 @@ import { FullScreenQuad } from '../vendor/postprocessing/Pass.js';
 const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', HF = T.HalfFloatType;
 const quad = (fs, un, o = {}) => new FullScreenQuad(new T.ShaderMaterial({ uniforms: un, vertexShader: VS, fragmentShader: fs, depthTest: false, depthWrite: false, toneMapped: false, ...o }));
 const DEP = 'uniform sampler2D dep;uniform vec2 nf;float Z(vec2 p){float z=texture2D(dep,p).r;return nf.x*nf.y/(nf.y-z*(nf.y-nf.x));}', HASH = 'float h1(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}';
-import { NIGHT } from './sky.js?v=312';
+import { NIGHT } from './sky.js?v=313';
 export class Post {
   constructor(R, S, cam, o) {
     Object.assign(this, { R, S, cam, lo: o.lo, rays: true });

@@ -1,7 +1,7 @@
 // 오일장: 차 꾸미기 가게의 자리와 모형, 스티커와 지붕 장식 그림
 import * as T from 'three';
-import { vc } from './props.js?v=312';
-import * as X from './tex.js?v=312';
+import { vc } from './props.js?v=313';
+import * as X from './tex.js?v=313';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 실제 오일시장 자리 (OpenStreetMap). 이름은 게임식으로
