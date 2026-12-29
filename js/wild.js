@@ -1,8 +1,9 @@
 // 해발 200m 위쪽 길에 나오는 노루, 멧돼지, 들개
 import * as T from 'three';
-import { clamp, lerp } from './map.js?v=333';
-import { beast, gait, vc } from './props.js?v=333';
-import { inLot } from './fuel.js?v=333';
+import { LIFE, life } from './life.js?v=335';
+import { clamp, lerp } from './map.js?v=335';
+import { beast, gait, vc } from './props.js?v=335';
+import { inLot } from './fuel.js?v=335';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 const HIGH = 200, COST = 5; // 해발 m, 치었을 때 깎이는 점수
@@ -42,7 +43,7 @@ export class Wild {
   constructor(o) { this.o = o; this.pool = { deer: [], boar: [], dog: [] }; this.L = []; this.reset(); }
   get high() { const { me, C } = this.o; return me && C.isl && !me.alt && !me.wet && C.road(me.x, me.z) > HIGH * C.kv; }
   reset() { for (const a of this.L) a.g.visible = false; this.L = []; this.wait = 60 + Math.random() * 60; this.told = 0; this.seen = {}; this.hits = 0; this.C = null; this.last = ''; }
-  take(k) { let g = this.pool[k].find(g => !g.visible); if (!g) { g = MAKE[k](this.pool[k].length); this.pool[k].push(g); this.o.S.add(g); } g.visible = true; g.rotation.set(0, 0, 0); return g; }
+  take(k) { let g = this.pool[k].find(g => !g.visible); if (!g) { g = LIFE[k] ? life(k, { horn: this.pool[k].length % 2 == 0, s: k == 'deer' ? 1.5 : 1.45 }) : MAKE[k](this.pool[k].length); this.pool[k].push(g); this.o.S.add(g); } g.visible = true; g.rotation.set(0, 0, 0); return g; }
   // 앞쪽 길에서 나올 자리를 찾는다
   ahead(d) {
     const { G, me, C } = this.o, fx = Math.sin(me.yaw), fz = Math.cos(me.yaw); let q = null; const p = !G.free && G.gd?.path; if (p) { let s = 0; for (let i = 1; i < p.length; i++) { const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (s + l >= d) { const t = (d - s) / l; q = [lerp(p[i - 1][0], p[i][0], t), lerp(p[i - 1][1], p[i][1], t)]; break; } s += l; } }

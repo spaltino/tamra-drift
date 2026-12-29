@@ -1,9 +1,10 @@
 // 미니 미션에 쓰는 것들: 노루, 조랑말, 돌고래, 가게, 바람개비, 뿔소라, 동백꽃 …
 import * as T from 'three';
+import { LIFE, life } from './life.js?v=335';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { rng } from './map.js?v=333';
-import { icon } from './burger.js?v=333';
-import * as X from './tex.js?v=333';
+import { rng } from './map.js?v=335';
+import { icon } from './burger.js?v=335';
+import * as X from './tex.js?v=335';
 
 const col = h => new T.Color(h), A = new T.Color(), mixc = (a, b, t) => A.copy(a).lerp(b, Math.min(1, Math.max(0, t)));
 // 한 가지 색(또는 자리마다 다른 색)을 입힌 모양. 합칠 수 있게 형식을 맞춘다
@@ -26,6 +27,7 @@ const BEAST = {
   pony: { c: ['#7a4426', '#8d5732', '#1d1512'], body: [[1.02, -.80, .03, .04], [1.02, -.74, .17, .18], [1.0, -.56, .26, .28], [.94, -.2, .275, .31], [.93, .16, .265, .31], [.98, .42, .22, .29], [1.06, .56, .12, .18], [1.10, .61, .03, .05]], neck: [1.0, .42], head: [[-.06, -.10, .16, .25], [.14, .06, .125, .215], [.32, .20, .095, .165], [.45, .31, .088, .125], [.49, .40, .10, .125], [.42, .54, .085, .098], [.32, .68, .062, .068], [.27, .75, .058, .058], [.25, .79, .02, .02]], leg: [[0, 0, .085, .13], [-.22, .01, .07, .09], [-.42, 0, .048, .056], [-.50, 0, .046, .05], [-.70, 0, .031, .036], [-.82, .01, .04, .045], [-.86, .03, .05, .06], [-.93, .04, .058, .072]], hind: [[.02, 0, .12, .18], [-.2, .03, .095, .14], [-.38, -.04, .056, .072], [-.50, -.10, .045, .06], [-.70, -.06, .033, .04], [-.82, -.04, .04, .046], [-.86, -.02, .05, .06], [-.93, -.01, .058, .072]], fz: .36, hz: -.55, wx: .155, ly: .93 }
 };
 export function beast(kind, o = {}) {
+  if (LIFE[kind]) return life(kind, o);
   const B = BEAST[kind], m = mats().fur, c = B.c.map(col), g = new T.Group(), deer = kind == 'deer', fl = col(o.color || B.c[0]), be = col(o.color ? o.color : B.c[1]).multiplyScalar(o.color ? 1.15 : 1), dk = c[2], N = (u, v) => .94 + .06 * Math.sin(u * 43 + v * 9);
   const hide = (u, v) => mixc(fl, be, (-v - .1) * 1.1).multiplyScalar(N(u, v)); const bl = [loft(B.body, hide)]; if (deer) bl.push(vc(ball(.105, 0, .80, -.575, 1, 1.2, .55), '#f1ebdd')); else { const tl = loft([[1.10, -.74, .05, .05], [1.04, -.86, .06, .06], [.78, -.95, .075, .07], [.46, -.95, .06, .06], [.26, -.92, .01, .01]], () => dk, 10); bl.push(tl); } g.add(mesh(bl, m));
   const head = new T.Group(); head.position.set(0, B.neck[0], B.neck[1]); g.add(head); const hl = [loft(B.head, (u, v) => { const k = hide(u, v); return deer ? k.lerp(dk, u > .93 ? .9 : 0) : k.lerp(dk, u > .86 ? .75 : 0); })], e = B.head[4], s = deer ? 1 : 1.35;
@@ -36,7 +38,7 @@ export function beast(kind, o = {}) {
 }
 const sm2 = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // 걸음: p는 지금까지 걸은 거리, k는 다리를 젓는 크기
-export function gait(g, p, k) { const a = p * 3.4 / g.scale.x; g.userData.legs.forEach((l, i) => { l.rotation.x = Math.sin(a + [0, Math.PI, Math.PI, 0][i]) * k; }); g.userData.bob = Math.abs(Math.sin(a)) * k * .07; }
+export function gait(g, p, k) { const a = p * 3.4 / g.scale.x; g.userData.legs.forEach((l, i) => { const q = a + [0, Math.PI, Math.PI, 0][i], s = g.userData.shins?.[i]; l.rotation.x = Math.sin(q) * k * (s ? .72 : 1); if (s) s.rotation.x = Math.max(0, -Math.cos(q)) * k * (i < 2 ? 1.25 : .8); }); g.userData.bob = Math.abs(Math.sin(a)) * k * .07; }
 
 // ---------- 남방큰돌고래 ----------
 export function dolphin() {

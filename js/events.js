@@ -1,12 +1,13 @@
 // 길에서 벌어지는 일: 뒤를 받힌 운전자의 항의, 히치하이킹, 섬 도착, 백록담 셀카
 import * as T from 'three';
-import { clamp, lerp, sm } from './map.js?v=333';
-import { vc, ring } from './props.js?v=333';
+import { LIFE, life } from './life.js?v=335';
+import { clamp, lerp, sm } from './map.js?v=335';
+import { vc, ring } from './props.js?v=335';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { inGapa, inUdo, inBiya } from './places.js?v=333';
-import { DECK, CR } from './halla.js?v=333';
-import { SPOTS } from './album.js?v=333';
-import { OREUMS, hill } from './oreum.js?v=333';
+import { inGapa, inUdo, inBiya } from './places.js?v=335';
+import { DECK, CR } from './halla.js?v=335';
+import { SPOTS } from './album.js?v=335';
+import { OREUMS, hill } from './oreum.js?v=335';
 
 const KMH = 3.6, FAR = 3000, pickOne = L => L[Math.random() * L.length | 0], ro = s => { const k = (s.charCodeAt(s.length - 1) - 44032) % 28; return k && k != 8 ? '으로' : '로'; };
 const OUCH = ['아이쿠, 이게 뭐야?', '어이쿠! 뒤에서 쿵 했잖아요!', '아야야, 내 차!', '앗, 어제 산 차인데!', '아이고, 앞을 잘 보셔야죠!'], OUCHB = ['아이쿠, 이게 뭐야?', '어이쿠! 손님들이 다 놀랐잖아요!'];
@@ -22,6 +23,7 @@ export const tip = (w, hits, dozer) => Math.round(w * (dozer ? 1 : hits ? Math.m
 // ---------- 손을 흔드는 사람 ----------
 const FOLK = [{ top: '#e8b23a', leg: '#33475f', hair: '#2a211c', bag: '#b8442f' }, { top: '#4f8fc0', leg: '#c9b48e', hair: '#3a2a20', hat: '#e6d3a1' }, { top: '#d9707f', leg: '#3f4650', hair: '#1f1a18', long: 1, bag: '#5a7f5b' }, { top: '#6f9a63', leg: '#5a4a3c', hair: '#d9d6d0', hat: '#cdb277' }, { top: '#efeae0', leg: '#4c6a92', hair: '#54361f', long: 1, hat: '#efe2bd' }]; let SM;
 export function person(o) {
+  const who = o.cap ? '' : o.long ? 'woman' : 'man'; if (LIFE[who]) return life(who, o); // 못 불러왔으면 아래의 예전 모양
   const m = SM ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), skin = '#e3b08d', cap = (r, h, x, y, z) => new T.CapsuleGeometry(r, h, 6, 14).translate(x, y, z), sph = (r, x, y, z, a = 1, b = 1, c = 1) => new T.SphereGeometry(r, 18, 14).scale(a, b, c).translate(x, y, z), mesh = L => { const e = new T.Mesh(mergeGeometries(L), m); e.castShadow = true; return e; }, g = new T.Group();
   const L = [vc(cap(.2, .34, 0, 1.14, 0).scale(1, 1, .72), o.top), vc(sph(.19, 0, .86, 0, 1, .7, .75), o.leg), vc(cap(.055, .06, 0, 1.45, 0), skin), vc(sph(.125, 0, 1.6, 0, .94, 1.12, 1), skin), vc(sph(.135, 0, 1.635, -.022, .98, 1.02, 1), o.hair), vc(sph(.018, 0, 1.585, .128), skin)];
   for (const s of [-1, 1]) L.push(vc(sph(.0155, s * .045, 1.612, .112), '#1b1512')); L.push(vc(new T.TorusGeometry(.036, .008, 6, 12, Math.PI).rotateZ(Math.PI).translate(0, 1.56, .116), '#a4483f'));
@@ -30,13 +32,14 @@ export function person(o) {
   g.userData = { leg: [leg(-1), leg(1)], arm: [arm(-1), arm(1)], up: 1, w: 0 }; return g;
 }
 export function pose(g, t, walk) { // up: 손을 든 정도
-  const u = g.userData, a = walk * 5; u.w = walk; u.leg[0].rotation.x = Math.sin(a) * (walk ? .55 : 0); u.leg[1].rotation.x = -Math.sin(a) * (walk ? .55 : 0); u.arm[1].rotation.x = walk ? -Math.sin(a) * .45 : 0; u.arm[1].rotation.z = .1; u.arm[0].rotation.x = 0; u.arm[0].rotation.z = -lerp(.1, 2.72 + Math.sin(t * 7) * .26, u.up);
+  const u = g.userData, a = walk * 5; u.w = walk; const st = walk ? u.shin ? .4 : .55 : 0; u.leg[0].rotation.x = Math.sin(a) * st; u.leg[1].rotation.x = -Math.sin(a) * st; u.arm[1].rotation.x = walk ? -Math.sin(a) * .45 : 0; u.arm[1].rotation.z = .1; u.arm[0].rotation.x = 0; u.arm[0].rotation.z = -lerp(.1, 2.72 + Math.sin(t * 7) * .26, u.up);
+  if (u.shin) { u.shin[0].rotation.x = walk ? Math.max(0, -Math.cos(a)) * .8 : 0; u.shin[1].rotation.x = walk ? Math.max(0, Math.cos(a)) * .8 : 0; u.fore[1].rotation.x = walk ? -.3 : -.12; u.head.rotation.y = Math.sin(t * .7) * .12; }
 }
 
 export class Events {
   constructor(o) { this.o = o; this.v = new T.Vector3(); this.car = new Map(); this.p = null; this.ride = null; this.out = null; this.u = { value: 0 }; this.$ = i => document.getElementById(i); const h = this.$('bubs'); this.B = Array.from({ length: 5 }, () => { const e = document.createElement('div'); e.className = 'bub'; h.append(e); return { e, t: 0 }; }); this.L = [...ISLES, { id: 'deck', n: '백록담 전망대' }, ...OREUMS.map(o => ({ id: 'deck', n: o.n, o }))].map(d => { const e = document.createElement('div'); e.className = 'far'; h.append(e); return { ...d, e }; }); this.reset(); }
   reset() { this.drop(this.p); this.drop(this.out); this.p = this.ride = this.out = null; this.o.G.fare = null; for (const b of this.B) { b.t = 0; b.e.classList.remove('on'); } this.cool = 9; this.tick = 0; this.n = 0; this.last = null; this.won = 0; this.tips = 0; this.trips = 0; this.self = 0; this.seen = {}; this.there = null; this.over = 0; this.fresh = 1; this.car.clear(); this.hud(); }
-  drop(p) { if (!p) return; this.o.S.remove(p.g); if (p.ring) { this.o.S.remove(p.ring); p.ring.geometry.dispose(); p.ring.material.dispose(); } p.g.traverse(m => m.geometry?.dispose()); }
+  drop(p) { if (!p) return; this.o.S.remove(p.g); if (p.ring) { this.o.S.remove(p.ring); p.ring.geometry.dispose(); p.ring.material.dispose(); } p.g.traverse(m => { m.geometry?.dispose(); m.skeleton?.dispose(); }); }
   // ---------- 말풍선 ----------
   talk(text, at, t = 2.6, key) { const b = this.B.find(b => key && b.t > 0 && b.key == key) || this.B.find(b => b.t <= 0) || this.B[0]; Object.assign(b, { t, at, key }); if (b.e.textContent != text) b.e.textContent = text; return b; }
   hush(key) { for (const b of this.B) if (b.key == key) b.t = 0; }
