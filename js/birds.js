@@ -1,7 +1,7 @@
 // 길 위에 모여 있다가 차가 다가오면 한꺼번에 날아오르는 새 떼. 바닷가는 갈매기, 마을은 비둘기, 해발 200m 위는 까마귀
 import * as T from 'three';
-import { clamp, lerp } from './map.js?v=329';
-import { vc } from './props.js?v=329';
+import { clamp, lerp } from './map.js?v=333';
+import { vc } from './props.js?v=333';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 const HIGH = 200, MAX = 16, rnd = a => (Math.random() - .5) * a, sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };

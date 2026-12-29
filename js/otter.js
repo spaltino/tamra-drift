@@ -1,10 +1,11 @@
 // 트리포로 만든 수달(언니)과 해달(동생). 관절은 여기서 심는다: 몸, 고개, 두 팔, 두 다리
 import * as T from 'three';
-import { clamp, lerp, sm, rest } from './map.js?v=329';
+import { clamp, lerp, sm, rest } from './map.js?v=333';
 const E = new T.Euler(), A = new T.Vector3(), K = 1.2, UP = {}, BONE = ['root', 'Spine02', 'Head', 'LeftArm', 'LeftForeArm', 'RightArm', 'RightForeArm', 'LeftUpLeg', 'RightUpLeg'], KID = { Spine02: 'root', Head: 'Spine02', LeftArm: 'Spine02', RightArm: 'Spine02', LeftForeArm: 'LeftArm', RightForeArm: 'RightArm', LeftUpLeg: 'root', RightUpLeg: 'root' };
 // at: 관절 자리(키 1), arm: 쉬는 팔의 방향, eye: [옆, 높이, 가로, 세로], lid: 눈꺼풀 색
 export const LOOK = {
   sudal: { at: { root: [0, 0, 0], Spine02: [0, .20, -.02], Head: [0, .585, -.04], Arm: [.185, .485, -.01], ForeArm: [.29, .385, -.005], UpLeg: [.11, .13, 0] }, arm: [.79, -.61, 0], eye: [.118, .811, .038, .041], lid: 0x7ea9d0 },
+  haedal: { at: { root: [0, 0, 0], Spine02: [0, .20, -.02], Head: [0, .565, -.04], Arm: [.185, .475, -.01], ForeArm: [.27, .39, -.005], UpLeg: [.11, .13, 0] }, arm: [.74, -.67, 0], eye: [.115, .804, .036, .038], lid: 0xe3a9b8, up: .18, k: .85 },
 };
 const tex = (u, c) => new Promise((r, e) => new T.TextureLoader().load(u, t => { t.colorSpace = c ? T.SRGBColorSpace : T.NoColorSpace; t.flipY = false; t.anisotropy = 4; r(t); }, 0, e));
 export async function loadOtter(id, base = '') {
@@ -34,7 +35,7 @@ vec2 ey=vec2(abs(vRest.x)-uEye.x,vRest.y-uEye.y)/uEye.zw;float ed=length(ey),eF=
 if(uShut>.02&&ed<1.25&&vRest.z>.02){float ln=mix(1.1,-.62,uShut)+ey.x*ey.x*.32*uShut,c=smoothstep(-.03,.03,ey.y-ln)*(1.-smoothstep(1.08,1.24,ed));diffuseColor.rgb=mix(diffuseColor.rgb,uLid,c);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.025,.03),(1.-smoothstep(.05,.13,abs(ey.y-ln)))*(1.-smoothstep(.95,1.1,ed)));eF*=1.-c;}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,eF);{float nz=step(.2,vRest.z)*step(.72,vRest.y)*step(vRest.y,.81)*step(abs(vRest.x),.056)*(1.-smoothstep(.10,.22,diffuseColor.r));roughnessFactor=mix(roughnessFactor,.34,nz);}');
     }; m.customProgramCacheKey = () => 'otter';
     const o = this.mesh = new T.SkinnedMesh(g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.add(this.b.root.o); this.g.add(o); o.updateMatrixWorld(true); o.bind(new T.Skeleton(bones));
-    this.up = .12; this.k = .93; this.grip = null; this.len = this.b.LeftForeArm.o.position.length();
+    this.up = L.up ?? .12; this.k = L.k ?? .93; this.grip = null; this.len = this.b.LeftForeArm.o.position.length();
   }
   thin() { }
   wear(o, bone) { this.g.add(o); this.g.updateMatrixWorld(true); this.b[bone].o.attach(o); return o; }
