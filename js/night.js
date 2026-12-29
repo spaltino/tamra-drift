@@ -1,6 +1,6 @@
 // 밤 풍경: 가로등, 전조등, 지나가는 차의 불빛, 폭포 조명. 가까운 불빛 몇 개만 골라 화면 마무리 단계에서 한꺼번에 비춘다
 import * as T from 'three';
-import { NIGHT } from './sky.js?v=313';
+import { NIGHT } from './sky.js?v=320';
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const LAMP = [1, .70, .36], HEAD = [1, .93, .80], TAIL = [1, .07, .03], CAP = 140;
 export class Night {

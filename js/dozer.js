@@ -1,8 +1,26 @@
 // 불도저 '벽뚫고퓨처': 무한궤도, 큰 삽날, 유리 운전석. 앞쪽이 +z, 위가 +y
 import * as T from 'three';
+import { MODELS, dress } from './model.js?v=320';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
+// 트리포 모형: 차체는 그대로, 삽날과 네 모서리 바퀴와 무한궤도 판은 따로 움직인다
+function real(c, ci, M, md, { box, cyl, rbox }) {
+  const g = new T.Group(), [, c1, c2] = c.colors[ci], K = 3.1, cx = -.031, lampR = new T.MeshStandardMaterial({ color: 0xb01412, emissive: 0xff1c10, emissiveIntensity: .5, roughness: .25 }), glass = new T.MeshPhysicalMaterial({ color: 0x2a3d44, roughness: .05, clearcoat: 1, envMapIntensity: 1.6, transparent: true, opacity: .24, depthWrite: false }), D = dress(md, c1, c2, glass, lampR), one = q => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q; }; g.add(...D.parts);
+  c.seat = { ...c.seat, x: md.sx, y: md.seat, z: md.sz, s: .80 }; const st = c.seat;
+  const bl = new T.Group(), bm = new T.Mesh(md.blade, D.rub), bh = new T.Group(); bm.castShadow = bm.receiveShadow = true; bl.add(bm); bh.position.set(0, -.02, .385 * K + .25); bh.add(bl); g.add(bh);
+  const wheels = []; for (const z of md.wz) for (const s of [1, -1]) { const o = new T.Group(), w = new T.Group(), q = new T.Mesh(md.hub, D.rub); if (s < 0) q.rotation.y = Math.PI; w.add(q); o.add(w); o.position.set(cx + s * .27 * K, .116 * K, z); g.add(o); wheels.push({ o, w, f: 0, y: .116 * K }); }
+  // 무한궤도: 모형의 궤도 바깥선을 따라 판이 돈다
+  const pt = [], arc = (x, y, r, a, b, n) => { for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; pt.push([x + Math.sin(t) * r, y + Math.cos(t) * r]); } }; pt.push([-.30, .226], [-.22, .240], [-.145, .246], [-.06, .240], [.04, .222]); arc(.133, .107, .106, .15, Math.PI, 12); arc(-.392, .107, .106, Math.PI, Math.PI * 2 - .15, 12);
+  const L = [0]; for (let i = 0; i < pt.length; i++) { const p = pt[i], q = pt[(i + 1) % pt.length]; L.push(L[i] + Math.hypot(q[0] - p[0], q[1] - p[1])); } const per = L.at(-1), N = 46, pads = new T.InstancedMesh(mergeGeometries([one(box(.405, .03, .062, 0, 0, 0)), one(box(.405, .035, .02, 0, .02, 0))]), new T.MeshStandardMaterial({ color: 0x202122, roughness: .85, metalness: .2 }), N * 2), O = new T.Object3D(); pads.castShadow = true; pads.frustumCulled = false; g.add(pads);
+  const track = s0 => { for (let i = 0; i < N; i++) { const d = ((i / N * per + s0 / K) % per + per) % per; let j = 0; while (j < pt.length - 1 && L[j + 1] < d) j++; const p = pt[j], q = pt[(j + 1) % pt.length], t = (d - L[j]) / (L[j + 1] - L[j]), a = Math.atan2(q[1] - p[1], q[0] - p[0]); for (const s of [0, 1]) { O.position.set(cx + (s ? 1 : -1) * .271 * K, (p[1] + (q[1] - p[1]) * t) * K, (p[0] + (q[0] - p[0]) * t) * K + .25); O.rotation.set(-a, 0, 0); O.updateMatrix(); pads.setMatrixAt(i * 2 + s, O.matrix); } } pads.instanceMatrix.needsUpdate = true; }; track(0);
+  // 실내와 경광등
+  const tan = new T.MeshStandardMaterial({ color: 0xb99a6c, roughness: .8 }), y0 = 1.44; for (const s of [-1, 1]) { const e = new T.Mesh(rbox(.38, .42, .1, .05, 0, 0, 0), tan); e.position.set(s * st.x, y0 + .16, st.z - .34); g.add(e); } const fl = new T.Mesh(box(1.1, .03, 1.1, 0, y0 - .03, -.36), M.dark); g.add(fl);
+  const wh = new T.Group(), sw = new T.Group(); sw.add(new T.Mesh(new T.TorusGeometry(.13, .016, 8, 26), M.dark), new T.Mesh(mergeGeometries([box(.26, .03, .02, 0, 0, 0), box(.03, .14, .02, 0, -.07, 0), cyl(.045, .03, 0, 0, 0, 'z', 14)].map(one)), M.dark)); wh.add(sw); wh.position.set(st.x, y0 + .16, st.z + .36); wh.rotation.x = .45; g.add(wh);
+  const beacon = new T.MeshStandardMaterial({ color: 0xff9a1a, emissive: 0xff7a00, emissiveIntensity: .9, roughness: .3, transparent: true, opacity: .75 }), be = new T.Mesh(cyl(.078, .15, 0, 0, 0, 'y', 18, .062), beacon); be.position.set(.053, .845 * K, -.085 * K + .25); g.add(be);
+  return Object.assign(g, { userData: { fans: null, doors: [], sw, door() { }, track, glow: [D.parts[0].material, D.rub], blade: bl, beacon, spec: c, wheels, tail: lampR, paint: D.paint, paint2: D.paint2, setColor(i) { const [, a, b] = c.colors[i]; D.paint.color.set(a); D.paint2.color.set(b); } } });
+}
 export function buildDozer(c, ci, M, { box, cyl, rbox, tube }) {
+  if (MODELS.dozer) return real(c, ci, M, MODELS.dozer, { box, cyl, rbox });
   const B = {}, add = (k, ...g) => (B[k] ||= []).push(...g), g = new T.Group(), hw = c.hw, tx = hw - .24, st = c.seat;
   const phys = h => new T.MeshPhysicalMaterial({ color: new T.Color(h).multiplyScalar(.82), roughness: .36, metalness: .3, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.3 });
   const [, c1, c2] = c.colors[ci], m = { ...M, paint: phys(c1), paint2: phys(c2), steel: new T.MeshStandardMaterial({ color: 0xa9adae, roughness: .38, metalness: .85, side: T.DoubleSide }), rubber: new T.MeshStandardMaterial({ color: 0x1b1c1d, roughness: .95 }), glass: new T.MeshPhysicalMaterial({ color: 0x2a3d44, roughness: .05, clearcoat: 1, envMapIntensity: 1.6, transparent: true, opacity: .24, depthWrite: false }), beacon: new T.MeshStandardMaterial({ color: 0xff9a1a, emissive: 0xff7a00, emissiveIntensity: .9, roughness: .3 }), lampR: new T.MeshStandardMaterial({ color: 0xb01412, emissive: 0xff1c10, emissiveIntensity: .5, roughness: .25 }) };

@@ -6,7 +6,7 @@ export class Giant {
   constructor(o) { this.o = o; this.$ = i => document.getElementById(i); this.u = { gT: { value: 0 }, gK: { value: 0 } }; this.on = this.cool = 0; this.s = 1; this.k = 0; }
   // 차체에 무지개 빛을 입힌다. 처음부터 넣어 두어 켤 때 멈칫하지 않는다
   dye(g) {
-    for (const m of g.userData.glow) { m.onBeforeCompile = s => {
+    for (const m of g.userData.glow) { const was = m.onBeforeCompile, key = m.customProgramCacheKey; m.customProgramCacheKey = () => key.call(m) + 'giant'; m.onBeforeCompile = s => { was.call(m, s);
       Object.assign(s.uniforms, this.u); s.vertexShader = 'varying vec3 vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=position;');
       s.fragmentShader = 'varying vec3 vG;uniform float gT,gK;' + HUE + '\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{vec3 r=hue(vG.z*.2+vG.y*.24+vG.x*.07-gT*.55);float e=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);diffuseColor.rgb=mix(diffuseColor.rgb,r*.3,gK*.92);totalEmissiveRadiance+=(r*.72+r*e*1.3+e*.08)*gK;}');
     }; m.customProgramCacheKey = () => 'giant' + (m.isMeshPhysicalMaterial ? 1 : 0); m.needsUpdate = true; }

@@ -1,10 +1,10 @@
 // 렌터카 모형. 앞쪽이 +z, 위가 +y. 수치만 고치면 모양과 성능이 바뀐다
-import { MODELS, dress } from './model.js?v=313';
+import { MODELS, dress } from './model.js?v=320';
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, sm } from './map.js?v=313';
-import { bus as busGrime } from './grime.js?v=313';
-import { buildDozer } from './dozer.js?v=313';
+import { clamp, sm } from './map.js?v=320';
+import { bus as busGrime } from './grime.js?v=320';
+import { buildDozer } from './dozer.js?v=320';
 
 // top: 차체 윗선 [앞뒤 위치, 높이] · roof: 지붕선 · wz: 바퀴 위치 · wr: 바퀴 반지름
 export const CARS = [
@@ -56,7 +56,7 @@ const mats = () => shared ||= { glass: new T.MeshPhysicalMaterial({ color: 0x0b1
 export const lamps = v => { mats().lampW.emissiveIntensity = v; };
 export function buildCar(c, ci = 0, simple = false) {
   if (c.dozer) return buildDozer(c, ci, mats(), { box, cyl, rbox, tube });
-  const M = mats(), B = { paint: [], paint2: [], glass: [], dark: [], chrome: [], misc: [], lampW: [], lampR: [], amber: [] }, L2 = c.L / 2, md = simple ? null : MODELS[c.id], add = (k, ...g) => { if (!hush) B[k].push(...g); }; let hush = !!md; if (md) c.seat = { ...c.seat, y: md.seat }; // 모형의 창 높이에 맞춰 앉힌다
+  const M = mats(), B = { paint: [], paint2: [], glass: [], dark: [], chrome: [], misc: [], lampW: [], lampR: [], amber: [] }, L2 = c.L / 2, md = simple ? null : MODELS[c.id], add = (k, ...g) => { if (!hush) B[k].push(...g); }; let hush = !!md; if (md) c.seat = { ...c.seat, y: md.seat, ...(md.sx ? { x: md.sx, z: md.sz } : {}) }; // 모형의 창 높이에 맞춰 앉힌다
  
   const seat = c.seat, extra = [], clear = simple ? M.glass : (shared.clear ||= new T.MeshPhysicalMaterial({ color: 0x16242a, roughness: .05, clearcoat: 1, envMapIntensity: 1.6, transparent: true, opacity: .3, depthWrite: false }));
   const col = (g, h) => { const k = new T.Color(h), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) k.toArray(a, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); return g; };
@@ -89,13 +89,13 @@ export function buildCar(c, ci = 0, simple = false) {
     for (const s of [-1, 1]) { const k = c.colors[ci][2]; add('misc', col(rbox(.5, .16, .52, .06, s * .35, y + .07, -.3), k), col(rbox(.5, .36, .15, .07, 0, 0, 0).rotateX(-.22).translate(s * .35, y + .2, -.62), k)); add('chrome', new T.TorusGeometry(.19, .02, 6, 18, Math.PI).translate(s * .35, y + .2, -.86)); }
     add('dark', box(1.3, .12, .2, 0, y + .08, .42));
     const w = c.cw - .03, f = [[-w, y - .02, .66], [-w + .1, y + .3, .44], [-w + .17, y + .43, .34], [0, y + .47, .32], [w - .17, y + .43, .34], [w - .1, y + .3, .44], [w, y - .02, .66]]; add('chrome', tube(f, .022, 30));
-    const g = new T.PlaneGeometry(1, 1, 8, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) * 2, v = p.getY(i) + .5; p.setXYZ(i, u * (w - .02 - .14 * v), y - .02 + .47 * v - .02 * u * u * v, .66 - .34 * v - .02 * u * u); } g.computeVertexNormals(); B.wind = g;
+    const g = new T.PlaneGeometry(1, 1, 8, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) * 2, v = p.getY(i) + .5; p.setXYZ(i, u * (w - .02 - .14 * v), y - .02 + .47 * v - .02 * u * u * v, .66 - .34 * v - .02 * u * u); } g.computeVertexNormals(); if (!md) B.wind = g;
   }
   // ---- 실내: 앉는 자리, 핸들, 여닫는 문 (손님이 타는 차에만) ----
   const doors = []; let sw = null; hush = false;
   if (!simple) {
-    const dk = z => top(z) + .035 + (md ? md.up : 0), wz = seat.z + (c.open ? .5 : .43), wh = new T.Group(); sw = new T.Group(); sw.add(new T.Mesh(new T.TorusGeometry(.14, .017, 8, 26), M.dark), new T.Mesh(mergeGeometries([box(.28, .03, .02, 0, 0, 0), box(.03, .15, .02, 0, -.07, 0), cyl(.045, .03, 0, 0, 0, 'z', 14)].map(q => (q.deleteAttribute('uv'), q.toNonIndexed()))), M.dark)); wh.add(sw); wh.position.set(seat.x, dk(wz) + (c.open ? .17 : .1), wz); wh.rotation.x = .45; extra.push(wh);
-    if (!c.open) {
+    const dk = z => top(z) + .035 + (md ? md.up : 0), wz = seat.z + (c.open ? .5 : .43), wh = new T.Group(); sw = new T.Group(); sw.add(new T.Mesh(new T.TorusGeometry(.14, .017, 8, 26), M.dark), new T.Mesh(mergeGeometries([box(.28, .03, .02, 0, 0, 0), box(.03, .15, .02, 0, -.07, 0), cyl(.045, .03, 0, 0, 0, 'z', 14)].map(q => (q.deleteAttribute('uv'), q.toNonIndexed()))), M.dark)); wh.add(sw); wh.position.set(seat.x, dk(wz) + (c.open ? .17 : .1), wz); wh.rotation.x = .45; if (md?.sw) wh.position.set(...md.sw); if (!md?.wind || md.fx) extra.push(wh);
+    if (!c.open && !md?.own) {
       const R0 = c.roof[0][0], R1 = c.roof.at(-1)[0], fl = []; for (let i = 0; i <= 10; i++) { const F = md?.floor || [R0 + .1, R1 - .1, c.cw - .05], z = F[0] + (F[1] - F[0]) * i / 10; fl.push({ z, hw: F[2] - .1 * sm(.2, R1, z), y0: dk(z) - .03, y1: dk(z) + .018, r: .02, cr: 0 }); } add('dark', loft(fl)); add('dark', box(c.cw * 1.7, .1, .2, 0, dk(wz + .16) + .05 - (md?.dash || 0), wz + .18));
       for (const s of [-1, 1]) add('misc', col(rbox(.42, .16, .1, .05, 0, 0, 0).rotateX(-.16).translate(s * seat.x, dk(seat.z) + .05, seat.z - .34), '#b99a6c'));
       const za = c.bz, zb = Math.min(c.wz[0] - AR - .06, .75), y0 = c.g + .1, bx = (z, y) => { const b = bot(z), H = top(z) - b; return half(z) + .035 * Math.sin(Math.PI * clamp((y - b) / H)); }, patch = (s, off, flip) => { const P = [], I = [], n = 8, m = 6; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const z = za + (zb - za) * i / n, y = lerpy(y0, top(z) - c.sh * .55, j / m), t = Math.max(0, y - (top(z) - c.sh)) / c.sh; P.push(s * (bx(z, y) + off - c.sh * .3 * t * t), y, z); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const k = i * (m + 1) + j; I.push(k, k + 1, k + m + 1, k + 1, k + m + 2, k + m + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; }, lerpy = (a, b, t) => a + (b - a) * t;
@@ -131,7 +131,7 @@ export function buildCar(c, ci = 0, simple = false) {
     const e = L2 + .40, pts = s => [[s * .62, yb + .02, -L2 - .02], [s * (c.hw + .05), yb, -L2 + .32], [s * (c.hw + .12), yb, -.6], [s * (c.hw + .12), yb, .7], [s * (c.hw + .02), yb + .03, L2 - .55], [s * .52, yb + .12, L2 - .02], [0, yb + .2, e]]; for (const s of [-1, 1]) { add('misc', col(sq(new T.TubeGeometry(new T.CatmullRomCurve3(pts(s).map(v => new T.Vector3(...v))), 44, .135, 12)), cr), col(sq(new T.SphereGeometry(.135, 14, 10).translate(s * .62, yb + .02, -L2 - .02)), cr)); for (const z of [-1.3, -.3, .7]) add('misc', col(sq(new T.TorusGeometry(.142, .018, 6, 18).translate(s * (c.hw + .115), yb, z)), '#3b3f40')); } add('misc', col(sq(new T.SphereGeometry(.14, 14, 10).translate(0, yb + .2, e)), cr));
     const yr = 1.80; for (const s of [-1, 1]) add('chrome', tube([[s * .5, 1.64, -1.02], [s * .5, yr, -.92], [s * .5, yr, .02], [s * .5, 1.64, .12]], .017)); for (let i = 0; i < 4; i++) add('chrome', box(1.0, .018, .022, 0, yr - .01, -.88 + i * .29));
     for (let i = 0; i < 8; i++) add('misc', col(sq(new T.TorusGeometry(.29, .078, 10, 8, Math.PI / 4 + .004).rotateZ(i * Math.PI / 4).rotateX(-Math.PI / 2).translate(0, yr + .08, -.45)), i % 2 ? '#fbf6ea' : '#ee6a1c'));
-    add('chrome', new T.TorusGeometry(.215, .022, 8, 28).translate(0, .36, -L2 - .2), cyl(.03, .34, 0, .36, -L2 - .06, 'z', 10)); for (const s of [-1, 1]) add('chrome', box(.02, .3, .02, s * .2, .5, -L2 - .16)); if (!simple) { prop = new T.Mesh(mergeGeometries([cyl(.045, .1, 0, 0, 0, 'z', 14), ...[0, 1, 2].map(i => box(.09, .17, .014, 0, .1, 0, 0, .5).rotateZ(i * Math.PI * 2 / 3))].map(q => sq(q).toNonIndexed())), new T.MeshStandardMaterial({ color: 0xc79a3c, roughness: .28, metalness: .95 })); prop.position.set(0, .36, -L2 - .2); extra.push(prop); }
+    add('chrome', new T.TorusGeometry(.215, .022, 8, 28).translate(0, .36, -L2 - .2), cyl(.03, .34, 0, .36, -L2 - .06, 'z', 10)); for (const s of [-1, 1]) add('chrome', box(.02, .3, .02, s * .2, .5, -L2 - .16)); if (!simple) { prop = md?.prop?.isBufferGeometry ? new T.Mesh(md.prop, new T.MeshStandardMaterial({ map: md.map, metalnessMap: md.mr, roughnessMap: md.mr, metalness: 1, roughness: 1 })) : new T.Mesh(mergeGeometries([cyl(.045, .1, 0, 0, 0, 'z', 14), ...[0, 1, 2].map(i => box(.09, .17, .014, 0, .1, 0, 0, .5).rotateZ(i * Math.PI * 2 / 3))].map(q => sq(q).toNonIndexed())), new T.MeshStandardMaterial({ color: 0xc79a3c, roughness: .28, metalness: .95 })); if (md) { prop.position.set(...md.at); prop.castShadow = true; } else prop.position.set(0, .36, -L2 - .2); extra.push(prop); }
   }
   hush = false; if (md?.tail) for (const s of [-1, 1]) { const [x, y, z, r] = md.tail; add('lampR', new T.SphereGeometry(r, 16, 10).scale(1, 1, .5).translate(s * x, y, z)); }
   // ---- 재료별로 합치기 ----
@@ -147,7 +147,11 @@ export function buildCar(c, ci = 0, simple = false) {
   const rg = mergeGeometries(rim.map(q => { q.deleteAttribute('uv'); return q.toNonIndexed(); }));
   c.wz.forEach((z, i) => { for (const s of [1, -1]) { const o = new T.Group(), w = new T.Group(), t = new T.Mesh(tg, M.tire), r = new T.Mesh(rg, M.chrome); if (s < 0) r.rotation.y = Math.PI; t.castShadow = true; if (real) { const q = real.wheel(); if (s < 0) q.rotation.y = Math.PI; w.add(q); } else w.add(t, r); o.add(w); o.position.set(real ? s * md.wx : s * (c.hw - tw / 2 + .015), wy, real ? md.wz[i] : z); g.add(o); wheels.push({ o, w, f: i == 0 }); } });
   // ---- 네 모서리의 둥근 날개: 땅에서는 차 옆에 붙어 있고, 뜰 때 바깥으로 펴진다 ----
-  const fans = []; if (c.fly) {
+  const fans = []; if (c.fly && real) { // 모형에서 떼어 낸 팬 네 개
+    const glow = new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), disc = new T.MeshBasicMaterial({ color: 0x20262a, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), gr = new T.TorusGeometry(.33, .016, 6, 40).rotateX(Math.PI / 2).translate(0, -.075, 0), blur = new T.CircleGeometry(.29, 32).rotateX(-Math.PI / 2);
+    for (const s of [-1, 1]) for (const z of md.wz) { const o = new T.Group(), b = new T.Mesh(md.blade, real.rub), h = new T.Mesh(md.ring, real.rub), a = new T.Mesh(cyl(.045, 1, .5, 0, 0, 'x', 12), M.chrome); h.castShadow = b.castShadow = true; if (s < 0) h.rotation.y = Math.PI; o.add(h, b, new T.Mesh(blur, disc), new T.Mesh(gr, glow)); o.position.y = md.fan; a.position.set(s * .84, md.fan, z); g.add(o, a); fans.push({ o, b, a, s, z }); }
+    fans.set = (k, sp) => { for (const f of fans) { const x = 1.27 + .30 * k; f.o.position.x = f.s * x; f.o.position.z = f.z; f.b.rotation.y = sp * f.s; f.b.visible = k < .97; f.a.scale.x = f.s * (x - .84 - .29); f.o.rotation.z = f.s * .06 * k; } disc.opacity = .34 * k; glow.opacity = .9 * k; }; fans.set(0, 0);
+  } else if (c.fly) {
     const RR = .4, hoop = new T.LatheGeometry([[RR, -.06], [RR + .05, -.045], [RR + .062, .02], [RR + .03, .065], [RR - .012, .05], [RR, -.06]].map(p => new T.Vector2(...p)), 40), hub = mergeGeometries([cyl(.06, .1, 0, 0, 0, 'y', 16), box(RR * 2, .016, .03, 0, -.035, 0), box(.03, .016, RR * 2, 0, -.035, 0)].map(q => { q.deleteAttribute('uv'); return q.toNonIndexed(); })), bl = mergeGeometries([0, 1, 2, 3, 4].map(i => { const q = box(RR - .07, .008, .085, RR / 2 + .02, .012, 0, .32).rotateY(i * Math.PI * 2 / 5); q.deleteAttribute('uv'); return q.toNonIndexed(); })), blur = new T.CircleGeometry(RR - .02, 32).rotateX(-Math.PI / 2).translate(0, .014, 0);
     const glow = new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), disc = new T.MeshBasicMaterial({ color: 0x20262a, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), gr = new T.TorusGeometry(RR + .02, .016, 6, 40).rotateX(Math.PI / 2).translate(0, -.062, 0);
     for (const s of [-1, 1]) for (const z of c.wz) { const o = new T.Group(), b = new T.Mesh(bl, M.dark), h = new T.Mesh(hoop, M.chrome), y = top(z) + .13; h.castShadow = b.castShadow = true; o.add(h, new T.Mesh(hub, M.dark), b, new T.Mesh(blur, disc), new T.Mesh(gr, glow)); o.position.y = y; const a = new T.Mesh(cyl(.035, 1, .5, 0, 0, 'x', 10), M.chrome); a.position.set(s * .5, y - .05, z); g.add(o, a); fans.push({ o, b, a, s, z }); }
