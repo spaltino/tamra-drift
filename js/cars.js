@@ -1,10 +1,10 @@
 // 렌터카 모형. 앞쪽이 +z, 위가 +y. 수치만 고치면 모양과 성능이 바뀐다
-import { MODELS, dress } from './model.js?v=320';
+import { MODELS, dress } from './model.js?v=322';
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, sm } from './map.js?v=320';
-import { bus as busGrime } from './grime.js?v=320';
-import { buildDozer } from './dozer.js?v=320';
+import { clamp, sm } from './map.js?v=322';
+import { bus as busGrime } from './grime.js?v=322';
+import { buildDozer } from './dozer.js?v=322';
 
 // top: 차체 윗선 [앞뒤 위치, 높이] · roof: 지붕선 · wz: 바퀴 위치 · wr: 바퀴 반지름
 export const CARS = [
@@ -148,8 +148,8 @@ export function buildCar(c, ci = 0, simple = false) {
   c.wz.forEach((z, i) => { for (const s of [1, -1]) { const o = new T.Group(), w = new T.Group(), t = new T.Mesh(tg, M.tire), r = new T.Mesh(rg, M.chrome); if (s < 0) r.rotation.y = Math.PI; t.castShadow = true; if (real) { const q = real.wheel(); if (s < 0) q.rotation.y = Math.PI; w.add(q); } else w.add(t, r); o.add(w); o.position.set(real ? s * md.wx : s * (c.hw - tw / 2 + .015), wy, real ? md.wz[i] : z); g.add(o); wheels.push({ o, w, f: i == 0 }); } });
   // ---- 네 모서리의 둥근 날개: 땅에서는 차 옆에 붙어 있고, 뜰 때 바깥으로 펴진다 ----
   const fans = []; if (c.fly && real) { // 모형에서 떼어 낸 팬 네 개
-    const glow = new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), disc = new T.MeshBasicMaterial({ color: 0x20262a, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), gr = new T.TorusGeometry(.33, .016, 6, 40).rotateX(Math.PI / 2).translate(0, -.075, 0), blur = new T.CircleGeometry(.29, 32).rotateX(-Math.PI / 2);
-    for (const s of [-1, 1]) for (const z of md.wz) { const o = new T.Group(), b = new T.Mesh(md.blade, real.rub), h = new T.Mesh(md.ring, real.rub), a = new T.Mesh(cyl(.045, 1, .5, 0, 0, 'x', 12), M.chrome); h.castShadow = b.castShadow = true; if (s < 0) h.rotation.y = Math.PI; o.add(h, b, new T.Mesh(blur, disc), new T.Mesh(gr, glow)); o.position.y = md.fan; a.position.set(s * .84, md.fan, z); g.add(o, a); fans.push({ o, b, a, s, z }); }
+    const glow = new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), disc = new T.MeshBasicMaterial({ color: 0x20262a, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), gr = new T.TorusGeometry(.33, .016, 6, 40).rotateX(Math.PI / 2).translate(0, -.075, 0), blur = new T.CircleGeometry(.29, 32).rotateX(-Math.PI / 2), hoop = new T.LatheGeometry([[.312, -.055], [.345, -.06], [.368, -.03], [.368, .03], [.345, .06], [.312, .055], [.306, 0], [.312, -.055]].map(p => new T.Vector2(...p)), 44), silver = new T.MeshStandardMaterial({ color: 0xc4c8ca, metalness: .75, roughness: .32, side: T.DoubleSide }), pad = rbox(.13, .15, .50, .05, 0, 0, 0), lug = rbox(.12, .09, .20, .03, 0, 0, 0);
+    for (const s of [-1, 1]) for (const z of md.wz) { const o = new T.Group(), b = new T.Mesh(md.blade, real.rub), h = new T.Mesh(hoop, silver), base = new T.Mesh(pad, silver), e = new T.Mesh(lug, silver), a = new T.Mesh(cyl(.045, 1, .5, 0, 0, 'x', 12), M.chrome); h.castShadow = b.castShadow = true; base.castShadow = true; base.position.set(s * .915, md.fan, z); e.position.x = -s * .385; o.add(h, b, e, new T.Mesh(blur, disc), new T.Mesh(gr, glow)); o.position.y = md.fan; a.position.set(s * .84, md.fan, z); g.add(o, a, base); fans.push({ o, b, a, s, z }); }
     fans.set = (k, sp) => { for (const f of fans) { const x = 1.27 + .30 * k; f.o.position.x = f.s * x; f.o.position.z = f.z; f.b.rotation.y = sp * f.s; f.b.visible = k < .97; f.a.scale.x = f.s * (x - .84 - .29); f.o.rotation.z = f.s * .06 * k; } disc.opacity = .34 * k; glow.opacity = .9 * k; }; fans.set(0, 0);
   } else if (c.fly) {
     const RR = .4, hoop = new T.LatheGeometry([[RR, -.06], [RR + .05, -.045], [RR + .062, .02], [RR + .03, .065], [RR - .012, .05], [RR, -.06]].map(p => new T.Vector2(...p)), 40), hub = mergeGeometries([cyl(.06, .1, 0, 0, 0, 'y', 16), box(RR * 2, .016, .03, 0, -.035, 0), box(.03, .016, RR * 2, 0, -.035, 0)].map(q => { q.deleteAttribute('uv'); return q.toNonIndexed(); })), bl = mergeGeometries([0, 1, 2, 3, 4].map(i => { const q = box(RR - .07, .008, .085, RR / 2 + .02, .012, 0, .32).rotateY(i * Math.PI * 2 / 5); q.deleteAttribute('uv'); return q.toNonIndexed(); })), blur = new T.CircleGeometry(RR - .02, 32).rotateX(-Math.PI / 2).translate(0, .014, 0);

@@ -27,7 +27,7 @@ export async function loadModels(base = '') {
   await Promise.all(Object.entries(LIST).map(async ([id, o]) => {
     try {
       const p = `${base}assets/cars3d/${id}`, tex = async (n, srgb) => { const t = await tl.loadAsync(`${p}${n}.webp?v=1`); t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
-      const get = async () => { const r = await fetch(`${p}.bin?v=3`); if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }, [b, map, mr, nm] = await Promise.all([get(), tex('', 1), tex('_m'), tex('_n')]);
+      const get = async () => { const r = await fetch(`${p}.bin?v=4`); if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }, [b, map, mr, nm] = await Promise.all([get(), tex('', 1), tex('_m'), tex('_n')]);
       const [h, G] = parts(b);
       MODELS[id] = { ...o, id, body: G[0][0], cab: G[0][1], wheel: G[1][0], wz: h.wz, wx: h.wx, map, mr, nm }; if (h.names) { const m = MODELS[id]; m.wind = [h.k, h.oy, h.dz]; m.bar = [-99, 0, 0]; h.names.forEach((n, i) => { if (i) m[n] = G[i][0]; }); }
     } catch (e) { console.warn('3D 차 모형을 불러오지 못해 기본 모형을 씁니다', id, e); }
@@ -54,7 +54,7 @@ float fxLamp(vec3 p){ float z = abs(p.z); return step(p.x, -.40) * step(.085, z)
 float fxKeep(vec3 p){ return fxLamp(p); } float fxRoof(vec3 p){ return step(.262, p.y); } float fxAll(vec3 p){ return 0.; }`,
   pado: `float fxGlass(vec3 p){ return 0.; }
 float fxLamp(vec3 p){ return step(p.x, -.455) * step(.222, p.y) * step(p.y, .2545) * step(.138, abs(p.z)) * step(abs(p.z), .182); }
-float fxKeep(vec3 p){ float z = abs(p.z), pale = 1. - smoothstep(.62, .76, (cTx.r - cTx.g) / max(cTx.r, .004)); return max(step(.4745, p.y), max(step(p.x, -.455) * step(.225, p.y) * step(p.y, .285) * step(.149, z) * step(z, .173), pale * max(step(.4, abs(p.x)) * step(.170, p.y) * step(p.y, .201) * step(.143, z) * step(z, .181), step(.2, z) * step(.172, p.y) * step(p.y, .247)))); }
+float fxKeep(vec3 p){ float z = abs(p.z), pale = 1. - smoothstep(.62, .76, (cTx.r - cTx.g) / max(cTx.r, .004)); return max(max(step(.486, p.y), step(.4745, p.y) * step(.054, length(p.xz + vec2(.112, .01)))), max(step(p.x, -.455) * step(.225, p.y) * step(p.y, .285) * step(.149, z) * step(z, .173), pale * max(step(.4, abs(p.x)) * step(.170, p.y) * step(p.y, .201) * step(.143, z) * step(z, .181), step(.2, z) * step(.172, p.y) * step(p.y, .247)))); }
 float fxRoof(vec3 p){ return 0.; } float fxAll(vec3 p){ return 0.; }`,
   dozer: `float fxGlass(vec3 p){ float z = abs(p.z), h = p.y - .47;
   return max(step(.160, z) * step(.472, p.y) * step(p.y, .732) * max(step(-.383 + h * .08, p.x) * step(p.x, -.262), step(-.222, p.x) * step(p.x, -.014 - h * .12)), max(step(-.06, p.x) * step(p.x, .02) * step(z, .176 - h * .04) * step(.508, p.y) * step(p.y, .728), step(p.x, -.350) * step(-.42, p.x) * step(z, .180 - h * .03) * step(.476, p.y) * step(p.y, .734))); }
