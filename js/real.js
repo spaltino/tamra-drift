@@ -1,10 +1,10 @@
 // 실사 소재(Poly Haven, CC0)로 만드는 숲과 바다: 사진 질감의 땅과 도로, 삼나무, 고사리, 스캔한 바위
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, whole } from './map.js?v=322';
-import { NOISE, PHOTO } from './sky.js?v=322';
-import * as X from './tex.js?v=322';
-import { concrete } from './grime.js?v=322';
+import { clamp, lerp, sm, rng, whole, rest } from './map.js?v=329';
+import { NOISE, PHOTO } from './sky.js?v=329';
+import * as X from './tex.js?v=329';
+import { concrete } from './grime.js?v=329';
 
 const DIR = 'assets/real/', load = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(n)); i.src = DIR + n + '.webp?v=1'; });
 const wrap = (t, srgb) => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
@@ -16,10 +16,10 @@ const leafTx = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBCol
 let once; export const assets = lo => once ||= (async () => {
   const N = ['bark', 'bark_n', 'floor', 'floor_n', 'tar', 'tar_n', 'gravel', 'gravel_n', 'sand', 'sand_n', 'fern', 'shrub', 'rock', 'rock_n', lo ? 'sky_s' : 'sky'], [L, rk] = await Promise.all([Promise.all(N.map(load)), fetch(DIR + 'rock.json?v=1').then(r => r.json())]), I = Object.fromEntries(N.map((n, i) => [n.replace('_s', ''), L[i]])), n = lo ? 512 : 1024;
   const sk = new T.Texture(I.sky); sk.colorSpace = T.SRGBColorSpace; sk.wrapS = T.RepeatWrapping; sk.minFilter = T.LinearFilter; sk.generateMipmaps = false; sk.needsUpdate = true; PHOTO.map.value = sk;
-  const o = { I, lo, soil: pack(I.gravel, n, 104), floor: pack(I.floor, n, 74), sand: pack(I.sand, n, 150, .7), tar: pack(I.tar, n, 92, .6) }; for (const k of ['floor', 'gravel', 'sand', 'tar', 'bark']) o[k + 'N'] = flat(I[k + '_n'], n);
-  o.bark = wrap(new T.CanvasTexture(X.cv(n, n, g => g.drawImage(I.bark, 0, 0, n, n))), 1); o.barkN.flipY = true; o.barkN.needsUpdate = true;
-  o.rk = wrap(new T.CanvasTexture(I.rock), 1); o.rkN = wrap(new T.CanvasTexture(I.rock_n)); o.rk.flipY = o.rkN.flipY = false;
-  o.rocks = rk.map(r => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(r.p.map(v => v / 1000), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(r.u.map(v => v / 4000), 2)); g.setIndex(r.i); g.computeVertexNormals(); const p = g.attributes.position, q = g.attributes.normal, M = new Map(); for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].join(); const a = M.get(k) || M.set(k, [0, 0, 0]).get(k); a[0] += q.getX(i); a[1] += q.getY(i); a[2] += q.getZ(i); } for (let i = 0; i < p.count; i++) { const a = M.get([p.getX(i), p.getY(i), p.getZ(i)].join()), l = Math.hypot(...a) || 1; q.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); } return g; });
+  const o = { I, lo }; for (const [k, ...p] of [['soil', I.gravel, n, 104], ['floor', I.floor, n, 74], ['sand', I.sand, n, 150, .7], ['tar', I.tar, n, 92, .6]]) { await rest(); o[k] = pack(...p); } for (const k of ['floor', 'gravel', 'sand', 'tar', 'bark']) o[k + 'N'] = flat(I[k + '_n'], n);
+  await rest(); o.bark = wrap(new T.CanvasTexture(X.cv(n, n, g => g.drawImage(I.bark, 0, 0, n, n))), 1); o.barkN.flipY = true; o.barkN.needsUpdate = true;
+  await rest(); o.rk = wrap(new T.CanvasTexture(I.rock), 1); o.rkN = wrap(new T.CanvasTexture(I.rock_n)); o.rk.flipY = o.rkN.flipY = false;
+  await rest(); o.rocks = rk.map(r => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(r.p.map(v => v / 1000), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(r.u.map(v => v / 4000), 2)); g.setIndex(r.i); g.computeVertexNormals(); const p = g.attributes.position, q = g.attributes.normal, M = new Map(); for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].join(); const a = M.get(k) || M.set(k, [0, 0, 0]).get(k); a[0] += q.getX(i); a[1] += q.getY(i); a[2] += q.getZ(i); } for (let i = 0; i < p.count; i++) { const a = M.get([p.getX(i), p.getY(i), p.getZ(i)].join()), l = Math.hypot(...a) || 1; q.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); } return g; });
   return o;
 })();
 

@@ -1,6 +1,6 @@
 // 불도저 '벽뚫고퓨처': 무한궤도, 큰 삽날, 유리 운전석. 앞쪽이 +z, 위가 +y
 import * as T from 'three';
-import { MODELS, dress } from './model.js?v=322';
+import { MODELS, dress } from './model.js?v=329';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 트리포 모형: 차체는 그대로, 삽날과 네 모서리 바퀴와 무한궤도 판은 따로 움직인다

@@ -109,7 +109,7 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0}dt{font-si
 #spotX{position:absolute;right:var(--r);bottom:var(--b);background:#fff7e8e6;color:var(--ink);border-radius:11px;padding:11px 18px;font-weight:700}
 #film{position:absolute;inset:0;z-index:8;background:#000;opacity:0;visibility:hidden;transition:opacity .5s}#film.on{opacity:1;visibility:visible}#film.out{opacity:0;pointer-events:none}
 #filmV{width:100%;height:100%;object-fit:contain;display:block}
-#filmT{position:absolute;left:0;right:0;bottom:calc(var(--vh)*7);margin:0 auto;width:fit-content;max-width:74%;padding:9px 20px;border-radius:12px;background:#0a1a24b8;color:#fff;font-size:clamp(17px,calc(var(--vh)*3.8),30px);font-weight:700;line-height:1.35;word-break:keep-all;opacity:0;transition:opacity .2s}#filmT.on{opacity:1}#filmT b{color:#7fc8ff;margin-right:12px}
+#filmT{position:absolute;left:0;right:0;bottom:calc(var(--vh)*7);margin:0 auto;width:fit-content;max-width:74%;padding:9px 20px;border-radius:12px;background:#0a1a24b8;color:#fff;font-size:clamp(17px,calc(var(--vh)*3.8),30px);font-weight:700;line-height:1.35;word-break:keep-all;opacity:0;transition:opacity .2s}#filmT.on{opacity:1}#filmT b{display:inline-block;color:#0a2a3a;background:#7fc8ff;font-size:.72em;line-height:1.5;padding:0 .6em;border-radius:99px;margin-right:.5em;vertical-align:.1em}
 #filmX{position:absolute;right:var(--r);bottom:var(--b);background:#fff7e8e6;color:var(--ink);border-radius:11px;padding:11px 18px;font-weight:700}
 
 /* 차 고르기: 차마다 한 장씩 그린 그림 */
