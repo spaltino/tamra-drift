@@ -1,6 +1,6 @@
 // 트리포로 만든 사람 둘과 동물 넷. 관절은 여기서 심고, 이름과 움직임은 예전 모형과 같아서 그대로 바꿔 쓴다
 import * as T from 'three';
-import { sm, rest } from './map.js?v=335';
+import { sm, rest } from './map.js?v=343';
 export const LIFE = {};
 // 동물 legs: [옆, 앞뒤, 엉덩이 높이, 무릎 높이], neck: [높이, 앞뒤, 고개 방향(높이, 앞), 시작, 끝], tail: 이보다 뒤는 몸
 export const LOOK = {
@@ -9,6 +9,7 @@ export const LOOK = {
   pony: { legs: [[.13, .2, .75, .42], [.13, -.67, .85, .42]], neck: [1.05, .25, .7, .7, 0, .3], tail: -.825, belly: .61, tint: 'pony' },
   deer: { legs: [[.08, .14, .75, .4], [.08, -.55, .8, .43]], neck: [1.0, .22, .85, .5, 0, .25], tail: -9, belly: .65 },
   woman: { sh: [.15, 1.335, .03], dir: [.366, -.93], in: .06, el: .28, back: -.05, hip: [.09, .86, .04], knee: .48, neck: 1.42, tint: 'coral' },
+  police: { sh: [.2, 1.43, 0], dir: [.5, -.866], in: .08, el: .30, back: -9, hip: [.1, .9, .01], knee: .5, neck: 1.52 },
   man: { sh: [.19, 1.40, 0], dir: [.316, -.949], in: .072, el: .30, back: -.3, hip: [.1, .88, .01], knee: .5, neck: 1.5, tint: 'mustard' }
 };
 const MASK = { // 색을 바꿀 자리: 붉은 털, 산호색 셔츠, 겨자색 점퍼

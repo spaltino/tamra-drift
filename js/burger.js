@@ -1,10 +1,10 @@
 // 도령로 159(실제 드라이브스루 매장 자리)의 '해달버거': 가게, 주문판, 음식 모형, 주문하고 받는 순서
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm } from './map.js?v=335';
-import * as X from './tex.js?v=335';
-import { mark, claim, settle } from './smash.js?v=335';
-import { Bricks, mats, STUCCO, STONE, DINER } from './build.js?v=335';
+import { clamp, lerp, sm } from './map.js?v=343';
+import * as X from './tex.js?v=343';
+import { mark, claim, settle } from './smash.js?v=343';
+import { Bricks, mats, STUCCO, STONE, DINER } from './build.js?v=343';
 
 export const MENU = [ // id, 이름, 값, 설명
   { id: 'pork', name: '흑돼지버거', won: 7900, note: '두툼한 흑돼지 패티' }, { id: 'shrimp', name: '딱새우버거', won: 8500, note: '바삭한 딱새우 튀김' },
@@ -57,7 +57,7 @@ export const BURGER = {
     // 받는 창구: 지붕과 튀어나온 창, 돌하르방 점원
     const wz = 5, bay = [bx(.5, 1.05, 2.4, X0 - .25, .55, wz), bx(.5, .9, 2.4, X0 - .25, 2.95, wz), bx(.5, 1.5, .16, X0 - .25, 1.8, wz - 1.12), bx(.5, 1.5, .16, X0 - .25, 1.8, wz + 1.12)]; add(nu(bay), pk); add(nu([bx(.72, .07, 2.3, X0 - .36, 1.1, wz)]), wh); 
     add(nu([bx(4.6, .2, 5.4, X0 - 2.2, 3.35, wz)]), wh); add(nu([bx(4.7, .34, .1, X0 - 2.2, 3.38, wz - 2.72), bx(4.7, .34, .1, X0 - 2.2, 3.38, wz + 2.72), bx(.1, .34, 5.5, X0 - 4.55, 3.38, wz)]), pk);
-    { const q = w(X0 - .28, 0, wz), n = this.points.length; this.harubang(q.x, q.z, y + .92, g.rotation.y - Math.PI / 2, .52); this.points.length = n; const c = this.clerk = new T.Group(); c.add(new T.Mesh(new T.CylinderGeometry(.2, .22, .1, 20).translate(0, .05, 0), pkM), new T.Mesh(new T.CylinderGeometry(.17, .2, .14, 20).translate(0, .15, 0), whM), new T.Mesh(new T.CylinderGeometry(.24, .24, .02, 20, 1, false, -.9, 1.8).translate(0, .02, .07), pkM)); c.position.set(X0 - .28, .92 + 1.06, wz); c.rotation.y = -Math.PI / 2; g.add(c); }
+    { const q = w(X0 - .28, 0, wz), n = this.points.length; this.harubang(q.x, q.z, y + 1.13, g.rotation.y - Math.PI / 2, .46); this.points.length = n; const c = this.clerk = new T.Group(); c.add(new T.Mesh(new T.CylinderGeometry(.2, .22, .1, 20).translate(0, .05, 0), pkM), new T.Mesh(new T.CylinderGeometry(.17, .2, .14, 20).translate(0, .15, 0), whM), new T.Mesh(new T.CylinderGeometry(.24, .24, .02, 20, 1, false, -.9, 1.8).translate(0, .02, .07), pkM)); c.position.set(X0 - .28, 1.13 + .94, wz); c.scale.setScalar(.885); c.rotation.y = -Math.PI / 2; g.add(c); }
     // 길 쪽 벽: 음식 포스터
     ['pork', 'chick', 'ade'].forEach((id, i) => { const m = MENU.find(q => q.id == id), t = X.tx(X.cv(384, 512, (c, W, h) => { c.fillStyle = ['#ffd35c', '#fff1da', '#ffc7d6'][i]; c.fillRect(0, 0, W, h); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(W / 2, 200, 168, 0, 7); c.fill(); food(c, id, W / 2, 205, 300); c.fillStyle = '#3a2a22'; c.textAlign = 'center'; c.font = `58px ${X.FB}`; c.fillText(m.name, W / 2, 428, 350); c.font = `700 30px ${X.F}`; c.fillStyle = '#b83f66'; c.fillText(m.note, W / 2, 476, 350); })), e = add(new T.PlaneGeometry(1.5, 2), std(0xffffff, .6, { map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 }), 0), z = -4 + i * 2.35; e.position.set(X0 - .06, 1.95, z); e.rotation.y = -Math.PI / 2; add(bx(.05, 2.14, 1.64, X0 - .02, 1.95, z), wh); });
     // 주문판

@@ -1,11 +1,12 @@
 // 주유소와 기름(배터리) 게이지
 import * as T from 'three';
-import { VIP } from './vip.js?v=335';
-import { clamp, lerp, sm } from './map.js?v=335';
-import { vc, ring } from './props.js?v=335';
-import * as X from './tex.js?v=335';
-import { MARKETS, stall } from './market.js?v=335';
-import { office } from './police.js?v=335';
+import { VIP } from './vip.js?v=343';
+import { clamp, lerp, sm } from './map.js?v=343';
+import { vc, ring } from './props.js?v=343';
+import * as X from './tex.js?v=343';
+import { MARKETS, stall } from './market.js?v=343';
+import { office } from './police.js?v=343';
+import { statue } from './fleet.js?v=343';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 실제 제주 주유소 자리 (OpenStreetMap). [위도-33, 경도-126] x 10000
@@ -66,12 +67,12 @@ function kit() {
 // 모서리를 도는 방향: 모형의 x = 길 방향, z = 길에서 멀어지는 쪽
 export function station(W, p) {
   const C = W.C, K = p.m == 2 ? office() : p.m ? stall() : kit(), y = C.land(p.ax, p.az), ry = Math.atan2(-p.dz, p.dx), at = (u, v) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v], put = (g, m, cast, x = p.ax, z = p.az, Y = y) => { const e = W.add(g, m, { cast }); e.position.set(x, Y, z); e.rotation.y = ry; return e; };
-  if (W.keep) for (const g of [K.body, K.lamp, K.sign, K.pole, K.board]) W.keep.add(g);
+  if (W.keep) for (const g of [K.body, K.lamp, K.sign, K.pole, K.board, K.stone]) if (g) W.keep.add(g);
   { // 콘크리트 마당: 땅 모양을 그대로 따라간다
     const nu = 17, nv = 11, P = [], Q = [], I = [], a = new T.Color('#8f8e87'), b = new T.Color('#7b7a74'), c = new T.Color(); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = lerp(-U0, U0, i / nu), v = lerp(V0, V1, j / nv), [x, z] = at(u, v); P.push(x, C.ground(x, z) + .035, z); c.copy(a).lerp(b, .5 + .5 * Math.sin(u * 1.7 + v * 2.3) * Math.sin(v * 1.1 - u * .6)); if (!p.m && Math.abs(v + 3.2) < 1.2 && Math.abs(u) < 7) c.multiplyScalar(.86); Q.push(c.r, c.g, c.b); if (i < nu && j < nv) { const k = j * (nu + 1) + i, w = nu + 1; I.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.computeVertexNormals(); W.add(g, K.slab, { order: .05 });
   }
-  const hide = [put(K.body, K.m, 1), put(K.lamp, K.l, 0), put(K.sign, K.s, 0)], box = (u0, v0, u1, v1) => { const q = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]; return q.map((a, i) => [...a, ...q[(i + 1) % 4]]); };
+  const hide = [put(K.body, K.m, 1), put(K.lamp, K.l, 0), put(K.sign, K.s, 0)]; for (const [u, v] of K.stones || []) { const [x, z] = at(u, v), e = put(K.stone, K.m, 1, x, z, y + .12); e.scale.setScalar(2.3); hide.push(statue(e, 1, 0, 1)); } const box = (u0, v0, u1, v1) => { const q = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]; return q.map((a, i) => [...a, ...q[(i + 1) % 4]]); };
   const S = p.m ? K.block.flatMap(b => box(...b)) : [...box(-6, 7.6, 4, 10.8), ...box(-5.2, -.62, 5.2, .62), ...box(5, 7.8, 7, 9.1)], [px, pz] = at(14.4, -6.6), post = [px, pz, .3]; const poly = p.m ? K.area.map(a => at(...a)) : [at(-7.5, -4.7), at(7.5, -4.7), at(7.5, 10.8), at(-7.5, 10.8)], B = { p: poly, y, h: K.h || 6.2, ar: 170, key: 'f' + Math.round(p.ax) + ',' + Math.round(p.az), tint: ['#f1efe8', '#1f8f92', '#cfd2cf', '#8d9290', '#ef8a24'], hide };
   for (const [u, v] of p.m ? K.post : [[-6, 0], [6, 0]]) { const [x, z] = at(u, v), q = [x, z, .3]; q.b = B; W.points.push(q); } for (const s of S) { s.b = B; W.solids.push(s); } post.o = [put(K.pole, K.m, 1, px, pz, C.land(px, pz)), put(K.board, K.s, 0, px, pz, C.land(px, pz))]; post.keep = 1; W.points.push(post); p.B = B;
 }

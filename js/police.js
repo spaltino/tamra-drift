@@ -1,10 +1,11 @@
 // 경찰: 안전 점수가 0점이 되면 경찰차가 쫓아온다. 잡히면 수달경찰 본부에서 다시 출발한다
 import * as T from 'three';
-import { clamp, lerp } from './map.js?v=335';
-import { vc } from './props.js?v=335';
-import * as X from './tex.js?v=335';
-import { person, pose } from './events.js?v=335';
-import { CARS, buildCar } from './cars.js?v=335';
+import { clamp, lerp } from './map.js?v=343';
+import { vc } from './props.js?v=343';
+import * as X from './tex.js?v=343';
+import { person, pose } from './events.js?v=343';
+import { CARS, buildCar } from './cars.js?v=343';
+import { FLEET, vehicle } from './fleet.js?v=343';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 const bx = (w, h, d, x, y, z, c) => vc(new T.BoxGeometry(w, h, d).translate(x, y, z), c), cy = (a, b, h, x, y, z, c, n = 16) => vc(new T.CylinderGeometry(a, b, h, n).translate(x, y, z), c), ang = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -28,26 +29,33 @@ export class Cop {
   constructor(o) { this.o = o; this.st = 'off'; this.T = []; this.$ = i => document.getElementById(i); this.v = 0; }
   get on() { return this.st != 'off'; }
   get hold() { return this.st == 'got'; }
-  reset() { this.st = 'off'; this.T = []; this.C = null; this.stop = 0; if (this.g) this.g.visible = false; if (this.p) this.p.visible = false; this.hud(); }
+  reset() { if (this.F) { this.o.upright(this.F); this.F = null; } this.st = 'off'; this.T = []; this.C = null; this.stop = 0; if (this.g) this.g.visible = false; if (this.p) this.p.visible = false; this.hud(); }
   build() {
+    if (FLEET.patrol) { const g = this.g = vehicle('patrol'); this.red = g.userData.red; this.blue = g.userData.blue; this.d = new this.o.Drive(g); g.visible = false; this.o.S.add(g); return; }
     const { S, deco } = this.o, c = { ...CARS.find(c => c.id == 'ev'), colors: [['', '#f4f6f6', '#f4f6f6']] }, g = this.g = buildCar(c, 0); g.userData.setColor(0); g.updateWorldMatrix(true, true); const P = deco.parts(g), tx = X.tx(X.cv(1024, 192, q => { q.fillStyle = '#1c4f9c'; q.fillRect(0, 34, 1024, 124); q.fillStyle = '#ffd23f'; q.fillRect(0, 158, 1024, 18); badge(q, 150, 96, 78); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#fff'; q.font = `104px ${X.FB}`; q.fillText('수달경찰', 560, 100); }));
     g.add(new T.Mesh(deco.skin(g, P, [.02, .76, .36, 1.95], 1), new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
     const y = deco.hit(g, P, [0, 5, -.2], [0, -1, 0])?.y ?? 1.55, bar = new T.Group(); this.red = new T.MeshStandardMaterial({ color: '#d8161c', emissive: '#ff1a10', roughness: .3 }); this.blue = new T.MeshStandardMaterial({ color: '#1546d8', emissive: '#1f5bff', roughness: .3 }); const b = (x, m, w = .44) => { const e = new T.Mesh(new T.BoxGeometry(w, .13, .24), m); e.position.x = x; e.castShadow = true; bar.add(e); }; b(-.33, this.red); b(.33, this.blue); b(0, new T.MeshStandardMaterial({ color: '#e8ecec', roughness: .4 }), .22); bar.position.set(0, y + .075, -.2); g.add(bar);
     this.d = new this.o.Drive(g); g.visible = false; S.add(g);
   }
   // 신고가 들어갔다: 잠시 뒤 뒤쪽에서 나타난다
-  call() { if (this.on) return; if (!this.g) this.build(); this.st = 'call'; this.t = 1.7; this.held = this.lost = 0; this.o.say(1, '언니, 경찰차가 와!', 1.5); }
+  call(hit) { if (this.on) return; if (!this.g) this.build(); this.why = hit == 'air' ? '삐뽀삐뽀! 수달경찰 출동!' : hit ? '경찰차를 밀쳤어요! 수달경찰이 쫓아와요' : ''; this.st = 'call'; this.t = hit == 'air' ? 3.4 : 1.7; this.held = this.lost = 0; this.o.say(1, hit == 'air' ? '언니! 공항이 없어졌어!' : '언니, 경찰차가 와!', hit == 'air' ? 2.6 : 1.5); }
+  // 벽뚫고퓨처가 쫓아온 경찰차를 밀어 버린다: 구르다가 사라지고 추격이 끝난다
+  near(s, k) { const { me } = this.o; if (!/run|foot|back/.test(this.st)) return false; const x = this.d.x - me.x, z = this.d.z - me.z, D = Math.hypot(x, z); return D < me.c.L * .5 * me.sc + 2.8 && (x * s + z * k) * Math.sign(me.v) > D * .55; }
+  fly() { this.F = { d: this.d, g: this.g, hit: null }; this.o.shove(this.F); if (!this.p?.visible) { const d = this.d; this.o.G.ev?.talk('으아악! 내 경찰차!', () => [d.x, this.g.position.y + 2.2, d.z], 2.6, this); } else this.speak('으아악! 내 경찰차!', 2.6); this.st = 'fly'; this.hud(); }
+  // 순찰하던 경찰차를 박았다: 그 자리에서 경찰이 내려 잡으러 온다
+  nab(t) { const { G, C, me, say } = this.o; if (this.on || G.mode != 'drive') return false; if (!this.g) this.build(); const d = this.d; d.put(t.d.x, t.d.z, t.d.yaw); d.v = 0; this.g.visible = true; this.C = C; this.T = [[me.x, me.z]]; this.held = this.lost = this.age = this.stop = 0; this.out(); this.speak('경찰차를 박으시면 어떡해요!', 2.6); this.o.toast('경찰차와 부딪혔어요! 경찰이 잡으러 와요', 3.4, 1); say(1, '언니, 하필 경찰차야!', 2); return true; }
   // 나타날 자리: 내가 지나온 길의 70m 뒤. 방금 출발했으면 길을 따라 뒤쪽
   place() {
     const { me, C } = this.o, d = this.d; let L = this.T, s = 0, i = L.length - 1, a = [me.x, me.z]; for (; i >= 0 && s < GAP; i--) { s += Math.hypot(L[i][0] - a[0], L[i][1] - a[1]); a = L[i]; }
-    if (s < GAP * .7) { const n = C.near(me.x, me.z, 60), k = n && Math.sin(me.yaw) * n.dx + Math.cos(me.yaw) * n.dz < 0 ? -1 : 1; L = []; if (n) for (let e = GAP; e > 4; e -= 3) { const v = n.s - k * e; if (v < 2 || v > n.r.len - 2) continue; const q = C.at(n.r, v); L.push([q.x, q.z]); } i = -1; if (!L.length) L.push([me.x - Math.sin(me.yaw) * 14, me.z - Math.cos(me.yaw) * 14]); }
+    if (s < GAP * .7) { const n = C.near(me.x, me.z, 60), k = n && Math.sin(me.yaw) * n.dx + Math.cos(me.yaw) * n.dz < 0 ? -1 : 1; L = []; if (n) for (const q of [k, -k]) for (let e = GAP; e > 4 && (q == k || L.length < 12 || L.o); e -= 3) { const v = n.s - q * e; if (v < 2 || v > n.r.len - 2) continue; if (q != k && !L.o) { L.length = 0; L.o = 1; } const w = C.at(n.r, v); L.push([w.x, w.z]); } i = -1; if (!L.length) L.push([me.x - Math.sin(me.yaw) * 14, me.z - Math.cos(me.yaw) * 14]); }
     this.T = L.slice(i + 1); const p = this.T[0], q = this.T[1] || [me.x, me.z]; d.put(p[0], p[1], Math.atan2(q[0] - p[0], q[1] - p[1])); d.v = Math.max(6, Math.abs(me.v) * .6); this.g.visible = true;
   }
   step(dt) {
     const { G, C, me, sound, toast, say } = this.o; if (!me || G.mode != 'drive') { if (this.on && G.mode == 'done') this.reset(); return; } const low = !me.alt && !me.wet;
     if (this.C != C) { const run = this.C && /run|foot|back/.test(this.st); this.C = C; this.T = []; if (run) { if (this.p) this.p.visible = false; this.st = 'run'; this.place(); } }
     { const L = this.T, e = L.at(-1); if (low && (!e || Math.hypot(e[0] - me.x, e[1] - me.z) > 2.5)) L.push([me.x, me.z]); if (!this.on && L.length > 60) L.shift(); } if (!this.on) return;
-    if (this.st == 'call') { this.t -= dt; if (this.t <= 0) { this.place(); this.st = 'run'; this.age = 0; toast('삐뽀삐뽀! 안전 0점, 수달경찰 출동! 잡히면 경찰서로 가요', 3.6, 1); } this.hud(); return; }
+    if (this.st == 'fly') { this.o.tumble(this.F, dt); this.D = 40; this.lights(dt, 40); if (this.p?.visible) pose(this.p, G.t, 0); if (this.F.hit.t > 4) { this.reset(); toast('경찰차를 밀어냈어요! 얼른 달아나요', 3); } return; }
+    if (this.st == 'call') { this.t -= dt; if (this.t <= 0) { this.place(); this.st = 'run'; this.age = 0; toast(this.why || '삐뽀삐뽀! 안전 0점, 수달경찰 출동! 잡히면 경찰서로 가요', 3.6, 1); } this.hud(); return; }
     const d = this.d, D = Math.hypot(me.x - d.x, me.z - d.z), touch = me.c.L * .5 * me.sc + 2.4; this.D = D;
     if (this.st == 'got') { d.v = lerp(d.v, 0, 1 - Math.exp(-dt * 5)); this.go(dt); this.walk(dt, 0); this.t -= dt; if (this.t <= 0) { this.st = 'off'; this.o.jail(); } this.lights(dt, D); this.hud(); return; }
     this.lost = D > FAR || me.alt > 12 || me.wet ? this.lost + dt : Math.max(0, this.lost - dt); if (this.st != 'foot') this.age += dt;
@@ -83,7 +91,7 @@ export class Cop {
   }
   go(dt) { const d = this.d, { C } = this.o, x = d.x + Math.sin(d.yaw) * d.v * dt, z = d.z + Math.cos(d.yaw) * d.v * dt, n = C.near(x, z, 12); if (C.land(x, z) > .2 || n && n.e < 0) { d.x = x; d.z = z; } else d.v = 0; d.spin += d.v * dt / d.c.wr; d.pose(dt); this.g.userData.tail.emissiveIntensity = .5; }
   lights(dt, D) { const { G, sound } = this.o, k = Math.floor(G.t * 7) % 2; this.red.emissiveIntensity = k ? 5 : .15; this.blue.emissiveIntensity = k ? .15 : 5; if (this.st != 'got' && (this.sn = (this.sn || 0) - dt) < 0) { this.sn = .46; this.sk = !this.sk; const v = .13 * clamp(1.15 - D / 190, .12, 1); sound.note(this.sk ? 960 : 720, .44, 0, 'triangle', v); sound.note((this.sk ? 960 : 720) * 2, .4, 0, 'sine', v * .3); } }
-  hud() { const e = this.$('cop'), s = this.st == 'run' ? `경찰차 ${Math.max(1, Math.round(this.D || GAP))}m 뒤` : this.st == 'foot' ? (this.held ? '문을 열려고 해요!' : '경찰이 걸어와요!') : this.st == 'back' ? '지금이에요, 출발!' : this.st == 'call' ? '경찰 출동!' : this.st == 'got' ? '잡혔어요!' : ''; if (s != this.hs) { this.hs = s; e.lastChild.textContent = s; e.classList.toggle('on', !!s); } }
+  hud() { const e = this.$('cop'), s = this.st == 'run' ? `경찰차 ${Math.max(1, Math.round(this.D || GAP))}m 뒤` : this.st == 'foot' ? (this.held ? '문을 열려고 해요!' : '경찰이 걸어와요!') : this.st == 'back' ? '지금이에요, 출발!' : this.st == 'call' ? '경찰 출동!' : this.st == 'got' ? '잡혔어요!' : this.st == 'fly' ? '경찰차를 밀어냈어요!' : ''; if (s != this.hs) { this.hs = s; e.lastChild.textContent = s; e.classList.toggle('on', !!s); } }
   map(g, f, w, h, r = 6.5, L = this.o.C.fuels) {
     for (const p of L || []) { if (p.m != 2) continue; const [x, y] = f(p.ax, p.az); if (x < 3 || y < 3 || x > w - 3 || y > h - 3) continue; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r + 2, 0, 7); g.fill(); g.fillStyle = '#1c4f9c'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, k = r * (i % 2 ? .32 : .74); g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * k, y + Math.sin(a) * k); } g.fill(); }
     if (/run|foot|back/.test(this.st) && L == this.o.C.fuels) { const [x, y] = f(this.d.x, this.d.z); if (x > 3 && y > 3 && x < w - 3 && y < h - 3) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.fillStyle = Math.floor(this.o.G.t * 5) % 2 ? '#e01f1f' : '#1f5bff'; g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.fill(); } }

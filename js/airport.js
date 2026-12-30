@@ -1,11 +1,12 @@
 // 제주공항 1층 도착장: 게이트, 3층 출발 고가, 순환로, 주차장, 활주로 쪽 비행기. 길 모양은 실제 지도를 따른다
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, kind } from './map.js?v=335';
-import { CARS, buildCar, buildBus } from './cars.js?v=335';
-import * as X from './tex.js?v=335';
-import { mark, claim, settle } from './smash.js?v=335';
-import { Bricks, mats, HALL, GATE, STUCCO } from './build.js?v=335';
+import { clamp, lerp, sm, rng, kind } from './map.js?v=343';
+import { CARS, buildCar, buildBus } from './cars.js?v=343';
+import * as X from './tex.js?v=343';
+import { mark, claim, settle } from './smash.js?v=343';
+import { fence } from './fence.js?v=343';
+import { Bricks, mats, HALL, GATE, STUCCO } from './build.js?v=343';
 
 export const AP = { x: 818, z: -150, r: 165 }; // 공항 안쪽 범위
 // 순환로에서 도로 시작부터 잰 자리: 1층 앞 직선, 서쪽 굽이, 남쪽 굽이, 공항로로 나가는 곳, 사거리
@@ -36,7 +37,7 @@ export const AIRPORT = {
     { const Q = [], J = []; let n = 0; for (let s = a; s <= b; s += 2, n++) { const [x, z] = this.side(G, s, hw + .02), h = C.road(x, z); Q.push(x, h - .1, z, x, h + .175, z); if (n) { const k = n * 2; J.push(k - 2, k, k - 1, k - 1, k, k + 1); } } add(this.geo(Q, J), std(0xcfccc2, .8, { side: T.DoubleSide })).userData.stay = 1; }
     const fr = []; this.gateAt = [];
     for (let k = 0; k < 5; k++) { const s = GS.g0 + 1 + k * 10.2, d = wall(s) - .55, [x, z, q] = this.side(G, s, d), ry = Math.atan2(q.dz, -q.dx), gy = C.road(...this.side(G, s, hw + 2)) + .17, M = new T.Matrix4().makeRotationY(ry).setPosition(x, gy, z); fr.push(...[bx(6.6, .56, .5, 0, 3.24, .12), bx(7.0, .14, 2.3, 0, 3.62, .85), bx(.09, .09, 2.2, -3.1, 3.5, .85), bx(.09, .09, 2.2, 3.1, 3.5, .85), bx(6.3, .07, .9, 0, .02, .55), bx(.28, 3.5, .9, -3.2, 1.75, .1), bx(.28, 3.5, .9, 3.2, 1.75, .1)].map(g => g.applyMatrix4(M))); { const e = Q.spot(x, z, q.dz, -q.dx, 6.2); Q.wall(e, gy, gy, gy + 2.98, GATE, '#d8d8d4', 1, .11 + k * .17, .16, 0, 6.2, 6.2); } const n = 5 - k, tx = X.tx(X.cv(768, 128, (g, w, h) => { g.fillStyle = '#20262b'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7c51e'; g.beginPath(); g.roundRect(14, 12, 104, 104, 14); g.fill(); g.fillStyle = '#15181b'; g.font = `700 86px ${X.F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(6 - n, 66, 68); g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = `700 58px ${X.F}`; g.fillText('1층 도착', 144, 48); g.font = `600 34px ${X.F}`; g.fillStyle = '#cfd6da'; g.fillText('Arrivals', 146, 98); g.fillStyle = '#fff'; g.textAlign = 'right'; g.font = `600 40px ${X.F}`; g.fillText(['버스', '버스', '택시', '승용차', '렌터카'][k], w - 26, 66); })), sg = add(new T.PlaneGeometry(6.6, 1.1), std(0xffffff, .5, { map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .5 }), { cast: 0 }); sg.applyMatrix4(new T.Matrix4().makeTranslation(0, 4.3, 2.06).premultiply(M)); fr.push(bx(6.7, 1.2, .3, 0, 4.3, 1.88).applyMatrix4(M)); this.gateAt.push([x, z]); }
-    add(nu(fr), std(0xb9bebe, .36, { metalness: .55 }), { cast: 1 }); { const B = mats(lo), hide = this.G.children.slice(k0).filter(m => !m.userData.stay), BL = [], ms = {}; claim(Q, m0, tp, y, own, BL).hide = hide; C.term = tp; for (const [g, k] of Q.out()) ms[k] = add(g, B[k], { cast: 1 }); settle(BL, ms); }
+    add(nu(fr), std(0xb9bebe, .36, { metalness: .55 }), { cast: 1 }); { const B = mats(lo), hide = this.G.children.slice(k0).filter(m => !m.userData.stay), BL = [], ms = {}; Object.assign(claim(Q, m0, tp, y, own, BL), { hide, air: 1 }); C.term = tp; for (const [g, k] of Q.out()) ms[k] = add(g, B[k], { cast: 1 }); settle(BL, ms); }
     { const L = []; for (let s = a + 2; s < b; s += 2.1) { if (Math.abs((s - GS.g0 - 1 + 5.1) % 10.2 - 5.1) < 1.6) continue; const [x, z] = this.side(G, s, hw + .42); L.push([x, C.road(x, z) + .17, z, 1]); this.points.push(kind([x, z, .1], 'e')); } this.scatter([[nu([cy(.075, .075, .78, 0, .39, 0, 10)]), std(0x4b5257, .5, { metalness: .5 })]], L); }
     { const W = [], WI = [], WU = []; for (const s of [GS.g0 + 11.6, GS.g0 + 32]) for (let x = -hw + .7; x < hw - .4; x += .95) this.ribbon(W, WI, WU, G, s, s + 3.2, x, .5, .06 + (G.lift || 0)); const m = this.paintMat(0xdedcd3); add(this.geo(W, WI, WU), m, { order: .2 }); }
     yield; // ---------- 3층 출발 고가 ----------
@@ -68,7 +69,7 @@ export const AIRPORT = {
     for (const [s, k] of [[GS.g0 + 22, -1], [GS.g0 + 34, -1]]) { const [x, z, q] = this.side(G, s, k * (hw + 2.6)); if (this.clear(x, z, .8)) this.harubang(x, z, C.road(x, z), Math.atan2(-q.dz, q.dx), 1.15); }
     yield; // ---------- 활주로 쪽 ----------
     const tw = [[2.6, 24, 12], [5, 1, 24.5], [5.6, 3.6, 27], [5.2, .8, 29.2]].map(([r, h, yy], i) => new T.CylinderGeometry(r, i == 2 ? r * .86 : r, h, 16).translate(742, y + yy, -322)); add(mergeGeometries([tw[0], tw[1], tw[3]]), wh, { cast: 1 }); add(tw[2], std(0x24343d, .1, { metalness: .4 }));
-    this.planes([[800, -338, 0, '#f07f1d'], [862, -338, 0, '#c8372d'], [636, -228, .785, '#2a6fb0'], [690, -268, .785, '#f07f1d']]);
+    yield* fence(this, lo); this.planes([[800, -338, 0, '#f07f1d'], [862, -338, 0, '#c8372d'], [636, -228, .785, '#2a6fb0'], [690, -268, .785, '#f07f1d']]);
     yield; // ---------- 렌터카가 서 있는 자리: 1층 게이트 앞 갓길 ----------
     const [lx, lz, lq] = this.side(G, GS.g1 - 5, hw - 1.2); this.lot = { o: [lx, lz], v: [lq.dx, lq.dz], u: [-lq.dz, lq.dx], y: C.road(lx, lz), car: i => { const [x, z, q] = this.side(G, GS.g1 - 3.6 - i * 6.9, hw - 1.25); return [x, C.road(x, z) + .02, z, Math.atan2(q.dx, q.dz)]; } };
   },

@@ -1,6 +1,6 @@
 // 트리포로 만든 수달(언니)과 해달(동생). 관절은 여기서 심는다: 몸, 고개, 두 팔, 두 다리
 import * as T from 'three';
-import { clamp, lerp, sm, rest } from './map.js?v=335';
+import { clamp, lerp, sm, rest } from './map.js?v=343';
 const E = new T.Euler(), A = new T.Vector3(), K = 1.2, UP = {}, BONE = ['root', 'Spine02', 'Head', 'LeftArm', 'LeftForeArm', 'RightArm', 'RightForeArm', 'LeftUpLeg', 'RightUpLeg'], KID = { Spine02: 'root', Head: 'Spine02', LeftArm: 'Spine02', RightArm: 'Spine02', LeftForeArm: 'LeftArm', RightForeArm: 'RightArm', LeftUpLeg: 'root', RightUpLeg: 'root' };
 // at: 관절 자리(키 1), arm: 쉬는 팔의 방향, eye: [옆, 높이, 가로, 세로], lid: 눈꺼풀 색
 export const LOOK = {

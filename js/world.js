@@ -1,18 +1,19 @@
 // 제주 풍경: 하늘, 바다, 땅, 도로, 나무, 돌담, 건물, 공항, 목마등대
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=335';
-import * as X from './tex.js?v=335';
-import { Bricks, mats, photo, stones } from './build.js?v=335';
-import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=335';
-import { NATURE } from './nature.js?v=335';
-import { AIRPORT, AP, GS } from './airport.js?v=335';
-import { EXIT } from './exit.js?v=335';
-import { BURGER } from './burger.js?v=335';
-import { mark, claim, settle } from './smash.js?v=335';
-import { picker, boards, byBoard, stone } from './names.js?v=335';
-import { concrete } from './grime.js?v=335';
-import { station, inLot, onLot, toA } from './fuel.js?v=335';
+import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=343';
+import * as X from './tex.js?v=343';
+import { Bricks, mats, photo, stones } from './build.js?v=343';
+import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=343';
+import { NATURE } from './nature.js?v=343';
+import { AIRPORT, AP, GS } from './airport.js?v=343';
+import { EXIT } from './exit.js?v=343';
+import { BURGER } from './burger.js?v=343';
+import { mark, claim, settle } from './smash.js?v=343';
+import { picker, boards, byBoard, stone } from './names.js?v=343';
+import { concrete } from './grime.js?v=343';
+import { station, inLot, onLot, toA } from './fuel.js?v=343';
+import { liner, statue } from './fleet.js?v=343';
 export { SUN, HAZE, ZEN, SKY, DAY, sky };
 
 const wholeGen = function* (g) { if (g?.next) yield* g; }, lotPoly = p => [[-18, -9], [18, -9], [18, 12.2], [-18, 12.2]].flatMap(([u, v]) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v]);
@@ -130,12 +131,16 @@ al=max(mix(.30,1.,smoothstep(.0,1.3,dp)),clamp(F+f2,0.,1.));}c=mix(c,haze,1.-exp
   // ---------- 비행기 (공항 건물은 airport.js) ----------
   planes(ps) {
     const C = this.C;
-    const pl = this.plane = (tail = '#f07f1d') => { const g = new T.Group(), m = new T.MeshStandardMaterial({ color: 0xf5f6f4, roughness: .35 }), tm = new T.MeshStandardMaterial({ color: tail, roughness: .4 }), dk = new T.MeshStandardMaterial({ color: 0x2a3238, roughness: .3 }), a = (q, k) => { const e = new T.Mesh(q, k); e.castShadow = true; g.add(e); }; a(new T.LatheGeometry([[0, 15.5], [.7, 14.9], [1.4, 13.6], [1.85, 11.5], [1.9, 6], [1.9, -7], [1.5, -11], [.7, -15], [.15, -16.5], [0, -16.6]].map(p => new T.Vector2(...p)), 20).rotateX(Math.PI / 2), m); const w = (r0, r1, L, sw, x, y, z, th, dih = .08) => { const P = []; for (const q of [-1, 1]) { const v = [[0, 0, r0 / 2], [0, 0, -r0 / 2], [q * L, L * dih, -r1 / 2 - sw], [q * L, L * dih, r1 / 2 - sw]], T3 = q > 0 ? [[0, 3, 1], [1, 3, 2]] : [[0, 1, 3], [1, 2, 3]]; for (const f of T3) { for (const i of f) P.push(v[i][0] + x, v[i][1] + y + th, v[i][2] + z); for (const i of [...f].reverse()) P.push(v[i][0] + x, v[i][1] + y, v[i][2] + z); } } const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(P, 3)); e.computeVertexNormals(); return e; }; a(w(5.4, 1.5, 15.5, 7, 0, -.9, 1.5, .3), m); a(w(2.7, 1.1, 5.6, 2.6, 0, .7, -13.4, .15), m); const f = new T.Shape(); f.moveTo(-11, 1.2); f.lineTo(-14.6, 7.2); f.lineTo(-16.8, 7.2); f.lineTo(-15.6, .8); a(new T.ExtrudeGeometry(f, { depth: .26, bevelEnabled: false }).translate(0, 0, -.13).rotateY(-Math.PI / 2), tm); for (const q of [-1, 1]) { a(new T.CylinderGeometry(1, .8, 3.4, 16).rotateX(Math.PI / 2).translate(q * 5.2, -1.7, 3.2), tm); a(new T.CylinderGeometry(.85, .85, .1, 16).rotateX(Math.PI / 2).translate(q * 5.2, -1.7, 4.95), dk); a(new T.BoxGeometry(.05, .34, 19).translate(q * 1.86, .5, 1), dk); } a(new T.BoxGeometry(2, .5, .5).translate(0, .85, 13.4), dk); return g; };
-    for (const [x, z, r, c] of ps) { const p = pl(c); p.scale.setScalar(.8); p.position.set(x, C.land(x, z) + 2.6, z); p.rotation.y = r; this.G.add(p); }
+    const pl = this.plane = (tail = '#f07f1d') => { const g = new T.Group(), m = new T.MeshStandardMaterial({ color: 0xf5f6f4, roughness: .35 }), tm = new T.MeshStandardMaterial({ color: tail, roughness: .4 }), dk = new T.MeshStandardMaterial({ color: 0x2a3238, roughness: .3 }), a = (q, k) => { const e = new T.Mesh(q, k); e.castShadow = true; g.add(e); }; a(new T.LatheGeometry([[0, 15.5], [.7, 14.9], [1.4, 13.6], [1.85, 11.5], [1.9, 6], [1.9, -7], [1.5, -11], [.7, -15], [.15, -16.5], [0, -16.6]].map(p => new T.Vector2(...p)), 20).rotateX(Math.PI / 2), m); const w = (r0, r1, L, sw, x, y, z, th, dih = .08) => { const P = []; for (const q of [-1, 1]) { const v = [[0, 0, r0 / 2], [0, 0, -r0 / 2], [q * L, L * dih, -r1 / 2 - sw], [q * L, L * dih, r1 / 2 - sw]], T3 = q > 0 ? [[0, 3, 1], [1, 3, 2]] : [[0, 1, 3], [1, 2, 3]]; for (const f of T3) { for (const i of f) P.push(v[i][0] + x, v[i][1] + y + th, v[i][2] + z); for (const i of [...f].reverse()) P.push(v[i][0] + x, v[i][1] + y, v[i][2] + z); } } const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(P, 3)); e.computeVertexNormals(); return e; }; a(w(5.4, 1.5, 15.5, 7, 0, -.9, 1.5, .3), m); a(w(2.7, 1.1, 5.6, 2.6, 0, .7, -13.4, .15), m); const f = new T.Shape(); f.moveTo(-11, 1.2); f.lineTo(-14.6, 7.2); f.lineTo(-16.8, 7.2); f.lineTo(-15.6, .8); a(new T.ExtrudeGeometry(f, { depth: .26, bevelEnabled: false }).translate(0, 0, -.13).rotateY(-Math.PI / 2), tm); for (const q of [-1, 1]) { a(new T.CylinderGeometry(1, .8, 3.4, 16).rotateX(Math.PI / 2).translate(q * 5.2, -1.7, 3.2), tm); a(new T.CylinderGeometry(.85, .85, .1, 16).rotateX(Math.PI / 2).translate(q * 5.2, -1.7, 4.95), dk); a(new T.BoxGeometry(.05, .34, 19).translate(q * 1.86, .5, 1), dk); } a(new T.BoxGeometry(2, .5, .5).translate(0, .85, 13.4), dk); return liner(g, tail == '#2a6fb0' ? '' : tail); };
+    for (const [x, z, r, c] of ps) { const p = pl(c); p.scale.setScalar(.8); p.position.set(x, C.land(x, z) + 2.6, z); p.rotation.y = r; this.G.add(p); this.jet(p, x, z, r); }
     const rw = C.air.filter(a => a[0] == 'runway').sort((a, b) => b[1].length - a[1].length)[0][1], n = rw.length, A = [rw[0], rw[1]], B = [rw[n - 2], rw[n - 1]]; const [p0, p1] = A[0] > B[0] ? [A, B] : [B, A], dx = p1[0] - p0[0], dz = p1[1] - p0[1], L = Math.hypot(dx, dz), fl = pl('#f07f1d'); this.G.add(fl); fl.rotation.order = 'YXZ'; this.tick.push((t) => { const q = (t % 34) / 34 * 2600 - 300, u = Math.max(0, q - L * .55), y = C.land(p0[0] + dx * .5, p0[1] + dz * .5) + 3 + u * u / 5200; fl.position.set(p0[0] + dx / L * q, y, p0[1] + dz / L * q); fl.rotation.set(-Math.min(.2, u / 1600), Math.atan2(dx, dz), 0); fl.visible = q > 0 && q < 2200; });
   }
+  jet(p, x, z, r) { // 세워 둔 비행기: 동체와 날개에 부딪히고, 벽뚫고퓨처가 치면 기울며 주저앉는다
+    const s = Math.sin(r), c = Math.cos(r), at = L => L.map(([a, b]) => [x + c * a + s * b, z - s * a + c * b]), n = this.solids.length, H = at([[1.5, 9], [0, 12.6], [-1.5, 9], [-1.5, 1.6], [-12.2, -6.2], [-12.2, -7.2], [-1.5, -2.4], [-1.2, -9], [-4.6, -12.4], [0, -13.4], [4.6, -12.4], [1.2, -9], [1.5, -2.4], [12.2, -7.2], [12.2, -6.2], [1.5, 1.6]]), y = p.position.y; this.hit(H.flat());
+    const B = { p: H, y: y - 2.6, h: 5, ar: 150, key: 'j' + Math.round(x) + ',' + Math.round(z), tint: ['#f4f5f3', '#dfe3e4', '#8f999d', '#2f6fb0', '#2a3238'], hide: [p], jet: 1, fall: (k, fx, fz) => { const e = k * k; p.position.set(x + fx * e * 2.5, y - e * 5.4, z + fz * e * 2.5); p.rotation.set(e * .16, r + e * .22, e * .5); } }; for (const q of this.solids.slice(n)) q.b = B;
+  }
   harubang(x, z, y, ry, s = 1) { // 돌하르방
-    const e = (r, h, d, a, b, c) => new T.SphereGeometry(1, 16, 12).scale(r, h, d).translate(a, b, c), g = [new T.CylinderGeometry(.42, .5, 1.25, 16).translate(0, .62, 0), e(.46, .34, .42, 0, 1.2, 0), e(.38, .42, .37, 0, 1.68, .02), new T.CylinderGeometry(.33, .47, .16, 18).translate(0, 1.95, 0), e(.34, .26, .34, 0, 2.06, 0), e(.12, .1, .07, -.15, 1.74, .33), e(.12, .1, .07, .15, 1.74, .33), e(.075, .17, .1, 0, 1.6, .37), e(.17, .035, .05, 0, 1.4, .33), e(.13, .3, .1, -.34, .98, .24).rotateZ(0), e(.24, .1, .1, -.14, 1.02, .42), e(.24, .1, .1, .14, .8, .43), e(.13, .3, .1, .34, .88, .24), new T.BoxGeometry(1.2, .24, 1.1).translate(0, -.05, 0)].map(q => { q.deleteAttribute('uv'); return q.toNonIndexed(); }); const m = this.add(mergeGeometries(g), this.hm ||= this.rock({ k: .9, moss: .15, color: 0xd9d6d2 }), { cast: 1 }); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(s); this.points.push([x, z, .6 * s]);
+    const e = (r, h, d, a, b, c) => new T.SphereGeometry(1, 16, 12).scale(r, h, d).translate(a, b, c), g = [new T.CylinderGeometry(.42, .5, 1.25, 16).translate(0, .62, 0), e(.46, .34, .42, 0, 1.2, 0), e(.38, .42, .37, 0, 1.68, .02), new T.CylinderGeometry(.33, .47, .16, 18).translate(0, 1.95, 0), e(.34, .26, .34, 0, 2.06, 0), e(.12, .1, .07, -.15, 1.74, .33), e(.12, .1, .07, .15, 1.74, .33), e(.075, .17, .1, 0, 1.6, .37), e(.17, .035, .05, 0, 1.4, .33), e(.13, .3, .1, -.34, .98, .24).rotateZ(0), e(.24, .1, .1, -.14, 1.02, .42), e(.24, .1, .1, .14, .8, .43), e(.13, .3, .1, .34, .88, .24), new T.BoxGeometry(1.2, .24, 1.1).translate(0, -.05, 0)].map(q => { q.deleteAttribute('uv'); return q.toNonIndexed(); }); const m = this.add(mergeGeometries(g), this.hm ||= this.rock({ k: .9, moss: .15, color: 0xd9d6d2 }), { cast: 1 }); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(s); statue(m, 2.3, -.12); this.points.push([x, z, .6 * s]);
   }
   // ---------- 이호테우 목마등대 ----------
   goal() {

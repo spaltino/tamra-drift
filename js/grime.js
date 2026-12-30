@@ -1,5 +1,5 @@
 // 때와 얼룩: 물건 수는 그대로 두고 겉면만 바꾼다. 방호벽은 콘크리트, 버스는 흙먼지와 문 틈
-import { NOISE } from './sky.js?v=335';
+import { NOISE } from './sky.js?v=343';
 const patch = (m, key, body, rough = '') => {
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 gW,gL,gN;varying float gI;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 a=vec4(transformed,1.);gI=0.;\n#ifdef USE_INSTANCING\na=instanceMatrix*a;gI=fract(sin(dot(floor(instanceMatrix[3].xz*4.),vec2(12.9898,78.233)))*4375.85);\n#endif\ngW=(modelMatrix*a).xyz;gL=position;gN=normal;}');

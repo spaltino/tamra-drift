@@ -1,6 +1,6 @@
 // 불도저가 부수는 것(건물, 밭담, 나무, 기둥)과 바다 위의 물살
 import * as T from 'three';
-import { clamp, lerp, sm } from './map.js?v=335';
+import { clamp, lerp, sm } from './map.js?v=343';
 
 const cell = (W, x, z) => { const i = Math.floor(x / 10), j = Math.floor(z / 10); return W.hk ? W.hk(i, j) : (i + 2000) * 4096 + j + 2000; };
 const pkey = p => 'p' + Math.round(p[0] * 10) + ',' + Math.round(p[1] * 10);
@@ -27,27 +27,27 @@ export class Rubble {
 export class Wreck {
   constructor(rub) { this.rub = rub; this.run = []; this.undo = []; this.gone = new Set(); this.zero(); }
   // 종류별로 부순 개수: b 건물, t 나무, w 벽, p 전봇대, c 자동차, e 기타
-  zero() { this.n = 0; this.c = { b: 0, t: 0, w: 0, p: 0, c: 0, e: 0 }; }
+  zero() { this.n = 0; this.jets = 0; this.c = { b: 0, t: 0, w: 0, p: 0, c: 0, e: 0 }; }
   // 못 부수는 건물: 따로 만든 건물(해달버거, 주유소, 공항, 미술관)과 이름돌, 이름난 곳에 있는 건물
   firm(C, b) {
-    if (b.hide || b.dine || b.keep) return true; if (b.vip !== undefined) return b.vip; if (C.term && b.p.some(([x, z]) => edge(C.term, x, z) < 45)) return b.vip = true; const to = C.nameAt; if (!to) return false; const L = C.vips ||= (this.list || []).map(q => to(q[1], q[2])).filter(q => C.inside(q[0], q[1], 0)), [cx, cz] = cen(b.p), n = b.p.length;
+    if (b.jet) return false; if (b.hide || b.dine || b.keep) return true; if (b.vip !== undefined) return b.vip; if (C.term && b.p.some(([x, z]) => edge(C.term, x, z) < 45)) return b.vip = true; const to = C.nameAt; if (!to) return false; const L = C.vips ||= (this.list || []).map(q => to(q[1], q[2])).filter(q => C.inside(q[0], q[1], 0)), [cx, cz] = cen(b.p), n = b.p.length;
     return b.vip = L.some(([x, z]) => { if (Math.hypot(x - cx, z - cz) > 90) return false; let inn = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [ax, az] = b.p[i], [bx, bz] = b.p[j], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < 9) return true; if (az > z != bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) inn = !inn; } return inn; });
   }
   // 앞에서 닿는 것을 모두 부순다. 돌려주는 값: { b: 건물 수, w: 담과 나무 수 }
   hit(W, C, x, z, r, fx, fz, v) {
     const a = Math.floor(x / 10), b = Math.floor(z / 10), F = new Set(); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const s of W.H.get(W.hk(i, j)) || []) { let px = s[0], pz = s[1], q = r; if (s.length == 3) q += s[2]; else { const dx = s[2] - s[0], dz = s[3] - s[1], t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1)); px += dx * t; pz += dz * t; } if (Math.hypot(x - px, z - pz) < q) F.add(s); }
-    const o = { b: 0, w: 0, big: 0 }; this.px = x; this.pz = z; for (const s of F) { if (s.b) { if (!s.b.off && !this.firm(C, s.b)) { this.fell(W, C, s.b, fx, fz); o.b++; o.big = Math.max(o.big, s.b.ar); } } else if (s.length == 3 && !s.keep) { const k = this.knock(W, C, s, fx, fz, v); if (k) { o.w++; this.c[k]++; } } } this.n += o.b; this.c.b += o.b; return o;
+    const o = { b: 0, w: 0, big: 0, j: 0 }; this.px = x; this.pz = z; for (const s of F) { if (s.b) { if (!s.b.off && !this.firm(C, s.b)) { this.fell(W, C, s.b, fx, fz); if (s.b.jet) { o.j++; this.jets++; this.c.e++; continue; } o.b++; o.big = Math.max(o.big, s.b.ar); } } else if (s.length == 3 && !s.keep) { const k = this.knock(W, C, s, fx, fz, v); if (k) { o.w++; this.c[k]++; } } } this.n += o.b; this.c.b += o.b; return o;
   }
   drop(W, f, x0, z0, x1, z1) { for (let i = Math.floor(x0 / 10) - 1; i <= Math.floor(x1 / 10) + 1; i++) for (let j = Math.floor(z0 / 10) - 1; j <= Math.floor(z1 / 10) + 1; j++) { const k = W.hk(i, j), l = W.H.get(k); if (l) { const n = l.filter(s => !f(s)); if (n.length != l.length) { const cut = l.filter(f); W.H.set(k, n); if (!W.C.isl) this.undo.push(() => { const m = W.H.get(k) || []; for (const s of cut) if (!m.includes(s)) m.push(s); W.H.set(k, m); }); } } } }
   // 건물 한 채
   fell(W, C, B, fx, fz, quiet) {
     B.off = 1; if (!quiet) this.gone.add(B.key); const X = B.p.map(q => q[0]), Z = B.p.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z); this.drop(W, s => s.b == B, x0, z0, x1, z1);
-    const parts = (B.rg || []).map(([m, a, n]) => { const A = m.geometry.attributes.position; return { m, A, a, n, o: A.array.slice(a * 3, (a + n) * 3) }; }); if (!W.C.isl) this.undo.push(() => { B.off = 0; for (const p of parts) { p.A.array.set(p.o, p.a * 3); p.A.clearUpdateRanges(); p.A.needsUpdate = true; } for (const m of B.hide || []) m.visible = true; });
+    const parts = (B.rg || []).map(([m, a, n]) => { const A = m.geometry.attributes.position; return { m, A, a, n, o: A.array.slice(a * 3, (a + n) * 3) }; }); if (!W.C.isl) this.undo.push(() => { B.off = 0; for (const p of parts) { p.A.array.set(p.o, p.a * 3); p.A.clearUpdateRanges(); p.A.needsUpdate = true; } for (const m of B.hide || []) m.visible = true; B.fall?.(0, 0, 0); });
     const J = { B, parts, t: 0, d: quiet ? .001 : Math.min(1.9, .85 + B.h * .05), fx, fz, C }; if (quiet) { this.sink(J, 1); return; } this.run.push(J);
     const R = this.rub, area = B.ar, n = Math.min(R.n * .34 | 0, 34 + area / 3 | 0), [cx, cz] = cen(B.p), E = B.p.length; for (let i = 0; i < n; i++) { const e = Math.random() * E | 0, p = B.p[e], q = B.p[(e + 1) % E], t = Math.random(), k = Math.sqrt(Math.random()), far = area > 700 && Math.random() < .8, x = far ? this.px + fx * (4 + Math.random() * 26) - fz * (Math.random() - .5) * 34 : lerp(cx, lerp(p[0], q[0], t), k), z = far ? this.pz + fz * (4 + Math.random() * 26) + fx * (Math.random() - .5) * 34 : lerp(cz, lerp(p[1], q[1], t), k), ox = x - cx, oz = z - cz, l = Math.hypot(ox, oz) || 1, s = .16 + Math.pow(Math.random(), 2.6) * 1.05; R.piece(x, B.y + Math.random() * B.h, z, ox / l * (1 + Math.random() * 3) + fx * 2.5, 1 + Math.random() * 3.5, oz / l * (1 + Math.random() * 3) + fz * 2.5, s, B.tint[Math.random() * B.tint.length | 0]); }
     for (let i = 0; i < Math.min(R.N * .5, 10 + area / 14); i++) { const p = B.p[Math.random() * E | 0], k = Math.random(); const far = area > 700 && i % 4; R.dust(far ? this.px + fx * (3 + k * 24) - fz * (Math.random() - .5) * 30 : lerp(cx, p[0], k), B.y + Math.random() * 3, far ? this.pz + fz * (3 + k * 24) + fx * (Math.random() - .5) * 30 : lerp(cz, p[1], k), 5 + Math.random() * 5, .5); }
   }
-  sink(J, k) { const e = k * k, { B } = J, g = B.y - .5; for (const p of J.parts) { const A = p.A.array, o = p.o, jx = J.fx * e * 1.6, jz = J.fz * e * 1.6; if (k >= 1) { for (let i = 0; i < o.length; i += 3) { A[p.a * 3 + i] = o[0]; A[p.a * 3 + i + 1] = -60; A[p.a * 3 + i + 2] = o[2]; } } else for (let i = 0; i < o.length; i += 3) { const y = o[i + 1], h = clamp((y - g) / (B.h + 1)); A[p.a * 3 + i] = o[i] + jx * h * 2 + Math.sin(y * 3 + o[i + 2]) * e * .35; A[p.a * 3 + i + 1] = y - e * (B.h + 2.5) * (.35 + .65 * h); A[p.a * 3 + i + 2] = o[i + 2] + jz * h * 2 + Math.sin(y * 2.3 + o[i]) * e * .35; } p.A.addUpdateRange(p.a * 3, p.n * 3); p.A.needsUpdate = true; } if (k > .45) for (const m of B.hide || []) m.visible = false; }
+  sink(J, k) { const e = k * k, { B } = J, g = B.y - .5; for (const p of J.parts) { const A = p.A.array, o = p.o, jx = J.fx * e * 1.6, jz = J.fz * e * 1.6; if (k >= 1) { for (let i = 0; i < o.length; i += 3) { A[p.a * 3 + i] = o[0]; A[p.a * 3 + i + 1] = -60; A[p.a * 3 + i + 2] = o[2]; } } else for (let i = 0; i < o.length; i += 3) { const y = o[i + 1], h = clamp((y - g) / (B.h + 1)); A[p.a * 3 + i] = o[i] + jx * h * 2 + Math.sin(y * 3 + o[i + 2]) * e * .35; A[p.a * 3 + i + 1] = y - e * (B.h + 2.5) * (.35 + .65 * h); A[p.a * 3 + i + 2] = o[i + 2] + jz * h * 2 + Math.sin(y * 2.3 + o[i]) * e * .35; } p.A.addUpdateRange(p.a * 3, p.n * 3); p.A.needsUpdate = true; } B.fall?.(k, J.fx, J.fz); if (k > (B.fall ? .97 : .45)) for (const m of B.hide || []) m.visible = false; }
   // 담, 나무, 기둥 하나. 눈에 보이는 것을 찾지 못하면 그대로 둔다
   knock(W, C, s, fx, fz, v, quiet) {
     const G = [], own = C.isl ? [...W.ch.values()].filter(c => c.ok && c.points.includes(s)) : [], roots = own.length ? own.map(c => c.g) : [W.G], M = new T.Matrix4(), p = new T.Vector3(), seen = new Set(); let wall = 0;

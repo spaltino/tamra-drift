@@ -1,7 +1,7 @@
 // 오일장: 차 꾸미기 가게의 자리와 모형, 스티커와 지붕 장식 그림
 import * as T from 'three';
-import { vc } from './props.js?v=335';
-import * as X from './tex.js?v=335';
+import { vc } from './props.js?v=343';
+import * as X from './tex.js?v=343';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 실제 오일시장 자리 (OpenStreetMap). 이름은 게임식으로
@@ -53,7 +53,7 @@ let KIT; export function stall() {
   rows(3.8, (x, y, z, k) => { if (k % 2) L.push(bx(.42, .26, .34, x, y + .13, z, ['#e5483a', '#f3bb2b', '#2f8fd0', '#54a845'][k % 4]), bx(.44, .04, .08, x, y + .2, z, W)); else L.push(harubang().scale(.5, .5, .5).rotateY(Math.PI).translate(x, y, z)); });
   for (let k = 0; k < 6; k++) { const p = pinwheel(), x = 9.1 + k * .92; for (const g of [p.fan.translate(0, .5, 0), p.pole]) L.push(g.rotateY(Math.PI).scale(1.3, 1.3, 1.3).translate(x, .88, 5.4)); }
   // 입구 양쪽의 큰 돌하르방과 간판 기둥
-  for (const s of [-1, 1]) L.push(harubang().scale(2.3, 2.3, 2.3).rotateY(Math.PI).translate(s * 15.6, .12, 3.4), bx(1.5, .16, 1.5, s * 15.6, .08, 3.4, '#6a6762'), cy(.1, .1, 5.6, s * 5.2, 2.8, 8.7, '#8a5a34', 12));
+  for (const s of [-1, 1]) L.push(bx(1.5, .16, 1.5, s * 15.6, .08, 3.4, '#6a6762'), cy(.1, .1, 5.6, s * 5.2, 2.8, 8.7, '#8a5a34', 12));
   L.push(bx(10.9, 1.66, .16, 0, 4.85, 8.6, '#8a5a34'));
   // 만국기 대신 색색 깃발 줄
   const fl = (x0, y0, z0, x1, y1, z1) => { for (let k = 1; k < 16; k++) { const t = k / 16, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * .5; for (const o of [0, Math.PI]) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-.2, 0, 0, 0, -.42, 0, .2, 0, 0], 3)); L.push(vc(g.rotateY(o + Math.atan2(z1 - z0, x1 - x0) * -1).translate(x, y, z), ['#d8402f', '#f3bb2b', '#2f8f95', '#fff7e8', '#ef5a86'][k % 5])); } } };
@@ -63,5 +63,5 @@ let KIT; export function stall() {
     g.fillStyle = '#fff7e8'; g.fillRect(0, 0, 1024, 150); g.fillStyle = '#c4161c'; g.fillRect(0, 0, 1024, 12); g.fillRect(0, 138, 1024, 12); g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = `96px ${X.FB}`; g.fillStyle = '#2b1b10'; g.fillText('오일장 차 꾸미기', 512, 80); g.drawImage(pic('orange'), 22, 14, 122, 122); g.drawImage(pic('camellia'), 880, 14, 122, 122);
     g.fillStyle = '#c4161c'; g.fillRect(0, 162, 340, 350); g.fillStyle = '#fff'; g.font = `92px ${X.FB}`; g.fillText('오일장', 170, 240); g.font = `62px ${X.FB}`; g.fillStyle = '#ffd84d'; g.fillText('차 꾸미기', 170, 330); g.drawImage(pic('pinwheel'), 105, 375, 130, 130);
   })), f = (w, h, x, y, z, ry, a) => { const g = new T.PlaneGeometry(w, h).rotateY(ry).translate(x, y, z), q = g.attributes.uv; for (let i = 0; i < 4; i++) q.setXY(i, a[0] + (a[2] - a[0]) * q.getX(i), a[1] + (a[3] - a[1]) * q.getY(i)); return g; }, A = [0, 1 - 150 / 512, 1, 1], B = [0, 0, 340 / 1024, 1 - 162 / 512];
-  return KIT = { block: [[-14.6, 4.9, 14.6, 8.5]], post: [[-15.6, 3.4], [15.6, 3.4]], area: [[-14.6, 4.4], [14.6, 4.4], [14.6, 8.7], [-14.6, 8.7]], h: 6.2, body, lamp, pole, sign: f(10.6, 1.5, 0, 4.85, 8.51, Math.PI, A), board: mergeGeometries([f(2.4, 2.5, -.12, 4.1, 0, -Math.PI / 2, B), f(2.4, 2.5, .12, 4.1, 0, Math.PI / 2, B)]), m: new T.MeshStandardMaterial({ vertexColors: true, roughness: .72, envMapIntensity: .7 }), l: new T.MeshStandardMaterial({ color: '#fff', emissive: '#ffd98a', emissiveIntensity: 1.3 }), s: new T.MeshStandardMaterial({ map: sg, roughness: .7, emissive: '#ffffff', emissiveMap: sg, emissiveIntensity: .15 }), slab: new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }) };
+  return KIT = { stone: harubang().rotateY(Math.PI), stones: [[-15.6, 3.4], [15.6, 3.4]], block: [[-14.6, 4.9, 14.6, 8.5]], post: [[-15.6, 3.4], [15.6, 3.4]], area: [[-14.6, 4.4], [14.6, 4.4], [14.6, 8.7], [-14.6, 8.7]], h: 6.2, body, lamp, pole, sign: f(10.6, 1.5, 0, 4.85, 8.51, Math.PI, A), board: mergeGeometries([f(2.4, 2.5, -.12, 4.1, 0, -Math.PI / 2, B), f(2.4, 2.5, .12, 4.1, 0, Math.PI / 2, B)]), m: new T.MeshStandardMaterial({ vertexColors: true, roughness: .72, envMapIntensity: .7 }), l: new T.MeshStandardMaterial({ color: '#fff', emissive: '#ffd98a', emissiveIntensity: 1.3 }), s: new T.MeshStandardMaterial({ map: sg, roughness: .7, emissive: '#ffffff', emissiveMap: sg, emissiveIntensity: .15 }), slab: new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }) };
 }

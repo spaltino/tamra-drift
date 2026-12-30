@@ -1,13 +1,13 @@
 // 길에서 벌어지는 일: 뒤를 받힌 운전자의 항의, 히치하이킹, 섬 도착, 백록담 셀카
 import * as T from 'three';
-import { LIFE, life } from './life.js?v=335';
-import { clamp, lerp, sm } from './map.js?v=335';
-import { vc, ring } from './props.js?v=335';
+import { LIFE, life } from './life.js?v=343';
+import { clamp, lerp, sm } from './map.js?v=343';
+import { vc, ring } from './props.js?v=343';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { inGapa, inUdo, inBiya } from './places.js?v=335';
-import { DECK, CR } from './halla.js?v=335';
-import { SPOTS } from './album.js?v=335';
-import { OREUMS, hill } from './oreum.js?v=335';
+import { inGapa, inUdo, inBiya } from './places.js?v=343';
+import { DECK, CR } from './halla.js?v=343';
+import { SPOTS } from './album.js?v=343';
+import { OREUMS, hill } from './oreum.js?v=343';
 
 const KMH = 3.6, FAR = 3000, pickOne = L => L[Math.random() * L.length | 0], ro = s => { const k = (s.charCodeAt(s.length - 1) - 44032) % 28; return k && k != 8 ? '으로' : '로'; };
 const OUCH = ['아이쿠, 이게 뭐야?', '어이쿠! 뒤에서 쿵 했잖아요!', '아야야, 내 차!', '앗, 어제 산 차인데!', '아이고, 앞을 잘 보셔야죠!'], OUCHB = ['아이쿠, 이게 뭐야?', '어이쿠! 손님들이 다 놀랐잖아요!'];
@@ -23,7 +23,7 @@ export const tip = (w, hits, dozer) => Math.round(w * (dozer ? 1 : hits ? Math.m
 // ---------- 손을 흔드는 사람 ----------
 const FOLK = [{ top: '#e8b23a', leg: '#33475f', hair: '#2a211c', bag: '#b8442f' }, { top: '#4f8fc0', leg: '#c9b48e', hair: '#3a2a20', hat: '#e6d3a1' }, { top: '#d9707f', leg: '#3f4650', hair: '#1f1a18', long: 1, bag: '#5a7f5b' }, { top: '#6f9a63', leg: '#5a4a3c', hair: '#d9d6d0', hat: '#cdb277' }, { top: '#efeae0', leg: '#4c6a92', hair: '#54361f', long: 1, hat: '#efe2bd' }]; let SM;
 export function person(o) {
-  const who = o.cap ? '' : o.long ? 'woman' : 'man'; if (LIFE[who]) return life(who, o); // 못 불러왔으면 아래의 예전 모양
+  const who = o.cap ? 'police' : o.long ? 'woman' : 'man'; if (LIFE[who]) return life(who, o); // 못 불러왔으면 아래의 예전 모양
   const m = SM ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), skin = '#e3b08d', cap = (r, h, x, y, z) => new T.CapsuleGeometry(r, h, 6, 14).translate(x, y, z), sph = (r, x, y, z, a = 1, b = 1, c = 1) => new T.SphereGeometry(r, 18, 14).scale(a, b, c).translate(x, y, z), mesh = L => { const e = new T.Mesh(mergeGeometries(L), m); e.castShadow = true; return e; }, g = new T.Group();
   const L = [vc(cap(.2, .34, 0, 1.14, 0).scale(1, 1, .72), o.top), vc(sph(.19, 0, .86, 0, 1, .7, .75), o.leg), vc(cap(.055, .06, 0, 1.45, 0), skin), vc(sph(.125, 0, 1.6, 0, .94, 1.12, 1), skin), vc(sph(.135, 0, 1.635, -.022, .98, 1.02, 1), o.hair), vc(sph(.018, 0, 1.585, .128), skin)];
   for (const s of [-1, 1]) L.push(vc(sph(.0155, s * .045, 1.612, .112), '#1b1512')); L.push(vc(new T.TorusGeometry(.036, .008, 6, 12, Math.PI).rotateZ(Math.PI).translate(0, 1.56, .116), '#a4483f'));
