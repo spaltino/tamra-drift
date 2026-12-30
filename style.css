@@ -231,3 +231,13 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0}dt{font-si
 
 #via2.yg[aria-pressed=true]{background:#e2f0e4;border-color:#2d7a50}#via2.yg[aria-pressed=true] i{background-color:#2d7a50;border-color:#2d7a50}.short #trip #via2.yg small{display:block;margin:0;font-weight:600;color:#2d6a48}
 #order.yg .brand{color:#2d7a50}#order.yg #foods button[aria-pressed=true]{background:#e2f0e4;border-color:#2d7a50}#order.yg #foods small{color:#a3472c}#order.yg #buy:not(:disabled){background:#2d7a50}
+
+/* 타이틀: 곧게 선 좁고 굵고 각진 글씨, 헌정 문구, 한 줄 설명 */
+#load h1{font-size:clamp(38px,min(calc(var(--vh)*17.5),calc(var(--vw)*8.3)),140px);line-height:1.2;text-shadow:none}
+#load h1 small,#load h1 span{width:max-content;transform-origin:0 100%;transform:scaleX(.66);letter-spacing:-.035em;-webkit-text-stroke:.014em currentColor}
+#load h1 small{font-size:.6em;line-height:1.2;transform:scaleX(.7);text-shadow:0 .045em 0 #0a2a3a,0 .08em .3em #0a2a3acc}
+#load h1 span:last-child{text-shadow:0 .022em 0 #b4520a,0 .044em 0 #9a4306,0 .066em 0 #4a1f04,0 .1em .22em #0a2a3acc}
+#slogan{margin:.95em 0 0;font-size:clamp(13px,min(calc(var(--vw)*1.7),calc(var(--vh)*3.9)),20px);font-weight:700;line-height:1.35;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 1px 2px #0a2a3a,0 0 8px #0a2a3acc}
+.ready #slogan+#prog+#start{margin-top:16px}
+#tribute{position:absolute;left:calc(var(--l) + 2px);top:calc(var(--t) - 18px);z-index:1;margin:0;font-size:13px;line-height:15px;font-weight:600;color:#fff;opacity:.9;text-shadow:0 0 3px #000c,0 1px 2px #000a;pointer-events:none}
+@media (orientation:portrait){#slogan{white-space:normal;word-break:keep-all}}
