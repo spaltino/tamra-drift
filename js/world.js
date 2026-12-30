@@ -1,19 +1,19 @@
 // 제주 풍경: 하늘, 바다, 땅, 도로, 나무, 돌담, 건물, 공항, 목마등대
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=343';
-import * as X from './tex.js?v=343';
-import { Bricks, mats, photo, stones } from './build.js?v=343';
-import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=343';
-import { NATURE } from './nature.js?v=343';
-import { AIRPORT, AP, GS } from './airport.js?v=343';
-import { EXIT } from './exit.js?v=343';
-import { BURGER } from './burger.js?v=343';
-import { mark, claim, settle } from './smash.js?v=343';
-import { picker, boards, byBoard, stone } from './names.js?v=343';
-import { concrete } from './grime.js?v=343';
-import { station, inLot, onLot, toA } from './fuel.js?v=343';
-import { liner, statue } from './fleet.js?v=343';
+import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=348';
+import * as X from './tex.js?v=348';
+import { Bricks, mats, photo, stones } from './build.js?v=348';
+import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=348';
+import { NATURE } from './nature.js?v=348';
+import { AIRPORT, AP, GS } from './airport.js?v=348';
+import { EXIT } from './exit.js?v=348';
+import { BURGER } from './burger.js?v=348';
+import { mark, claim, settle } from './smash.js?v=348';
+import { picker, boards, byBoard, stone } from './names.js?v=348';
+import { concrete } from './grime.js?v=348';
+import { station, inLot, onLot, toA } from './fuel.js?v=348';
+import { liner, statue } from './fleet.js?v=348';
 export { SUN, HAZE, ZEN, SKY, DAY, sky };
 
 const wholeGen = function* (g) { if (g?.next) yield* g; }, lotPoly = p => [[-18, -9], [18, -9], [18, 12.2], [-18, 12.2]].flatMap(([u, v]) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v]);
@@ -22,7 +22,7 @@ export class World {
   async build(step) {
     const go = async (t, f) => { step(t); await rest(); await paced(f.call(this)); };
     await go('제주 땅을 펼치는 중', this.ground); await go('바다를 채우는 중', function* () { this.wv = yield* X.waves(); this.water(); }); await go('도로를 까는 중', this.roads); await go('한라산을 세우는 중', this.far);
-    await go('밭담을 쌓는 중', this.walls); await go('나무를 심는 중', this.trees); await go('유채꽃을 피우는 중', this.grass); await go('마을을 짓는 중', this.town); await go('공항 문을 여는 중', this.airport); await go('공항 나가는 길을 그리는 중', this.exit); await go('해달버거 문을 여는 중', function* () { yield* wholeGen(this.burger()); for (const p of this.C.fuels || []) { station(this, p); yield; } }); await go('목마등대를 세우는 중', this.goal); await go('억새를 심는 중', this.verge); await go('표지판을 다는 중', this.signs); this.solve();
+    await go('밭담을 쌓는 중', this.walls); await go('나무를 심는 중', this.trees); await go('유채꽃을 피우는 중', this.grass); await go('마을을 짓는 중', this.town); await go('공항 문을 여는 중', this.airport); await go('공항 나가는 길을 그리는 중', this.exit); await go('떡도날드 문을 여는 중', function* () { yield* wholeGen(this.burger()); for (const p of this.C.fuels || []) { station(this, p); yield; } }); await go('목마등대를 세우는 중', this.goal); await go('억새를 심는 중', this.verge); await go('표지판을 다는 중', this.signs); this.solve();
   }
   add(g, m, o = {}) { const e = new T.Mesh(g, m); e.castShadow = !!o.cast; e.receiveShadow = o.recv !== false; if (o.order) e.renderOrder = o.order; this.G.add(e); return e; }
   // ---------- 땅 ----------
@@ -159,7 +159,7 @@ al=max(mix(.30,1.,smoothstep(.0,1.3,dp)),clamp(F+f2,0.,1.));}c=mix(c,haze,1.-exp
   }
   camAt() { const { C } = this; return [[C.main, 700], [C.main, C.fork + 300], [C.sea, 640]]; }
   boards(post) {
-    const C = this.C, G = '#0c6b43', B = '#1a4f9c', m = C.main, f = C.fork, a = C.gate; post(a, GS.west + 12, 1, X.board(B, [['u', '출구 · 공항로', 'Exit'], ['l', '주차장', 'Parking']]), 4.8, 2.4, 5.4, 2.6); post(a, GS.south - 84, -1, X.board(B, [['l', '주차장 P1', 'Parking'], ['u', '출구', 'Exit']]), 4.8, 2.4, 5.4, 2.6); post(C.south, 196, 1, X.board(G, [['r', '도령로 · 노형', 'Doryeong-ro'], ['u', '신대로 · 시청', 'Sindae-ro']]), 5.6, 2.8, 5.8, 3); post(C.ramp, 96, 1, X.board('#b83f66', [['r', '해달버거', '도령로 159 · 드라이브스루']], 512, 144), 5, 1.4, 5.2, 2.6); post(C.dory, C.dory.len - 34, 1, X.board(G, [['r', '이호 · 애월', 'Iho · Aewol'], ['u', '노형 · 한라산', 'Nohyeong']]), 5.6, 2.8, 5.8, 3); post(a, GS.cross - 40, 1, X.board(G, [['r', '공항서로 · 이호', 'Gonghangseo-ro'], ['u', '공항로 · 제주시내', 'Gonghang-ro']]), 5.6, 2.8, 5.8, 3); post(m, 120, 1, X.board(G, [['u', '이호테우해변', 'Iho Tewoo Beach'], ['r', '도두항', 'Dodu Port']]), 5.6, 2.8, 5.9, 3.4); post(m, f - 260, 1, X.board(G, [['u', '일주서로', 'Iljuseo-ro'], ['u', '이호 · 애월', 'Iho · Aewol']]), 5.6, 2.8, 5.9, 3.4); post(m, f - 95, 1, X.board(B, [['r', '바다 길 · 해안도로', 'Coastal Road'], ['u', '빠른 길 · 일주서로', 'Fast Route']]), 6, 3, 5.9, 3.6); post(C.sea, 330, 1, X.board(B, [['l', '이호 목마등대', 'Horse Lighthouse']], 512, 144), 5, 1.4, 5.6, 2.4); post(m, m.len - 330, 1, X.board(B, [['u', '이호테우해변', 'Iho Tewoo Beach']], 512, 144), 5, 1.4, 5.6, 2.6);
+    const C = this.C, G = '#0c6b43', B = '#1a4f9c', m = C.main, f = C.fork, a = C.gate; post(a, GS.west + 12, 1, X.board(B, [['u', '출구 · 공항로', 'Exit'], ['l', '주차장', 'Parking']]), 4.8, 2.4, 5.4, 2.6); post(a, GS.south - 84, -1, X.board(B, [['l', '주차장 P1', 'Parking'], ['u', '출구', 'Exit']]), 4.8, 2.4, 5.4, 2.6); post(C.south, 196, 1, X.board(G, [['r', '도령로 · 노형', 'Doryeong-ro'], ['u', '신대로 · 시청', 'Sindae-ro']]), 5.6, 2.8, 5.8, 3); post(C.ramp, 96, 1, X.board('#b83f66', [['r', '떡도날드', '도령로 159 · 드라이브스루']], 512, 144), 5, 1.4, 5.2, 2.6); post(C.dory, C.dory.len - 34, 1, X.board(G, [['r', '이호 · 애월', 'Iho · Aewol'], ['u', '노형 · 한라산', 'Nohyeong']]), 5.6, 2.8, 5.8, 3); post(a, GS.cross - 40, 1, X.board(G, [['r', '공항서로 · 이호', 'Gonghangseo-ro'], ['u', '공항로 · 제주시내', 'Gonghang-ro']]), 5.6, 2.8, 5.8, 3); post(m, 120, 1, X.board(G, [['u', '이호테우해변', 'Iho Tewoo Beach'], ['r', '도두항', 'Dodu Port']]), 5.6, 2.8, 5.9, 3.4); post(m, f - 260, 1, X.board(G, [['u', '일주서로', 'Iljuseo-ro'], ['u', '이호 · 애월', 'Iho · Aewol']]), 5.6, 2.8, 5.9, 3.4); post(m, f - 95, 1, X.board(B, [['r', '해안도로 · 이호테우', 'Coastal Road'], ['u', '일주서로', 'Iljuseo-ro']]), 6, 3, 5.9, 3.6); post(C.sea, 330, 1, X.board(B, [['l', '이호 목마등대', 'Horse Lighthouse']], 512, 144), 5, 1.4, 5.6, 2.4); post(m, m.len - 330, 1, X.board(B, [['u', '이호테우해변', 'Iho Tewoo Beach']], 512, 144), 5, 1.4, 5.6, 2.6);
   }
   // 부딪힘 계산용 표
   solve() { const H = this.H = new Map(), k = (i, j) => (i + 2000) * 4096 + j + 2000, put = (x, z, v) => { const q = k(Math.floor(x / 10), Math.floor(z / 10)), l = H.get(q) || H.set(q, []).get(q); if (!l.includes(v)) l.push(v); }; for (const s of this.solids) { const L = Math.hypot(s[2] - s[0], s[3] - s[1]), n = Math.ceil(L / 4) || 1; for (let i = 0; i <= n; i++) put(lerp(s[0], s[2], i / n), lerp(s[1], s[3], i / n), s); } for (const p of this.points) put(p[0], p[1], p); this.hk = k; }

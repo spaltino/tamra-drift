@@ -1,10 +1,10 @@
-// 도령로 159(실제 드라이브스루 매장 자리)의 '해달버거': 가게, 주문판, 음식 모형, 주문하고 받는 순서
+// 도령로 159(실제 드라이브스루 매장 자리)의 '떡도날드': 가게, 주문판, 음식 모형, 주문하고 받는 순서
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm } from './map.js?v=343';
-import * as X from './tex.js?v=343';
-import { mark, claim, settle } from './smash.js?v=343';
-import { Bricks, mats, STUCCO, STONE, DINER } from './build.js?v=343';
+import { clamp, lerp, sm } from './map.js?v=348';
+import * as X from './tex.js?v=348';
+import { mark, claim, settle } from './smash.js?v=348';
+import { Bricks, mats, STUCCO, STONE, DINER } from './build.js?v=348';
 
 export const MENU = [ // id, 이름, 값, 설명
   { id: 'pork', name: '흑돼지버거', won: 7900, note: '두툼한 흑돼지 패티' }, { id: 'shrimp', name: '딱새우버거', won: 8500, note: '바삭한 딱새우 튀김' },
@@ -23,7 +23,7 @@ export function food(g, id, x, y, s) {
   g.restore();
 }
 export const icon = id => X.cv(144, 144, g => food(g, id, 72, 72, 122)).toDataURL();
-const logo = (g, w, h, dark) => { g.fillStyle = dark ? '#fff3df' : '#d9527b'; g.fillRect(0, 0, w, h); food(g, 'pork', h * .62, h * .5, h * .86); g.fillStyle = dark ? '#d9527b' : '#fff8ea'; g.font = `${h * .62}px ${X.FB}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('해달버거', h * 1.24, h * .55, w - h * 1.5); };
+const logo = (g, w, h, dark) => { g.fillStyle = dark ? '#fff3df' : '#d9527b'; g.fillRect(0, 0, w, h); food(g, 'pork', h * .62, h * .5, h * .86); g.fillStyle = dark ? '#d9527b' : '#fff8ea'; g.font = `${h * .62}px ${X.FB}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('떡도날드', h * 1.24, h * .55, w - h * 1.5); };
 
 // ---------- 음식 모형 ----------
 let FM; const vc = (g, c) => { const e = g.index ? g.toNonIndexed() : g; e.deleteAttribute('uv'); const k = new T.Color(c), a = new Float32Array(e.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) k.toArray(a, i); e.setAttribute('color', new T.BufferAttribute(a, 3)); return e; };
@@ -35,7 +35,7 @@ export function meal(id) {
   else { const p = id == 'pork' ? '#4f2d1c' : id == 'shrimp' ? '#ee8a4c' : '#d68b30'; cyl(.068, .062, .026, .013, '#c9803a'); cyl(.074, .074, .022, .037, p); L.push(vc(new T.BoxGeometry(.125, .005, .125).rotateY(.5).translate(0, .051, 0), id == 'chick' ? '#ff9d1e' : '#ffc93d')); const f = new T.CylinderGeometry(.08, .083, .008, 30, 1), q = f.attributes.position; for (let i = 0; i < q.count; i++) q.setY(i, q.getY(i) + Math.sin(i * 2.1) * .005); L.push(vc(f.translate(0, .058, 0), '#6fae3c')); L.push(vc(new T.SphereGeometry(.073, 26, 12, 0, 6.283, 0, Math.PI / 2).scale(1, .72, 1).translate(0, .062, 0), '#dc9445')); for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .012 + i * .0036; L.push(vc(new T.SphereGeometry(.0042, 6, 4).scale(1.5, .7, 1).translate(Math.cos(a) * r, .062 + Math.sqrt(Math.max(0, 1 - (r / .073) ** 2)) * .0525, Math.sin(a) * r), '#fff2cf')); } }
   const m = new T.Mesh(mergeGeometries(L), FM); m.castShadow = true; m.userData.id = id; return m;
 }
-export const bag = () => { const k = X.tx(X.cv(128, 128, g => { g.fillStyle = '#d8b888'; g.fillRect(0, 0, 128, 128); food(g, 'pork', 64, 58, 70); g.fillStyle = '#b83f66'; g.font = `24px ${X.FB}`; g.textAlign = 'center'; g.fillText('해달버거', 64, 112); })), m = new T.Mesh(new T.BoxGeometry(.24, .28, .15).translate(0, .14, 0), new T.MeshStandardMaterial({ map: k, roughness: .9 })); m.castShadow = true; return m; };
+export const bag = () => { const k = X.tx(X.cv(128, 128, g => { g.fillStyle = '#d8b888'; g.fillRect(0, 0, 128, 128); food(g, 'pork', 64, 58, 70); g.fillStyle = '#b83f66'; g.font = `24px ${X.FB}`; g.textAlign = 'center'; g.fillText('떡도날드', 64, 112); })), m = new T.Mesh(new T.BoxGeometry(.24, .28, .15).translate(0, .14, 0), new T.MeshStandardMaterial({ map: k, roughness: .9 })); m.castShadow = true; return m; };
 
 // ---------- 가게 짓기 (자리: +z = 차가 가는 쪽, -x = 창구가 있는 길 쪽) ----------
 export const BURGER = {
@@ -64,7 +64,7 @@ export const BURGER = {
     const lane = L, bd = C.near(...(q => [q.x, q.z])(w(-6.6, 0, -8.5)), 12, r => r == lane), wn = C.near(...(q => [q.x, q.z])(w(-6.6, 0, wz)), 12, r => r == lane); S0.board = bd.s; S0.win = wn.s; this.dine = { board: bd.s, win: wn.s, g, wz, X0 };
     const mt = X.tx(X.cv(1024, 640, (c, W, h) => { c.fillStyle = '#2a201c'; c.fillRect(0, 0, W, h); c.save(); c.scale(1, 1); c.beginPath(); c.rect(0, 0, W, 112); c.clip(); logo(c, W, 112); c.restore(); MENU.forEach((m, i) => { const a = 24 + i % 3 * 332, b = 132 + (i / 3 | 0) * 250; c.fillStyle = '#fff4e0'; c.beginPath(); c.roundRect(a, b, 312, 232, 18); c.fill(); food(c, m.id, a + 156, b + 84, 142); c.fillStyle = '#2c211b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 36px ${X.F}`; c.fillText(m.name, a + 156, b + 172, 296); c.fillStyle = '#c23c68'; c.font = `700 30px ${X.F}`; c.fillText(won(m.won), a + 156, b + 209); }); })), mm = std(0xffffff, .5, { map: mt, emissive: 0xffffff, emissiveMap: mt, emissiveIntensity: .55 }), b = new T.Group(), e1 = new T.Mesh(new T.PlaneGeometry(2.72, 1.7), mm), e2 = new T.Mesh(nu([bx(2.9, 1.9, .16, 0, 0, -.1), bx(.16, 1.2, .16, -1, -1.4, -.1), bx(.16, 1.2, .16, 1, -1.4, -.1)]), dk); e2.castShadow = true; b.add(e1, e2); b.position.set(X0 - .75, 2.05, -7.2); b.rotation.y = Math.PI + .72; g.add(b); { const q = w(X0 - .75, 0, -7.2); this.points.push([q.x, q.z, .9]); } add(nu([bx(.34, 1.25, .3, X0 - .9, .62, -9.1), bx(.4, .3, .36, X0 - .9, 1.35, -9.1)]), pk);
     // 높은 간판 기둥과 높이 제한 막대, 바닥 글씨
-    const ps = X.tx(X.cv(512, 512, (c, W) => { c.fillStyle = '#d9527b'; c.fillRect(0, 0, W, W); food(c, 'pork', 256, 168, 300); c.fillStyle = '#fff8ea'; c.textAlign = 'center'; c.font = `112px ${X.FB}`; c.fillText('해달버거', 256, 410); c.fillStyle = '#ffd35c'; c.font = `700 48px ${X.F}`; c.fillText('드라이브스루', 256, 474); })), pm = std(0xffffff, .5, { map: ps, emissive: 0xffffff, emissiveMap: ps, emissiveIntensity: .35 }), pp = new T.Group(); for (const r of [0, Math.PI]) { const e = new T.Mesh(new T.PlaneGeometry(3.4, 3.4), pm); e.rotation.y = r; e.position.z = r ? -.17 : .17; pp.add(e); } const pb = new T.Mesh(nu([bx(3.56, 3.56, .3, 0, 0, 0), new T.CylinderGeometry(.17, .22, 7, 14).translate(0, -4.6, 0)]), whM); pb.castShadow = true; pp.add(pb); pp.position.set(2.6, 8, -10.4); pp.rotation.y = Math.PI + .1; g.add(pp); { const q = w(2.6, 0, -10.4); this.points.push([q.x, q.z, .4]); }
+    const ps = X.tx(X.cv(512, 512, (c, W) => { c.fillStyle = '#d9527b'; c.fillRect(0, 0, W, W); food(c, 'pork', 256, 168, 300); c.fillStyle = '#fff8ea'; c.textAlign = 'center'; c.font = `112px ${X.FB}`; c.fillText('떡도날드', 256, 410); c.fillStyle = '#ffd35c'; c.font = `700 48px ${X.F}`; c.fillText('드라이브스루', 256, 474); })), pm = std(0xffffff, .5, { map: ps, emissive: 0xffffff, emissiveMap: ps, emissiveIntensity: .35 }), pp = new T.Group(); for (const r of [0, Math.PI]) { const e = new T.Mesh(new T.PlaneGeometry(3.4, 3.4), pm); e.rotation.y = r; e.position.z = r ? -.17 : .17; pp.add(e); } const pb = new T.Mesh(nu([bx(3.56, 3.56, .3, 0, 0, 0), new T.CylinderGeometry(.17, .22, 7, 14).translate(0, -4.6, 0)]), whM); pb.castShadow = true; pp.add(pb); pp.position.set(2.6, 8, -10.4); pp.rotation.y = Math.PI + .1; g.add(pp); { const q = w(2.6, 0, -10.4); this.points.push([q.x, q.z, .4]); }
     const gd = X.tx(X.cv(256, 512, (c, W, h) => { c.clearRect(0, 0, W, h); c.fillStyle = '#fff6dc'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `96px ${X.FB}`; c.save(); c.translate(128, 330); c.scale(1, 1.7); c.fillText('주문', 0, 0); c.restore(); c.beginPath(); c.moveTo(128, 30); c.lineTo(196, 128); c.lineTo(150, 128); c.lineTo(150, 236); c.lineTo(106, 236); c.lineTo(106, 128); c.lineTo(60, 128); c.fill(); })); for (const s of [bd.s - 9]) { const q = C.at(lane, s), e = new T.Mesh(new T.PlaneGeometry(1.9, 3.8).rotateX(-Math.PI / 2).rotateY(Math.PI), new T.MeshStandardMaterial({ map: gd, transparent: true, roughness: .7, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9 })); e.position.set(q.x, C.road(q.x, q.z) + .05, q.z); e.rotation.y = Math.atan2(q.dx, q.dz); e.receiveShadow = true; e.renderOrder = .3; this.G.add(e); }
     { const BL = [], ms = {}, b = claim(Q, { wall: 0, flat: 0, tile: 0, sign: 0 }, PW, y, own, BL); b.dine = 1; b.hide = [g]; this.dine.b = b; for (const [e, k] of Q.out()) ms[k] = this.add(e, MB[k], { cast: 1 }); settle(BL, ms); }
     this.foods = new T.Group();

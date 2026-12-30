@@ -1,10 +1,10 @@
 // 미니 미션에 쓰는 것들: 노루, 조랑말, 돌고래, 가게, 바람개비, 뿔소라, 동백꽃 …
 import * as T from 'three';
-import { LIFE, life } from './life.js?v=343';
+import { LIFE, life } from './life.js?v=348';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { rng } from './map.js?v=343';
-import { icon } from './burger.js?v=343';
-import * as X from './tex.js?v=343';
+import { rng } from './map.js?v=348';
+import { icon } from './burger.js?v=348';
+import * as X from './tex.js?v=348';
 
 const col = h => new T.Color(h), A = new T.Color(), mixc = (a, b, t) => A.copy(a).lerp(b, Math.min(1, Math.max(0, t)));
 // 한 가지 색(또는 자리마다 다른 색)을 입힌 모양. 합칠 수 있게 형식을 맞춘다

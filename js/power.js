@@ -1,4 +1,4 @@
-// 해달버거 파워업: 버거는 빨라지기, 에이드는 특수 능력(무료 차는 연료) 충전, 감자튀김은 안전 점수
+// 떡도날드 파워업: 버거는 빨라지기, 에이드는 특수 능력(무료 차는 연료) 충전, 감자튀김은 안전 점수
 const SIDE = /ade|fries|ice/, SEC = 20, FAST = 1.35, PUSH = 1.6, SAFE = 10;
 export class Power {
   constructor(o) { this.o = o; this.$ = i => document.getElementById(i); this.t = this.k = this.stock = this.guard = 0; }
@@ -12,7 +12,7 @@ export class Power {
     if (L.includes('ade')) { if (c.fly) n++; else if (this.skill) { const a = this.skill; if (a.cool > 0) { a.cool = 0; a.ui(); S.push('F 능력 충전'); } else { this.stock = 1; S.push('F 능력 한 번 더'); } } else { G.fuel.fill1(); S.push(c.ev ? '배터리 가득' : '기름 가득'); } }
     if (n) { this.t += n * SEC; S.unshift(`${n * SEC}초 빨라지기`); }
     if (L.includes('fries')) { const up = Math.min(SAFE, 100 - G.safe); G.safe += up; this.$('safe').textContent = G.safe; this.guard += SAFE - up; S.push(up == SAFE ? `안전 점수 +${SAFE}` : `감점 ${this.guard}점 막기`); }
-    if (S.length) [523, 659, 784, 1047].forEach((f, i) => sound.note(f, .2, i * .07, 'triangle', .12)); toast(S.length ? `해달버거 파워! ${S.join(' · ')}` : '배도 부르고, 다시 출발!', 3.6); this.ui();
+    if (S.length) [523, 659, 784, 1047].forEach((f, i) => sound.note(f, .2, i * .07, 'triangle', .12)); toast(S.length ? `떡도날드 파워! ${S.join(' · ')}` : '배도 부르고, 다시 출발!', 3.6); this.ui();
   }
   // 최고 속도와 힘. 이미 특수 능력으로 달리는 중이면 그 속도를 그대로 둔다
   top(v, base) { return this.t > 0 && v <= base ? v * FAST : v; }

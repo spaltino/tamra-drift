@@ -1,6 +1,6 @@
 // 불도저가 부수는 것(건물, 밭담, 나무, 기둥)과 바다 위의 물살
 import * as T from 'three';
-import { clamp, lerp, sm } from './map.js?v=343';
+import { clamp, lerp, sm } from './map.js?v=348';
 
 const cell = (W, x, z) => { const i = Math.floor(x / 10), j = Math.floor(z / 10); return W.hk ? W.hk(i, j) : (i + 2000) * 4096 + j + 2000; };
 const pkey = p => 'p' + Math.round(p[0] * 10) + ',' + Math.round(p[1] * 10);
@@ -28,7 +28,7 @@ export class Wreck {
   constructor(rub) { this.rub = rub; this.run = []; this.undo = []; this.gone = new Set(); this.zero(); }
   // 종류별로 부순 개수: b 건물, t 나무, w 벽, p 전봇대, c 자동차, e 기타
   zero() { this.n = 0; this.jets = 0; this.c = { b: 0, t: 0, w: 0, p: 0, c: 0, e: 0 }; }
-  // 못 부수는 건물: 따로 만든 건물(해달버거, 주유소, 공항, 미술관)과 이름돌, 이름난 곳에 있는 건물
+  // 못 부수는 건물: 따로 만든 건물(떡도날드, 주유소, 공항, 미술관)과 이름돌, 이름난 곳에 있는 건물
   firm(C, b) {
     if (b.jet) return false; if (b.hide || b.dine || b.keep) return true; if (b.vip !== undefined) return b.vip; if (C.term && b.p.some(([x, z]) => edge(C.term, x, z) < 45)) return b.vip = true; const to = C.nameAt; if (!to) return false; const L = C.vips ||= (this.list || []).map(q => to(q[1], q[2])).filter(q => C.inside(q[0], q[1], 0)), [cx, cz] = cen(b.p), n = b.p.length;
     return b.vip = L.some(([x, z]) => { if (Math.hypot(x - cx, z - cz) > 90) return false; let inn = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [ax, az] = b.p[i], [bx, bz] = b.p[j], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < 9) return true; if (az > z != bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) inn = !inn; } return inn; });

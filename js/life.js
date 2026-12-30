@@ -1,6 +1,6 @@
 // 트리포로 만든 사람 둘과 동물 넷. 관절은 여기서 심고, 이름과 움직임은 예전 모형과 같아서 그대로 바꿔 쓴다
 import * as T from 'three';
-import { sm, rest } from './map.js?v=343';
+import { sm, rest } from './map.js?v=348';
 export const LIFE = {};
 // 동물 legs: [옆, 앞뒤, 엉덩이 높이, 무릎 높이], neck: [높이, 앞뒤, 고개 방향(높이, 앞), 시작, 끝], tail: 이보다 뒤는 몸
 export const LOOK = {

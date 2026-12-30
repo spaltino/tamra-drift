@@ -1,6 +1,6 @@
 // 파란 수달(운전, 8살 언니)과 분홍 해달(조수석, 5살 동생). 모형은 otter.js, 여기는 자세와 앞발
 import * as T from 'three';
-import { loadOtter } from './otter.js?v=343';
+import { loadOtter } from './otter.js?v=348';
 const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...o });
 const mesh = (g, m) => { const e = new T.Mesh(g, m); e.castShadow = true; return e; };
 

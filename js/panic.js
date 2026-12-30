@@ -1,5 +1,5 @@
 // 벽뚫고퓨처가 공항 청사를 들이받을 때: 세 번째에 무너지고, 사람들이 뛰쳐나와 아우성친다
-import { person, pose } from './events.js?v=343';
+import { person, pose } from './events.js?v=348';
 const CRY = ['으악! 공항이 무너져요!', '내 비행기는 어떡해요!', '엄마야! 다들 도망쳐요!', '아이고, 면세품 다 두고 나왔는데!', '여보세요, 경찰이죠? 빨리요!', '제 캐리어 아직 안에 있어요!', '이게 무슨 일이래요!'];
 const WHO = [{ long: 1, top: '#e8796a', leg: '#5a6068', hair: '#2a1b14' }, { top: '#c99a2e', leg: '#b9a88a', hair: '#2b2622' }, { long: 1, top: '#4f8fb0', leg: '#3a4048', hair: '#3a261a' }, { top: '#5d7f5a', leg: '#4a4f58', hair: '#1f1a18' }, { long: 1, top: '#8a6bb0', leg: '#2f3540', hair: '#2a1b14' }];
 export class Panic {

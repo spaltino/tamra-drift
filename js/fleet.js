@@ -1,8 +1,8 @@
 // 길에 다니는 차: 트리포로 만든 승용차, 트럭, 승합차, 경찰차, 버스 둘과 이미 있던 날씬이·리본이. 한 대를 한 번에 그리고, 바퀴는 셰이더가 굴린다
 import * as T from 'three';
-import { rest } from './map.js?v=343';
-import { MODELS } from './model.js?v=343';
-import * as X from './tex.js?v=343';
+import { rest } from './map.js?v=348';
+import { MODELS } from './model.js?v=348';
+import * as X from './tex.js?v=348';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 export const FLEET = {};
 // L: 길이, hw: 반폭, wr: 바퀴 반지름, wz: 바퀴 축, g: 거울을 빼고 부딪히는 폭은 hw로 본다. tail: 빨간 등 [이보다 뒤, 아래, 위, 안쪽 x], bar: 경광등이 시작되는 높이
