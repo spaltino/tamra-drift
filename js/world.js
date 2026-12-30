@@ -1,19 +1,19 @@
 // 제주 풍경: 하늘, 바다, 땅, 도로, 나무, 돌담, 건물, 공항, 목마등대
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=348';
-import * as X from './tex.js?v=348';
-import { Bricks, mats, photo, stones } from './build.js?v=348';
-import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=348';
-import { NATURE } from './nature.js?v=348';
-import { AIRPORT, AP, GS } from './airport.js?v=348';
-import { EXIT } from './exit.js?v=348';
-import { BURGER } from './burger.js?v=348';
-import { mark, claim, settle } from './smash.js?v=348';
-import { picker, boards, byBoard, stone } from './names.js?v=348';
-import { concrete } from './grime.js?v=348';
-import { station, inLot, onLot, toA } from './fuel.js?v=348';
-import { liner, statue } from './fleet.js?v=348';
+import { clamp, lerp, sm, rng, rest, paced, whole, kind } from './map.js?v=354';
+import * as X from './tex.js?v=354';
+import { Bricks, mats, photo, stones } from './build.js?v=354';
+import { SUN, HAZE, ZEN, NOISE, SKY, DAY, sky } from './sky.js?v=354';
+import { NATURE } from './nature.js?v=354';
+import { AIRPORT, AP, GS } from './airport.js?v=354';
+import { EXIT } from './exit.js?v=354';
+import { BURGER } from './burger.js?v=354';
+import { mark, claim, settle } from './smash.js?v=354';
+import { picker, boards, byBoard, stone } from './names.js?v=354';
+import { concrete } from './grime.js?v=354';
+import { station, inLot, onLot, toA } from './fuel.js?v=354';
+import { liner, statue } from './fleet.js?v=354';
 export { SUN, HAZE, ZEN, SKY, DAY, sky };
 
 const wholeGen = function* (g) { if (g?.next) yield* g; }, lotPoly = p => [[-18, -9], [18, -9], [18, 12.2], [-18, 12.2]].flatMap(([u, v]) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v]);

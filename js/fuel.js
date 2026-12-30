@@ -1,12 +1,13 @@
 // 주유소와 기름(배터리) 게이지
 import * as T from 'three';
-import { VIP } from './vip.js?v=348';
-import { clamp, lerp, sm } from './map.js?v=348';
-import { vc, ring } from './props.js?v=348';
-import * as X from './tex.js?v=348';
-import { MARKETS, stall } from './market.js?v=348';
-import { office } from './police.js?v=348';
-import { statue } from './fleet.js?v=348';
+import { VIP } from './vip.js?v=354';
+import { clamp, lerp, sm } from './map.js?v=354';
+import { vc, ring } from './props.js?v=354';
+import * as X from './tex.js?v=354';
+import { MARKETS, stall } from './market.js?v=354';
+import { office } from './police.js?v=354';
+import { statue } from './fleet.js?v=354';
+import { cafe, DEEP } from './yang.js?v=354';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 실제 제주 주유소 자리 (OpenStreetMap). [위도-33, 경도-126] x 10000
@@ -14,7 +15,7 @@ const REAL = [2227,2477,2265,2874,2279,2572,2293,2605,2341,4838,2355,2674,2448,5
 const HC = 64, key = (i, j) => (i + 1000) * 4096 + j + 1000, U0 = 17, V0 = -8.6, V1 = 11.2; // 마당: 길 방향 ±17m, 길 쪽 -8.6m에서 안쪽 11.2m까지
 const uv = (p, x, z) => [(x - p.ax) * p.dx + (z - p.az) * p.dz, (x - p.ax) * p.lx + (z - p.az) * p.lz];
 export const around = (C, x, z) => C.fh?.get(key(Math.floor(x / HC), Math.floor(z / HC)));
-export const inLot = (C, x, z, m = 1.5) => { const l = around(C, x, z); if (l) for (const p of l) { const [u, v] = uv(p, x, z); if (Math.abs(u) < U0 + m && v > V0 - m && v < V1 + m) return p; } return null; };
+export const inLot = (C, x, z, m = 1.5) => { const l = around(C, x, z); if (l) for (const p of l) { const [u, v] = uv(p, x, z); if (Math.abs(u) < U0 + m && v > V0 - m && v < V1 + (p.deep || 0) + m) return p; } return null; };
 export const onLot = (C, P) => { for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4) || 1; for (let k = 0; k < n; k++) if (inLot(C, lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n))) return true; } const c = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]); return !!inLot(C, c[0], c[1]); };
 
 // 자리 고르기: 실제 위치에서 가까운 큰길 옆, 다른 길과 겹치지 않고 반듯한 곳
@@ -28,7 +29,7 @@ export function lots(C, to, gap) {
   };
   const keep = p => { L.push(p); for (let a = Math.floor((p.ax - 47) / HC); a <= Math.floor((p.ax + 47) / HC); a++) for (let b = Math.floor((p.az - 47) / HC); b <= Math.floor((p.az + 47) / HC); b++) { const q = key(a, b); (H.get(q) || H.set(q, []).get(q)).push(p); } };
   // 오일장을 먼저 놓는다: 실제 시장에서 가장 가까운 큰길 옆
-  for (const [nm, la, lo, kd] of MARKETS) { const [x, z] = to(la, lo); if (!C.inside(x, z, 40)) continue; let B = null, D = 1e9; for (const r of C.roads) { if (!big(r)) continue; for (let s = 27; s < r.len - 26; s += 9) { const q = C.at(r, s), d = Math.hypot(q.x - x, q.z - z); if (d > 330 || d >= D) continue; const k = (x - q.x) * -q.dz + (z - q.z) * q.dx < 0 ? -1 : 1, p = ok(r, s, k) || ok(r, s, -k); if (p) { D = d; B = p; } } } if (B) { B.m = kd || 1; B.n = nm; B.id = L.length; keep(B); } }
+  for (const [nm, la, lo, kd] of MARKETS) { const [x, z] = to(la, lo); if (!C.inside(x, z, 40)) continue; let B = null, D = 1e9; for (const r of C.roads) { if (!big(r) || kd == 3 && r.name != '청수로') continue; for (let s = 27; s < r.len - 26; s += kd == 3 ? 3 : 9) { const q = C.at(r, s), d = Math.hypot(q.x - x, q.z - z); if (d > 330 || d >= D) continue; const k = (x - q.x) * -q.dz + (z - q.z) * q.dx < 0 ? -1 : 1, p = ok(r, s, k) || kd != 3 && ok(r, s, -k); if (p) { D = d; B = p; } } } if (B) { B.m = kd || 1; B.n = nm; if (kd == 3) B.deep = DEEP; B.id = L.length; keep(B); } }
   for (let i = 0; i < REAL.length; i += 2) {
     const [x, z] = to(33 + REAL[i] / 1e4, 126 + REAL[i + 1] / 1e4); if (!C.inside(x, z, 40)) continue; const n = C.near(x, z, 90, big); if (!n) continue; const k = (x - n.px) * -n.dz + (z - n.pz) * n.dx < 0 ? -1 : 1; let p = null;
     for (const d of [0, 10, -10, 22, -22, 36, -36, 52, -52]) if (p = ok(n.r, n.s + d, k) || ok(n.r, n.s + d, -k)) break; if (!p) continue; keep(p);
@@ -39,7 +40,7 @@ export function lots(C, to, gap) {
 const KA = Math.cos(33.5015 * Math.PI / 180) * 111320; export const toA = (la, lo) => { const dx = (lo - 126.4715) * KA - 2060, dz = -(la - 33.5015) * 110950 + 400, d = Math.hypot(dx, dz) || 1e-6, f = 1 + (.58 / .4 - 1) * 450 * Math.tanh(d / 450) / d; return [(2060 + dx * f) * .4, (dz * f - 400) * .4]; };
 export function airLots(C) { lots(C, toA, 260); for (let k = 0; k < C.h.length; k++) if (C.rd[k] < 26) C.h[k] = level(C, C.x0 + (k % C.nx) * C.c, C.z0 + (k / C.nx | 0) * C.c, C.h[k], C.rd[k]); }
 // 마당 둘레의 땅을 길 높이로 고른다. e: 길 가장자리에서 잰 거리
-export function level(C, x, z, v, e) { const l = around(C, x, z); if (l) for (const p of l) { const d = Math.hypot(x - p.ax, z - p.az); if (d < 46) return lerp(lerp(v, p.y, sm(0, 6, e)), v, sm(23, 46, d)); } return v; }
+export function level(C, x, z, v, e, far) { const l = around(C, x, z); if (l) for (const p of l) { if (far && !p.deep) continue; const k = (p.deep || 0) / 2, d = Math.hypot(x - p.ax - p.lx * k, z - p.az - p.lz * k); if (d < 46) return lerp(lerp(v, p.y, sm(0, 6, e)), v, sm(k ? 31 : 23, 46, d)); } return v; }
 
 // ---------- 주유소 모형 ----------
 let KIT; const NAME = '수달주유소';
@@ -66,6 +67,7 @@ function kit() {
 }
 // 모서리를 도는 방향: 모형의 x = 길 방향, z = 길에서 멀어지는 쪽
 export function station(W, p) {
+  if (p.m == 3) return cafe(W, p);
   const C = W.C, K = p.m == 2 ? office() : p.m ? stall() : kit(), y = C.land(p.ax, p.az), ry = Math.atan2(-p.dz, p.dx), at = (u, v) => [p.ax + p.dx * u + p.lx * v, p.az + p.dz * u + p.lz * v], put = (g, m, cast, x = p.ax, z = p.az, Y = y) => { const e = W.add(g, m, { cast }); e.position.set(x, Y, z); e.rotation.y = ry; return e; };
   if (W.keep) for (const g of [K.body, K.lamp, K.sign, K.pole, K.board, K.stone]) if (g) W.keep.add(g);
   { // 콘크리트 마당: 땅 모양을 그대로 따라간다

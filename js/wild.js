@@ -1,9 +1,9 @@
 // 해발 200m 위쪽 길에 나오는 노루, 멧돼지, 들개
 import * as T from 'three';
-import { LIFE, life } from './life.js?v=348';
-import { clamp, lerp } from './map.js?v=348';
-import { beast, gait, vc } from './props.js?v=348';
-import { inLot } from './fuel.js?v=348';
+import { LIFE, life } from './life.js?v=354';
+import { clamp, lerp } from './map.js?v=354';
+import { beast, gait, vc } from './props.js?v=354';
+import { inLot } from './fuel.js?v=354';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 const HIGH = 200, COST = 5; // 해발 m, 치었을 때 깎이는 점수

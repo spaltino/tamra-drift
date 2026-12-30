@@ -1,10 +1,10 @@
 // 도령로 159(실제 드라이브스루 매장 자리)의 '떡도날드': 가게, 주문판, 음식 모형, 주문하고 받는 순서
 import * as T from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { clamp, lerp, sm } from './map.js?v=348';
-import * as X from './tex.js?v=348';
-import { mark, claim, settle } from './smash.js?v=348';
-import { Bricks, mats, STUCCO, STONE, DINER } from './build.js?v=348';
+import { clamp, lerp, sm } from './map.js?v=354';
+import * as X from './tex.js?v=354';
+import { mark, claim, settle } from './smash.js?v=354';
+import { Bricks, mats, STUCCO, STONE, DINER } from './build.js?v=354';
 
 export const MENU = [ // id, 이름, 값, 설명
   { id: 'pork', name: '흑돼지버거', won: 7900, note: '두툼한 흑돼지 패티' }, { id: 'shrimp', name: '딱새우버거', won: 8500, note: '바삭한 딱새우 튀김' },
@@ -35,7 +35,7 @@ export function meal(id) {
   else { const p = id == 'pork' ? '#4f2d1c' : id == 'shrimp' ? '#ee8a4c' : '#d68b30'; cyl(.068, .062, .026, .013, '#c9803a'); cyl(.074, .074, .022, .037, p); L.push(vc(new T.BoxGeometry(.125, .005, .125).rotateY(.5).translate(0, .051, 0), id == 'chick' ? '#ff9d1e' : '#ffc93d')); const f = new T.CylinderGeometry(.08, .083, .008, 30, 1), q = f.attributes.position; for (let i = 0; i < q.count; i++) q.setY(i, q.getY(i) + Math.sin(i * 2.1) * .005); L.push(vc(f.translate(0, .058, 0), '#6fae3c')); L.push(vc(new T.SphereGeometry(.073, 26, 12, 0, 6.283, 0, Math.PI / 2).scale(1, .72, 1).translate(0, .062, 0), '#dc9445')); for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .012 + i * .0036; L.push(vc(new T.SphereGeometry(.0042, 6, 4).scale(1.5, .7, 1).translate(Math.cos(a) * r, .062 + Math.sqrt(Math.max(0, 1 - (r / .073) ** 2)) * .0525, Math.sin(a) * r), '#fff2cf')); } }
   const m = new T.Mesh(mergeGeometries(L), FM); m.castShadow = true; m.userData.id = id; return m;
 }
-export const bag = () => { const k = X.tx(X.cv(128, 128, g => { g.fillStyle = '#d8b888'; g.fillRect(0, 0, 128, 128); food(g, 'pork', 64, 58, 70); g.fillStyle = '#b83f66'; g.font = `24px ${X.FB}`; g.textAlign = 'center'; g.fillText('떡도날드', 64, 112); })), m = new T.Mesh(new T.BoxGeometry(.24, .28, .15).translate(0, .14, 0), new T.MeshStandardMaterial({ map: k, roughness: .9 })); m.castShadow = true; return m; };
+export const bag = (name = '떡도날드') => { const k = X.tx(X.cv(128, 128, g => { g.fillStyle = '#d8b888'; g.fillRect(0, 0, 128, 128); food(g, 'pork', 64, 58, 70); g.fillStyle = '#b83f66'; g.font = `24px ${X.FB}`; g.textAlign = 'center'; g.fillText(name, 64, 112); })), m = new T.Mesh(new T.BoxGeometry(.24, .28, .15).translate(0, .14, 0), new T.MeshStandardMaterial({ map: k, roughness: .9 })); m.castShadow = true; return m; };
 
 // ---------- 가게 짓기 (자리: +z = 차가 가는 쪽, -x = 창구가 있는 길 쪽) ----------
 export const BURGER = {

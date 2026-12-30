@@ -1,11 +1,11 @@
 // 오일장: 차 꾸미기 가게의 자리와 모형, 스티커와 지붕 장식 그림
 import * as T from 'three';
-import { vc } from './props.js?v=348';
-import * as X from './tex.js?v=348';
+import { vc } from './props.js?v=354';
+import * as X from './tex.js?v=354';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 // 실제 오일시장 자리 (OpenStreetMap). 이름은 게임식으로
-export const MARKETS = [['닷새장터', 33.4969, 126.4752], ['함덕장터', 33.5401, 126.6684], ['모슬포장터', 33.2203, 126.2482], ['서귀포장터', 33.2664, 126.5734], ['수달경찰 본부', 33.4890, 126.4991, 2]]; // 끝은 실제 제주경찰청 자리
+export const MARKETS = [['닷새장터', 33.4969, 126.4752], ['함덕장터', 33.5401, 126.6684], ['모슬포장터', 33.2203, 126.2482], ['서귀포장터', 33.2664, 126.5734], ['수달경찰 본부', 33.4890, 126.4991, 2], ['양가형제', 33.30745, 126.25385, 3]]; // 끝은 실제 제주경찰청 자리
 export const TEXT = '오일장 차 꾸미기 도깨비도로 세우고 손을 떼 보세요 빵 달라진 수달경찰 본부';
 const bx = (w, h, d, x, y, z, c) => vc(new T.BoxGeometry(w, h, d).translate(x, y, z), c), cy = (a, b, h, x, y, z, c, n = 16) => vc(new T.CylinderGeometry(a, b, h, n).translate(x, y, z), c), sp = (r, x, y, z, c, n = 14) => vc(new T.SphereGeometry(r, n, Math.round(n * .7)).translate(x, y, z), c), eg = (a, b, c, x, y, z, k, n = 20) => vc(new T.SphereGeometry(1, n, Math.round(n * .7)).scale(a, b, c).translate(x, y, z), k);
 

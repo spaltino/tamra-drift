@@ -1,22 +1,22 @@
 // 제주 섬 전체: 길 찾기는 섬 전체를 한 번에, 풍경은 차 둘레만 조각(168m)으로 만들고 멀어지면 지운다
-import { fields, kinds } from './vista.js?v=348';
-import { summit, calm, Halla } from './halla.js?v=348';
-import { trail, trailD, trailPaint } from './trail.js?v=348';
-import { picker, boards, byBoard, stone } from './names.js?v=348';
-import { concrete } from './grime.js?v=348';
+import { fields, kinds } from './vista.js?v=354';
+import { summit, calm, Halla } from './halla.js?v=354';
+import { trail, trailD, trailPaint } from './trail.js?v=354';
+import { picker, boards, byBoard, stone } from './names.js?v=354';
+import { concrete } from './grime.js?v=354';
 import * as T from 'three';
-import { MILLS } from './courses.js?v=348';
+import { MILLS } from './courses.js?v=354';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
-import { Course, clamp, lerp, sm, rng, whole, kind } from './map.js?v=348';
-import { World, SUN, HAZE } from './world.js?v=348';
-import { Forest } from './forest.js?v=348';
-import * as X from './tex.js?v=348';
-import { Bricks, mats, photo } from './build.js?v=348';
-import { mark, claim, settle } from './smash.js?v=348';
-import { lots, level, station, inLot, onLot } from './fuel.js?v=348';
-import { Brothers } from './brothers.js?v=348';
-import { shape, bare, soft, mow, Oreums } from './oreum.js?v=348';
-import { PLACES, BEACHES, lift, inGapa, inBiya, inUdo, inBay } from './places.js?v=348';
+import { Course, clamp, lerp, sm, rng, whole, kind } from './map.js?v=354';
+import { World, SUN, HAZE } from './world.js?v=354';
+import { Forest } from './forest.js?v=354';
+import * as X from './tex.js?v=354';
+import { Bricks, mats, photo } from './build.js?v=354';
+import { mark, claim, settle } from './smash.js?v=354';
+import { lots, level, station, inLot, onLot } from './fuel.js?v=354';
+import { Brothers } from './brothers.js?v=354';
+import { shape, bare, soft, mow, Oreums } from './oreum.js?v=354';
+import { PLACES, BEACHES, lift, inGapa, inBiya, inUdo, inBay } from './places.js?v=354';
 
 const CH = 168, NC = 32, HC = 12, SL = 8, AT = CH * SL, PX = 1024, hk = (i, j) => (i + 2000) * 4096 + j + 2000, ck = (i, j) => (i + 500) * 1000 + j + 500, mod = (a, n) => ((a % n) + n) % n;
 const FIELD = 1, WOOD = 2, GRASS = 3, TOWN = 4, ORANGE = 5, SCRUB = 6, BEACH = 7;
@@ -67,7 +67,7 @@ export class IslandMap {
     if (!m) return null; let e = 1e9, s = 0, w = 0; const own = this.bil(this.rf, x, z); for (let k = 0; k < m; k++) { if (D[k] < e) e = D[k]; const a = 1 - sm(0, 20, D[k]) + 1e-4, g = a * a * a; s += g * this.bil(this.rf, X[k], Z[k]); w += g; } return [s / w * .84 + own * .16, e];
   }
   road(x, z) { const r = this.rise(x, z); return r ? r[0] : this.bil(this.rf, x, z); }
-  land(x, z) { const h = this.bil(this.raw, x, z), q = this.rise(x, z); if (!q || h < 0 && q[1] > 6) return h; const n = { e: q[1] }, t = sm(4.6, 20, n.e), v = (q[0] - .14) * (1 - t) + h * t; if (n.e > 1) for (const p of this.pads) { const d = Math.hypot(x - p.ax, z - p.az); if (d < 46) return lerp(lerp(v, p.y, sm(0, 6, n.e)), v, sm(22, 46, d)); } return this.fh ? level(this, x, z, v, n.e) : v; }
+  land(x, z) { const h = this.bil(this.raw, x, z), q = this.rise(x, z); if (!q && this.fh && h > 1) return level(this, x, z, h, 99, 1); if (!q || h < 0 && q[1] > 6) return h; const n = { e: q[1] }, t = sm(4.6, 20, n.e), v = (q[0] - .14) * (1 - t) + h * t; if (n.e > 1) for (const p of this.pads) { const d = Math.hypot(x - p.ax, z - p.az); if (d < 46) return lerp(lerp(v, p.y, sm(0, 6, n.e)), v, sm(22, 46, d)); } return this.fh ? level(this, x, z, v, n.e) : v; }
   inside(x, z, m = 0) { return x > this.x0 + m && x < this.x1 - m && z > this.z0 + m && z < this.z1 - m; }
   pos() { const r = this.roads[0]; return [r.p[0], r.p[1]]; }
   // 갈림길끼리의 거리만 계산하므로 섬 전체라도 금방 끝난다. goals: [길, 거리, 그 뒤로 남은 길이]
