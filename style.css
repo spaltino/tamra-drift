@@ -240,4 +240,7 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0}dt{font-si
 #slogan{margin:.95em 0 0;font-size:clamp(13px,min(calc(var(--vw)*1.7),calc(var(--vh)*3.9)),20px);font-weight:700;line-height:1.35;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 1px 2px #0a2a3a,0 0 8px #0a2a3acc}
 .ready #slogan+#prog+#start{margin-top:16px}
 #tribute{position:absolute;left:calc(var(--l) + 2px);top:calc(var(--t) - 18px);z-index:1;margin:0;font-size:13px;line-height:15px;font-weight:600;color:#fff;opacity:.9;text-shadow:0 0 3px #000c,0 1px 2px #000a;pointer-events:none}
+/* 헌정 문구만 참고 글씨처럼: 밝은 바탕에 좁고 굵은 남색 글씨. 버전은 타이틀 화면에서 크게만 */
+#tribute{top:max(8px,calc(var(--t) - 12px));width:max-content;font:400 clamp(21px,calc(var(--vh)*4.4),32px)/1 "Black Han Sans","Apple SD Gothic Neo",sans-serif;letter-spacing:-.02em;color:#282b3b;background:#f1efe9;padding:.3em .5em .2em;border-radius:.2em;transform-origin:0 0;transform:scaleX(.7);text-shadow:none;opacity:1;box-shadow:0 2px 8px #0a2a3a55}
+#load:not(.gone)~#ver{top:max(8px,calc(var(--t) - 12px));font-size:clamp(17px,calc(var(--vh)*3),22px);line-height:1.4;font-weight:700}
 @media (orientation:portrait){#slogan{white-space:normal;word-break:keep-all}}
